@@ -1,0 +1,78 @@
+/* Dark Side Approaching: page-owned styles, loaded only on dark-side-approaching.html
+   after feature.css. The palette follows the grey steel of the Medical captures,
+   with the pale blue of the room's signs for controls and focus.
+   Every picture keeps its whole 16:9 frame; the hero is cut only at its bottom
+   edge on wide, short screens. Each picture opens in the image viewer, and the
+   article is one [data-image-group], so Previous and Next walk all eight. */
+:root {
+  --ft-bg: #0d0e10;
+  --ft-band: #15171a;
+  --ft-band-2: #1a1c20;
+  --ft-ink: #eceef0;
+  --ft-ink-2: #d0d4d8;
+  --ft-ink-3: #a9afb5;
+  --ft-head: #eceef0;
+  --ft-accent: #a9c4e4;
+  --ft-accent-ink: #0d0e10;
+}
+
+.dsa picture { display: block; }
+.dsa picture > img { display: block; width: 100%; max-width: none; height: auto; }
+
+.dsa .ft-head { font-size: clamp(30px, 3.1vw, 44px); line-height: 1.08; letter-spacing: -.025em; }
+
+/* Each picture is a link to its 2560px version (image-viewer.js). */
+.dsa a[data-image-zoom] {
+  display: block;
+  background: var(--c-bg-0);
+  cursor: zoom-in;
+  text-decoration: none;
+}
+.dsa a[data-image-zoom] img { transition: filter var(--dur) var(--ease); }
+.dsa a[data-image-zoom]:hover img { filter: brightness(1.1); }
+
+/* ---------- Hero: the whole frame, the title under it ---------- */
+.dsa .ft-hero__stage {
+  height: min(56.25vw, calc(88svh - var(--site-header-height)));
+}
+.dsa .ft-hero__stage::after { background: linear-gradient(0deg, var(--ft-fade) 0%, transparent 12%); }
+.dsa .ft-hero__stage > a,
+.dsa .ft-hero__stage picture,
+.dsa .ft-hero__stage img { width: 100%; height: 100%; }
+/* A short screen cuts the floor, not the MEDICAL sign at the top. */
+.dsa .ft-hero__stage img { object-fit: cover; object-position: 50% 12%; }
+.dsa .ft-hero__text { position: static; padding-top: clamp(20px, 2.4vw, 36px); }
+.dsa .ft-hero h1 {
+  margin-bottom: clamp(16px, 1.8vw, 24px);
+  font-size: clamp(40px, 5.6vw, 84px);
+  text-shadow: none;
+}
+.dsa .ft-hero__who { max-width: 46ch; margin-bottom: 14px; text-shadow: none; }
+.dsa .ft-hero__text > .ft-cap { max-width: 60ch; margin: 0; }
+
+/* ---------- Pictures ---------- */
+.dsa .dsa-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px var(--ft-gap);
+  align-items: start;
+}
+.dsa .ft-sec > .ft-media + .ft-media,
+.dsa .ft-sec > .dsa-pair + .ft-media,
+.dsa .ft-sec > .ft-media + .dsa-pair { margin-top: clamp(8px, 1.4vw, 24px); }
+
+.dsa .ft-band + .cine-close { margin-top: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .dsa a[data-image-zoom] img { transition: none; }
+}
+
+/* ---------- Phone: pictures edge to edge, captions on the text edge ---------- */
+@media (max-width: 699px) {
+  .dsa .ft-hero__stage { height: auto; aspect-ratio: 16 / 9; }
+  .dsa .ft-hero__text { padding-top: 16px; }
+  .dsa .ft-sec > .ft-media,
+  .dsa .ft-sec > .dsa-pair { grid-column: full; }
+  .dsa .dsa-pair { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .dsa .ft-media > .ft-cap { padding-inline: var(--page-gutter); }
+}

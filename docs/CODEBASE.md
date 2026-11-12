@@ -72,6 +72,9 @@ The files in the page's `css` array follow in exactly that order.
   tokens are documented at the top of the file.
 - `sidar.css` owns SIDAR's trailer-first layout and its Annex04 palette. It is
   loaded only on `sidar.html`; the shared project styles stay unchanged.
+- `dark-side-approaching` (in-engine captures of the game's Medical room) uses the
+  page layout until it has a homepage card, with the same feature styles and its
+  own `dark-side-approaching.css`.
 - Every other project page also owns a stylesheet named after its slug
   (`shadowframes.css`, `ray.css` and so on). It holds that page's motif and
   overrides colour tokens for that page only; `cine.css` and `portfolio.css`
@@ -94,7 +97,7 @@ an intermediate width and desktop, including long titles and player controls.
 | --- | --- |
 | `home-showreel.js` | Compact silent preview, full showreel, close and focus restoration. |
 | `home-transition.js` | Scroll-driven hero exit, whole-wave transforms and showreel coverage state. |
-| `image-viewer.js` | Original-image dialog, zoom and focus restoration on project screenshots; inside a `[data-image-group]` (the HUSHABYE house gallery) it adds Previous/Next buttons and the arrow keys, wrapping at the ends. |
+| `image-viewer.js` | Original-image dialog, zoom and focus restoration on project screenshots; inside a `[data-image-group]` (the HUSHABYE house gallery, the whole Dark Side Approaching page) it adds Previous/Next buttons and the arrow keys, wrapping at the ends. |
 | `project-previews.js` | Lazy, silent previews on project-card hover or keyboard focus. |
 | `copy-email.js` | Copies the visible address on the homepage and contact pages and marks the clicked button and the status with `data-copy-state` for 4 s. |
 | `page-motion.js` | Header state on scroll. |

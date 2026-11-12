@@ -634,5 +634,26 @@ module.exports = {
       ogImageHeight: 630,
       ogImageType: 'image/webp',
     },
+    // In-engine captures of one room of Dark Side Approaching. Not on the
+    // homepage yet: build.cjs requires every layout:'project' page to have a
+    // homepage card and a place in the next-project cycle, so it uses the page
+    // layout (same header, main and colophon) until it gets a card.
+    {
+      slug: 'dark-side-approaching',
+      layout: 'page',
+      css: ['cine', 'portfolio', 'feature', 'image-viewer', 'dark-side-approaching'],
+      js: ['prefetch', 'colophon-clock', 'image-viewer', 'page-motion'],
+      schemaType: 'VideoGame',
+      // A team project: the page does not state who made what.
+      schemaRole: 'contributor',
+      title: 'Dark Side Approaching | Medical Room in Unreal Engine 5.8',
+      description: 'In-engine captures of Medical, one room of Dark Side Approaching: a first-person horror game on a spinning ring station, in development in Unreal Engine 5.8.',
+      canonical: `${SITE}/dark-side-approaching.html`,
+      ogImage: `${SITE}/assets/dark-side-approaching/og-dark-side-approaching-1200.jpg`,
+      ogImageAlt: 'The Medical room of Dark Side Approaching seen through its entry portal, with a grated trench running down the middle of the room',
+      ogImageWidth: 1200,
+      ogImageHeight: 630,
+      ogImageType: 'image/jpeg',
+    },
   ],
 };
