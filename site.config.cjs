@@ -634,13 +634,11 @@ module.exports = {
       ogImageHeight: 630,
       ogImageType: 'image/webp',
     },
-    // In-engine captures of one room of Dark Side Approaching. Not on the
-    // homepage yet: build.cjs requires every layout:'project' page to have a
-    // homepage card and a place in the next-project cycle, so it uses the page
-    // layout (same header, main and colophon) until it gets a card.
+    // In-engine captures of one room of Dark Side Approaching, built from the
+    // same feature blocks as HUSHABYE. Its homepage card follows SIDAR NULL.
     {
       slug: 'dark-side-approaching',
-      layout: 'page',
+      layout: 'project',
       css: ['cine', 'portfolio', 'feature', 'image-viewer', 'dark-side-approaching'],
       js: ['prefetch', 'colophon-clock', 'image-viewer', 'page-motion'],
       schemaType: 'VideoGame',

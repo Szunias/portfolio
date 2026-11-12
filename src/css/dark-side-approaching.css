@@ -1,78 +1,150 @@
 /* Dark Side Approaching: page-owned styles, loaded only on dark-side-approaching.html
-   after feature.css. The palette follows the grey steel of the Medical captures,
-   with the pale blue of the room's signs for controls and focus.
-   Every picture keeps its whole 16:9 frame; the hero is cut only at its bottom
-   edge on wide, short screens. Each picture opens in the image viewer, and the
-   article is one [data-image-group], so Previous and Next walk all eight. */
+   after feature.css. The palette is the game's own (Docs/PortUI.md in the game):
+   its black for the page and bone for text and heads, the robot's amber subtitle
+   colour for controls and focus, the graphite of Medical's casework (Docs/MedicalReview.md),
+   darkened, for the bands, and the game's red, darkened, for the quarantine band.
+   Every picture opens in the image viewer; the article is one [data-image-group],
+   so Previous and Next walk all eight captures. */
 :root {
-  --ft-bg: #0d0e10;
-  --ft-band: #15171a;
-  --ft-band-2: #1a1c20;
-  --ft-ink: #eceef0;
-  --ft-ink-2: #d0d4d8;
-  --ft-ink-3: #a9afb5;
-  --ft-head: #eceef0;
-  --ft-accent: #a9c4e4;
-  --ft-accent-ink: #0d0e10;
+  --ft-bg: #0a0a09;
+  --ft-band: #121416;
+  --ft-band-2: #170f0e;
+  --ft-ink: #ece6d8;
+  --ft-ink-2: #d2cbbd;
+  --ft-ink-3: #a9a395;
+  --ft-head: #e8e2d4;
+  --ft-accent: #f5bd6b;
+  --ft-accent-ink: #0a0a09;
 }
 
 .dsa picture { display: block; }
 .dsa picture > img { display: block; width: 100%; max-width: none; height: auto; }
 
+/* Section heads stay well under the title, which is the page's one large line. */
 .dsa .ft-head { font-size: clamp(30px, 3.1vw, 44px); line-height: 1.08; letter-spacing: -.025em; }
 
+/* Text beside a picture sits at its middle, whichever of the two is taller. */
+.dsa .ft-row { align-items: center; }
+
+/* On the red band the captions sit on warm brown, so lift them a little. */
+.dsa .ft-band--alt { --ft-ink-3: #b8ad9f; --ft-ink-2: #ddd4c7; }
+
+/* Consecutive bands meet without a strip of page background between them. */
+.dsa .ft-band + .ft-band { margin-top: 0; }
+
 /* Each picture is a link to its 2560px version (image-viewer.js). */
-.dsa a[data-image-zoom] {
-  display: block;
-  background: var(--c-bg-0);
-  cursor: zoom-in;
-  text-decoration: none;
-}
-.dsa a[data-image-zoom] img { transition: filter var(--dur) var(--ease); }
-.dsa a[data-image-zoom]:hover img { filter: brightness(1.1); }
+.dsa .ft-media > a[data-image-zoom] { background: var(--c-bg-0); cursor: zoom-in; }
+.dsa .ft-media > a[data-image-zoom] img { transition: filter var(--dur) var(--ease); }
+.dsa .ft-media > a[data-image-zoom]:hover img { opacity: 1; filter: brightness(1.12); }
 
-/* ---------- Hero: the whole frame, the title under it ---------- */
-.dsa .ft-hero__stage {
-  height: min(56.25vw, calc(88svh - var(--site-header-height)));
+/* ---------- Hero: the room through its entry portal, the title on the dark left ---------- */
+.dsa .ft-hero__stage > picture,
+.dsa .ft-hero__stage > picture > img {
+  width: 100%;
+  height: 100%;
 }
-.dsa .ft-hero__stage::after { background: linear-gradient(0deg, var(--ft-fade) 0%, transparent 12%); }
-.dsa .ft-hero__stage > a,
-.dsa .ft-hero__stage picture,
-.dsa .ft-hero__stage img { width: 100%; height: 100%; }
 /* A short screen cuts the floor, not the MEDICAL sign at the top. */
-.dsa .ft-hero__stage img { object-fit: cover; object-position: 50% 12%; }
-.dsa .ft-hero__text { position: static; padding-top: clamp(20px, 2.4vw, 36px); }
-.dsa .ft-hero h1 {
-  margin-bottom: clamp(16px, 1.8vw, 24px);
-  font-size: clamp(40px, 5.6vw, 84px);
-  text-shadow: none;
+.dsa .ft-hero__stage > picture > img { object-fit: cover; object-position: 50% 6%; }
+/* The text takes the stair and the left pillar; the sign and the trench stay clear. */
+.dsa .ft-hero__stage::after {
+  background:
+    radial-gradient(ellipse 52% 86% at 0% 30%, color-mix(in srgb, var(--ft-fade) 84%, transparent) 0%, color-mix(in srgb, var(--ft-fade) 52%, transparent) 50%, transparent 100%),
+    linear-gradient(0deg, var(--ft-fade) 0%, transparent 16%);
 }
-.dsa .ft-hero__who { max-width: 46ch; margin-bottom: 14px; text-shadow: none; }
-.dsa .ft-hero__text > .ft-cap { max-width: 60ch; margin: 0; }
+.dsa .ft-hero__text { justify-content: flex-start; padding-top: clamp(56px, 9vh, 120px); }
+.dsa .ft-hero h1 {
+  max-width: 7.5em;
+  margin-bottom: clamp(22px, 2.4vw, 32px);
+  font-size: clamp(40px, 4.6vw, 72px);
+  line-height: .96;
+  text-shadow: 0 4px 24px rgba(0, 0, 0, .55);
+}
+.dsa .dsa-hook {
+  max-width: 26ch;
+  margin: 0 0 12px;
+  color: var(--ft-head);
+  font: 500 clamp(20px, 1.7vw, 24px)/1.25 var(--f-display);
+  letter-spacing: -.015em;
+  text-wrap: balance;
+  text-shadow: 0 1px 18px rgba(0, 0, 0, .6);
+}
+.dsa .ft-hero__who {
+  max-width: 36ch;
+  color: var(--ft-ink-2);
+  font-size: clamp(16px, 1.2vw, 18px);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, .75), 0 0 14px rgba(0, 0, 0, .55);
+}
+/* The button opens the viewer, not a film, so it has no play mark. */
+.dsa .dsa-view { padding-inline: 22px; }
+.dsa .dsa-view::before { content: none; }
 
-/* ---------- Pictures ---------- */
+/* A laptop screen (about 1280 x 720) keeps the button clear of the floor. */
+@media (min-width: 1100px) and (max-height: 800px) {
+  .dsa .ft-hero__text { padding-top: clamp(28px, 4.2vh, 56px); }
+  .dsa .ft-hero h1 { margin-bottom: 20px; }
+  .dsa .ft-hero__who { margin-bottom: 20px; }
+}
+
+/* ---------- The room in one paragraph, beside the view from the mezzanine ---------- */
+.dsa .dsa-open__text { grid-column: content-start / c 6; align-self: center; }
+.dsa .dsa-open .ft-facts { max-width: 34em; margin: 24px 0 0; text-wrap: pretty; }
+.dsa .dsa-open__shot { grid-column: c 7 / content-end; align-self: center; }
+
+/* ---------- Edge to edge, at 21:9 ---------- */
+.dsa .dsa-bleed picture > img {
+  aspect-ratio: 21 / 9;
+  max-height: min(82svh, 900px);
+  object-fit: cover;
+  object-position: 50% 60%;
+}
+
+/* ---------- Two captures side by side ---------- */
 .dsa .dsa-pair {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 24px var(--ft-gap);
   align-items: start;
 }
-.dsa .ft-sec > .ft-media + .ft-media,
-.dsa .ft-sec > .dsa-pair + .ft-media,
-.dsa .ft-sec > .ft-media + .dsa-pair { margin-top: clamp(8px, 1.4vw, 24px); }
-
-.dsa .ft-band + .cine-close { margin-top: 0; }
 
 @media (prefers-reduced-motion: reduce) {
-  .dsa a[data-image-zoom] img { transition: none; }
+  .dsa .ft-media > a[data-image-zoom] img { transition: none; }
 }
 
-/* ---------- Phone: pictures edge to edge, captions on the text edge ---------- */
-@media (max-width: 699px) {
+/* ---------- Below 1100px: the whole frame, the text under it ---------- */
+@media (max-width: 1099px) {
   .dsa .ft-hero__stage { height: auto; aspect-ratio: 16 / 9; }
-  .dsa .ft-hero__text { padding-top: 16px; }
-  .dsa .ft-sec > .ft-media,
+  .dsa .ft-hero__stage::after { background: linear-gradient(0deg, var(--ft-fade) 0%, transparent 22%); }
+  .dsa .ft-hero__text { position: static; padding-top: 8px; padding-bottom: 8px; }
+  /* The title no longer sits on the picture, so it needs no shadow. */
+  .dsa .ft-hero h1 { max-width: none; text-shadow: none; }
+  .dsa .dsa-hook { max-width: none; text-shadow: none; }
+  .dsa .ft-hero__who { max-width: 44ch; text-shadow: none; }
+  .dsa .dsa-open__text,
+  .dsa .dsa-open__shot { grid-column: content; }
+}
+
+/* ---------- Tablet: the frame cut to fit the screen, pictures no wider than 720px ---------- */
+@media (min-width: 700px) and (max-width: 1099px) {
+  /* A height rather than max-height: with aspect-ratio, max-height would narrow the frame. */
+  .dsa .ft-hero__stage { height: min(56.25vw, 56svh); aspect-ratio: auto; }
+  .dsa .dsa-open__shot {
+    width: 100%;
+    max-width: 720px;
+    margin-inline: auto;
+  }
+  .dsa .ft-deck { max-width: 28em; font-size: 22px; }
+}
+
+/* ---------- Phone: the portal as a vertical frame, the text under it ---------- */
+@media (max-width: 699px) {
+  .dsa .ft-hero__stage { height: min(125vw, calc(86svh - var(--site-header-height))); aspect-ratio: auto; }
+  .dsa .ft-hero__stage > picture > img { object-position: 50% 30%; }
+  .dsa .ft-hero__text { padding-top: 4px; }
+  .dsa .ft-hero h1 { font-size: clamp(36px, 10.4vw, 44px); }
+  .dsa .dsa-open__shot { grid-column: full; }
+  .dsa .dsa-bleed picture > img { aspect-ratio: 16 / 9; }
   .dsa .ft-sec > .dsa-pair { grid-column: full; }
   .dsa .dsa-pair { grid-template-columns: minmax(0, 1fr); gap: 24px; }
-  .dsa .ft-media > .ft-cap { padding-inline: var(--page-gutter); }
+  .dsa .dsa-pair .ft-cap,
+  .dsa .dsa-open__shot .ft-cap { padding-inline: var(--page-gutter); }
 }

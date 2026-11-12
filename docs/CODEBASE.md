@@ -72,9 +72,10 @@ The files in the page's `css` array follow in exactly that order.
   tokens are documented at the top of the file.
 - `sidar.css` owns SIDAR's trailer-first layout and its Annex04 palette. It is
   loaded only on `sidar.html`; the shared project styles stay unchanged.
-- `dark-side-approaching` (in-engine captures of the game's Medical room) uses the
-  page layout until it has a homepage card, with the same feature styles and its
-  own `dark-side-approaching.css`.
+- `dark-side-approaching` (in-engine captures of the game's Medical room) is a
+  feature page built from the same blocks as HUSHABYE: the project layout, the
+  feature styles and its own `dark-side-approaching.css` for the palette and the
+  picture arrangement. Its homepage card follows SIDAR NULL.
 - Every other project page also owns a stylesheet named after its slug
   (`shadowframes.css`, `ray.css` and so on). It holds that page's motif and
   overrides colour tokens for that page only; `cine.css` and `portfolio.css`
