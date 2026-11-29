@@ -84,6 +84,15 @@
 
   board.classList.add('is-live');
   range.addEventListener('input', function () { render(Number(range.value)); });
+  // A vertical swipe that starts on the slider moves it before the browser
+  // takes the gesture as a scroll; put the count back.
+  var heldValue = null;
+  range.addEventListener('pointerdown', function () { heldValue = range.value; }, true);
+  range.addEventListener('pointerup', function () { heldValue = null; });
+  range.addEventListener('pointercancel', function () {
+    if (heldValue !== null) render(Number(heldValue));
+    heldValue = null;
+  });
   if (down) down.addEventListener('click', function () { render(Number(range.value) - 1); });
   if (up) up.addEventListener('click', function () { render(Number(range.value) + 1); });
   slots.forEach(function (slot, i) {

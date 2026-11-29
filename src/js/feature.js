@@ -80,7 +80,9 @@
     // A hero cue normally plays in place; on a phone the stage can sit partly
     // below the fold, and then it is scrolled into view like any other cue.
     var box = stage.getBoundingClientRect();
-    var offscreen = !hero.contains(link) || box.top < 0 || box.bottom > window.innerHeight;
+    var bar = document.querySelector('.site-header');
+    var clear = bar ? bar.getBoundingClientRect().bottom : 0;
+    var offscreen = !hero.contains(link) || box.top < clear - 1 || box.bottom > window.innerHeight;
     if (video.tagName === 'IFRAME') {
       // A fresh embed already starts at t; a loaded one is moved there.
       if (opened) { command(video, 'seekTo', [t, true]); command(video, 'playVideo'); }

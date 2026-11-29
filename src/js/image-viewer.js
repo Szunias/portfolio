@@ -87,6 +87,21 @@
     step(event.key === 'ArrowRight' ? 1 : -1);
   });
 
+  // A sideways swipe pages through a group; while zoomed the surface pans instead.
+  var swipeStart = null;
+  surface.addEventListener('touchstart', function (event) {
+    swipeStart = event.touches.length === 1 && !dialog.classList.contains('is-zoomed')
+      ? { x: event.touches[0].clientX, y: event.touches[0].clientY } : null;
+  }, { passive: true });
+  surface.addEventListener('touchend', function (event) {
+    if (!swipeStart || group.length < 2) return;
+    var dx = event.changedTouches[0].clientX - swipeStart.x;
+    var dy = event.changedTouches[0].clientY - swipeStart.y;
+    swipeStart = null;
+    if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.5) step(dx < 0 ? 1 : -1);
+  }, { passive: true });
+  surface.addEventListener('touchcancel', function () { swipeStart = null; }, { passive: true });
+
   zoom.addEventListener('click', function () { setZoom(!dialog.classList.contains('is-zoomed')); });
   close.addEventListener('click', function () { dialog.close(); });
   // Close only when both ends of a click are on the backdrop, not after a pan.

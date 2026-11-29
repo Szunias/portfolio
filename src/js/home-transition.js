@@ -6,6 +6,9 @@
   var hero = opening && opening.querySelector('.hero');
   if (!hero) return;
   var controls = hero.querySelector('.hero__base');
+  // Each control is disabled on its own, when the work panel reaches it.
+  var controlItems = controls ? [].slice.call(controls.querySelectorAll('button')).concat([].slice.call(controls.querySelectorAll('a'))) : [];
+  var coverLimits = [];
 
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   var header = document.querySelector('.site-header');
@@ -48,8 +51,12 @@
     hero.style.transform = reduced.matches ? '' : 'translate3d(0,' +
       (-Math.min(140, distance * 0.2) * travelEase).toFixed(2) + 'px,0)';
     hero.style.opacity = reduced.matches ? '' : (1 - ease((progress - 0.3) / 0.7)).toFixed(4);
-    // Covered controls must not remain in the keyboard navigation order.
-    if (controls) controls.inert = progress > 0.08;
+    // Covered controls must not remain in the keyboard navigation order, and a
+    // control still in view must keep working: each goes inert once the work
+    // panel has reached it, or once the hero has mostly faded.
+    for (var i = 0; i < controlItems.length; i++) {
+      controlItems[i].inert = !reduced.matches && (progress > 0.65 || travel > coverLimits[i]);
+    }
     opening.inert = progress >= 0.98;
     // The player only needs coverage changes, not an event on every frame.
     var playbackState = progress >= 0.98 ? 2 : progress > 0.12 ? 1 : 0;
@@ -67,6 +74,9 @@
     if (frame) cancelAnimationFrame(frame);
     var headerHeight = header ? header.offsetHeight : 0;
     var openingHeight = opening.offsetHeight;
+    var heroTop = hero.getBoundingClientRect().top;
+    // Travel past the pin point at which the panel's top edge meets each control's bottom edge.
+    coverLimits = controlItems.map(function (el) { return openingHeight - (el.getBoundingClientRect().bottom - heroTop); });
     distance = Math.max(1, Math.min(openingHeight, window.innerHeight - headerHeight));
     // On a short screen, let the complete opening scroll into view before pinning.
     var pinTop = Math.min(headerHeight, window.innerHeight - openingHeight);
