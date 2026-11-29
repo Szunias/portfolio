@@ -68,7 +68,7 @@ fast-start metadata, about 0.8 MB. Its first frame is exported as
 reduced motion and data saving. It has no audio stream and is shared across
 viewport sizes. It loads lazily and pauses offscreen or while the full player
 is open. The cue times in `src/pages/index.html` are the `timelineStart` values
-of this edition's `output/render-report.json`, rounded up to a whole second;
+of this edition's `output/render-report.json`, rounded to the nearest whole second;
 update both after a re-cut. Rebuild the loop from the repository root with:
 
 ```powershell

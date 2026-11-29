@@ -238,7 +238,7 @@ These checks do not certify third-party embeds, all codecs or Safari/iOS behavio
 | `showreel/render.cjs` | Full renderer, mastering and media QA; documented in `showreel/README.md`. |
 | `showreel/render-preview.cjs` | Retained large silent encodes and project-card previews. |
 | `showreel/render-thumbnail.cjs` | Compact showreel preview, derived from `src/assets/hero-motion.mp4`. |
-| `showreel/render-web.cjs` | Current extended-cut website delivery and eight-second silent preview. |
+| `showreel/render-web.cjs` | Current extended-cut website delivery and the 17.5-second silent hero loop. |
 | `showreel/editions/editorial-v2/` | Current showreel edit, render report, poster and verification. |
 | `showreel/sources.json`, `fetch-sources.cjs` | Public media source manifest and restoration tool. |
 | `scripts/build-fonts.py` | Offline font preparation. |
