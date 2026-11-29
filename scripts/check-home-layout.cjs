@@ -68,10 +68,15 @@ async function recordEvidence(page, name) {
   // Visit media before capture: full-page screenshots alone can omit decoded
   // offscreen images, and capture a sticky header at the previous scroll offset.
   const cards = page.locator('.wcard__media');
+  // The pointer rests where the last click left it. A card scrolled under it
+  // would be measured in its dimmed hover state, so park it on the header and
+  // settle the opacity transition before reading.
+  await page.mouse.move(0, 0);
   for (let i = 0; i < await cards.count(); i++) {
     const card = cards.nth(i);
     await card.scrollIntoViewIfNeeded();
     const media = await card.locator('img').evaluate((img) => {
+      img.getAnimations().forEach((animation) => animation.finish());
       const box = img.getBoundingClientRect();
       const css = getComputedStyle(img);
       return { width: box.width, height: box.height, opacity: css.opacity, visibility: css.visibility };
