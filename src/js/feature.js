@@ -54,6 +54,8 @@
       film.playsInline = true;
       film.preload = 'auto';
       if (loop && loop.getAttribute('poster')) film.poster = loop.getAttribute('poster');
+      var still = stage.querySelector('img');
+      if (!film.poster && still) film.poster = still.currentSrc || still.src;
       film.setAttribute('aria-label', label);
       film.src = link.getAttribute('href').split('#')[0];
     }

@@ -179,6 +179,9 @@ body:has(.ft)::before { background: none; }
   font-size: 16px;
 }
 .ft-links a { display: inline-flex; align-items: center; gap: .3em; min-height: 32px; }
+@media (pointer: coarse) {
+  .ft-links a { min-height: 44px; }
+}
 .ft-cap {
   margin: 14px 0 0;
   color: var(--ft-ink-3);
@@ -206,9 +209,11 @@ body:has(.ft)::before { background: none; }
   border-left: .6em solid currentColor;
 }
 
-/* A cue in a 15px caption line keeps a 44px touch target. */
-.ft-cap > a.ft-cue { position: relative; }
-.ft-cap > a.ft-cue::after { content: ""; position: absolute; inset: -11px -6px; }
+/* A cue in a line of text keeps a 44px touch target. */
+.ft-cap > a.ft-cue,
+.ft-body p a.ft-cue { position: relative; }
+.ft-cap > a.ft-cue::after,
+.ft-body p a.ft-cue::after { content: ""; position: absolute; inset: -11px -6px; }
 
 .ft-chapters {
   display: grid;
@@ -369,6 +374,7 @@ body:has(.ft)::before { background: none; }
 }
 .ft-hero__who {
   max-width: 34ch;
+  text-wrap: balance;
   margin: 0 0 clamp(22px, 2.4vw, 32px);
   color: var(--ft-ink);
   font: 500 clamp(17px, 1.4vw, 21px)/1.4 var(--f-display);
@@ -439,8 +445,8 @@ body:has(.ft)::before { background: none; }
 
 /* ---------- Medium: media still runs off one edge, text goes under it ---------- */
 @media (max-width: 1099px) {
-  .ft-deck { grid-column: content; }
-  .ft-facts { grid-column: content-start / c 9; }
+  .ft-deck { grid-column: content; max-width: 34em; }
+  .ft-facts { grid-column: content-start / c 9; max-width: 34em; }
   .ft-head { grid-column: content; }
   .ft-pull { grid-column: content-start / c 11; }
   .ft-body { grid-column: content-start / c 10; }

@@ -113,6 +113,15 @@
       if (audio.paused) start(); else audio.pause();
     });
     scrub.addEventListener('input', function () { pinned = null; seek(Number(scrub.value), false); });
+    // A vertical swipe that starts on the waveform moves the range before the
+    // browser hands the gesture to scrolling; put the position back.
+    var held = null;
+    scrub.addEventListener('pointerdown', function () { held = scrub.value; }, true);
+    scrub.addEventListener('pointerup', function () { held = null; });
+    scrub.addEventListener('pointercancel', function () {
+      if (held !== null) { scrub.value = held; pinned = null; seek(Number(held), false); }
+      held = null;
+    });
     cues.forEach(function (c, i) {
       c.addEventListener('click', function () { pinned = i; seek(Number(c.getAttribute('data-at')) - LEAD, true); });
     });

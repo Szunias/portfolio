@@ -30,6 +30,12 @@
 
 .ifmc .ft-hero h1 { max-width: 12ch; text-wrap: balance; }
 .ifmc .ft-hero__stage > video { object-position: 50% 60%; }
+/* The near-white seed heads pass behind the title, so this scrim is denser
+   than the shared one. */
+.ifmc .ft-hero__stage::after { background: linear-gradient(90deg, color-mix(in srgb, var(--ft-fade) 90%, transparent) 0%, color-mix(in srgb, var(--ft-fade) 72%, transparent) 52%, transparent 85%), linear-gradient(0deg, var(--ft-fade) 0%, transparent 25%); }
+@media (max-width: 699px) {
+  .ifmc .ft-hero__stage::after { background: linear-gradient(0deg, var(--ft-fade) 0%, color-mix(in srgb, var(--ft-fade) 78%, transparent) 30%, color-mix(in srgb, var(--ft-fade) 72%, transparent) 100%); }
+}
 /* The two films sit on their two bands, edge to edge. */
 .ifmc .ft-band + .ft-band { margin-top: 0; }
 .ifmc .ft-band { padding-bottom: clamp(52px, 5vw, 72px); }
@@ -214,12 +220,15 @@
   border-bottom: .36em solid transparent;
   border-left: .6em solid currentColor;
 }
-.ifmc .if-cue:hover { color: var(--ft-ink); }
-.ifmc .if-cue:hover > span:last-child { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .18em; text-decoration-color: var(--ft-accent); }
+/* Gated: on touch the hover state would stay on the last tapped cue. */
+@media (hover: hover) {
+  .ifmc .if-cue:hover { color: var(--ft-ink); }
+  .ifmc .if-cue:hover > span:last-child { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .18em; text-decoration-color: var(--ft-accent); }
+}
 .ifmc .if-cue:focus-visible { outline-offset: -2px; }
 .ifmc .if-cues li.is-now .if-cue { color: var(--ft-ink); }
 .ifmc .if-cues li.is-now .if-tc { color: var(--ft-accent); }
-.ifmc .if-quote { margin: -2px 0 0; padding: 0 0 14px 96px; color: var(--ft-ink-3); font-size: 15px; line-height: 1.55; }
+.ifmc .if-quote { max-width: calc(34em + 96px); margin: -2px 0 0; padding: 0 0 14px 96px; color: var(--ft-ink-3); font-size: 15px; line-height: 1.55; }
 .ifmc .if-quote a { white-space: nowrap; }
 
 @media (max-width: 699px) {
