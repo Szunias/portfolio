@@ -125,24 +125,32 @@
 }
 .hero-reel__preview > video { transition: opacity .3s; }
 .hero.is-settled .hero-reel__preview > video { opacity: 0; }
-/* The label sits over the top left corner: the film's own caption occupies
-   the lower third of every frame. */
+/* The label sits inside the top left corner: the film's own caption occupies
+   the lower third of every frame. It is a dark chip rather than a light
+   slab, so the picture stays the brightest thing in the opening. */
 .hero-reel__copy {
   position: absolute;
-  top: 0;
-  left: 0;
+  top: 12px;
+  left: 12px;
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  min-height: 44px;
-  padding: 0 16px 0 12px;
-  background: var(--c-ink);
-  color: var(--c-accent-ink);
+  min-height: 40px;
+  padding: 0 14px 0 12px;
+  border: 1px solid var(--c-line-2);
+  border-radius: var(--r-s);
+  background: rgba(11, 11, 13, .74);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  color: var(--c-ink);
   font: 500 var(--t-s1)/1.2 var(--f-body);
-  transition: background var(--dur) var(--ease);
+  transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease);
 }
 .hero-reel__launch:hover .hero-reel__copy,
-.hero-reel__launch:focus-visible .hero-reel__copy { background: #fff; }
+.hero-reel__launch:focus-visible .hero-reel__copy {
+  border-color: color-mix(in srgb, var(--c-ink) 55%, transparent);
+  background: rgba(11, 11, 13, .92);
+}
 .hero-reel__launch-icon { display: grid; place-items: center; }
 .hero-reel__launch-icon svg { width: 12px; height: 12px; fill: currentColor; }
 .hero-reel__copy small { font: var(--t-m1)/1 var(--f-mono); opacity: .72; }
