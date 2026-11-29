@@ -76,10 +76,14 @@
     var opened = !!film && film.getAttribute('data-ft-source') === source(link);
     var video = open(link, t);
     pauseOthers();
+    // A hero cue normally plays in place; on a phone the stage can sit partly
+    // below the fold, and then it is scrolled into view like any other cue.
+    var box = stage.getBoundingClientRect();
+    var offscreen = !hero.contains(link) || box.top < 0 || box.bottom > window.innerHeight;
     if (video.tagName === 'IFRAME') {
       // A fresh embed already starts at t; a loaded one is moved there.
       if (opened) { command(video, 'seekTo', [t, true]); command(video, 'playVideo'); }
-      if (!hero.contains(link)) stage.scrollIntoView({ behavior: reduced.matches ? 'auto' : 'smooth', block: 'start' });
+      if (offscreen) stage.scrollIntoView({ behavior: reduced.matches ? 'auto' : 'smooth', block: 'start' });
       video.focus({ preventScroll: true });
       return;
     }
@@ -91,7 +95,7 @@
     if (video.readyState < 1) video.addEventListener('loadedmetadata', seek, { once: true });
     var started = video.play();
     if (started && typeof started.catch === 'function') started.catch(function () {});
-    if (!hero.contains(link)) stage.scrollIntoView({ behavior: reduced.matches ? 'auto' : 'smooth', block: 'start' });
+    if (offscreen) stage.scrollIntoView({ behavior: reduced.matches ? 'auto' : 'smooth', block: 'start' });
     video.focus({ preventScroll: true });
   }
 

@@ -384,7 +384,7 @@ module.exports = {
       slug: 'nottoday',
       layout: 'project',
       css: ['cine', 'portfolio', 'feature', 'nottoday'],
-      js: ['prefetch', 'colophon-clock', 'poster-loop', 'feature'],
+      js: ['prefetch', 'colophon-clock', 'poster-loop', 'feature', 'page-motion'],
       schemaType: 'VideoGame',
       schemaRole: 'contributor',
       title: 'Not Today, Darling! | Audio for a Four-Player UE5 Kart Racer',

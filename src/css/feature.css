@@ -69,6 +69,8 @@
   --c-accent-ink: var(--ft-accent-ink);
   --c-accent-line: color-mix(in srgb, var(--ft-accent) 45%, transparent);
   --c-accent-weak: color-mix(in srgb, var(--ft-accent) 14%, transparent);
+  --c-control: color-mix(in srgb, var(--ft-ink) 42%, transparent);
+  --c-control-hi: color-mix(in srgb, var(--ft-ink) 62%, transparent);
 }
 body:has(.ft) { background: var(--ft-bg); }
 body:has(.ft) .site-header.is-scrolled { background: color-mix(in srgb, var(--ft-bg) 96%, transparent); }
@@ -100,7 +102,7 @@ body:has(.ft)::before { background: none; }
 .ft :focus-visible { outline: 2px solid var(--ft-accent); outline-offset: 3px; }
 /* The visually hidden title stays inside the screen at every width. */
 .ft .sr-only { top: 0; left: 0; font-size: 12px; line-height: 1; }
-.ft code { color: var(--ft-head); font: 400 .84em/1.4 var(--f-mono); overflow-wrap: anywhere; }
+.ft code, .ft kbd { color: var(--ft-head); font: 400 .84em/1.4 var(--f-mono); overflow-wrap: anywhere; }
 
 /* ---------- Sections and the grid ---------- */
 .ft-sec {
@@ -183,6 +185,7 @@ body:has(.ft)::before { background: none; }
   .ft-links a { min-height: 44px; }
 }
 .ft-cap {
+  max-width: 36em;
   margin: 14px 0 0;
   color: var(--ft-ink-3);
   font-size: 15px;
@@ -397,6 +400,8 @@ body:has(.ft)::before { background: none; }
   transition: opacity var(--dur) var(--ease);
 }
 .ft .ft-watch:hover { opacity: .88; }
+/* The tap highlight is off site-wide, so a press shows here instead. */
+.ft a:active, .ft button:active { opacity: .72; }
 .ft .ft-watch:focus-visible { outline-offset: 4px; }
 .ft-hero__acts a:not(.ft-watch) {
   display: inline-flex;
@@ -498,7 +503,7 @@ body:has(.ft)::before { background: none; }
   /* Bright spots in a moving frame can still sit behind a glyph. */
   .ft-hero__text { text-shadow: 0 0 14px color-mix(in srgb, var(--ft-fade) 85%, transparent); }
   .ft-hero__stage .ft-toggle { top: 14px; bottom: auto; }
-  .ft-hero__text { top: 56px; bottom: 28px; }
+  .ft-hero__text { top: 56px; bottom: 28px; justify-content: flex-end; }
   .ft-hero.is-film .ft-hero__stage { max-height: none; }
   .ft > .cine-close { flex-direction: column; align-items: flex-start; }
 }
