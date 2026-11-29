@@ -12,8 +12,8 @@
   dialog.setAttribute('aria-label', 'Image preview');
   dialog.setAttribute('aria-describedby', 'image-viewer-caption');
   dialog.innerHTML = '<div class="image-viewer__toolbar">' +
-    '<button type="button" data-zoom-toggle aria-pressed="false">Zoom in</button>' +
-    '<a data-original target="_blank" rel="noopener noreferrer">Open original</a>' +
+    '<button type="button" data-zoom-toggle>Zoom in</button>' +
+    '<a data-original target="_blank" rel="noopener noreferrer" aria-label="Open original image in a new tab">Open original</a>' +
     '<button type="button" data-step="-1" aria-label="Previous image" hidden><span aria-hidden="true">&larr;</span><span class="image-viewer__step-label">Previous</span></button>' +
     '<button type="button" data-step="1" aria-label="Next image" hidden><span class="image-viewer__step-label">Next</span><span aria-hidden="true">&rarr;</span></button>' +
     '<button type="button" data-close aria-label="Close image preview" autofocus><span class="image-viewer__close-label">Close</span><span aria-hidden="true">&times;</span></button>' +
@@ -34,7 +34,6 @@
 
   function setZoom(active) {
     dialog.classList.toggle('is-zoomed', active);
-    zoom.setAttribute('aria-pressed', String(active));
     zoom.textContent = active ? 'Fit to screen' : 'Zoom in';
     surface.scrollTop = 0;
     surface.scrollLeft = 0;

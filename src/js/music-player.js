@@ -415,7 +415,6 @@
       const cardPlaying = selected && playing;
       card.classList.toggle('active', selected);
       card.classList.toggle('is-playing', cardPlaying);
-      card.setAttribute('aria-pressed', String(cardPlaying));
       card.setAttribute('aria-label', (cardPlaying ? 'Pause ' : 'Play ') + cardLabels.get(card));
       const state = card.querySelector('.library-row__state');
       if (state) state.textContent = cardPlaying ? 'Pause' : 'Play';

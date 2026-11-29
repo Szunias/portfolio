@@ -80,7 +80,6 @@ const PortfolioMusicLibrary = (function () {
     button.dataset.kind = isSketch(track) ? 'sketch' : 'release';
     button.setAttribute('aria-label', 'Play ' + title + ', ' + accessibleDate(track) + ', ' + kindLabel(track));
     button.setAttribute('aria-controls', 'playerBar');
-    button.setAttribute('aria-pressed', 'false');
     return button;
   }
 
