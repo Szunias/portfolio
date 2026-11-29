@@ -74,6 +74,8 @@
   letter-spacing: var(--micro-data-tr);
   text-transform: uppercase;
   color: var(--faint);
+  /* The caption crosses lit parts of the still. */
+  text-shadow: 0 0 10px rgba(11, 11, 13, .9), 0 0 2px rgba(11, 11, 13, .9);
 }
 
 .ca-console {
@@ -112,7 +114,8 @@
   font-family: var(--display);
   font-size: clamp(28px, 4.2vw, 52px);
   font-weight: 600;
-  line-height: var(--lh-d2);
+  /* Room for the underline when the address wraps at the @. */
+  line-height: 1.12;
   letter-spacing: var(--tr-d2);
 }
 
@@ -156,6 +159,7 @@
   display: flex;
   flex-direction: column;
   margin-top: var(--s-2);
+  padding-top: var(--s-3);
   border-top: 1px solid var(--rule);
 }
 
@@ -326,3 +330,6 @@ html[data-ca-topic]:not([data-ca-topic='none']) .ca-sheet {
 @media (prefers-reduced-motion: reduce) {
   .ca-room__spot { display: none; }
 }
+
+/* The footer below takes the room's shade, so the page does not end in a lighter band. */
+body:has(.ca-room) { background: var(--c-bg-0); }

@@ -123,6 +123,7 @@
   function artType(src) {
     if (/^data:image\/jpeg/.test(src) || /\.jpe?g$/i.test(src)) return 'image/jpeg';
     if (/\.png$/i.test(src)) return 'image/png';
+    if (/\.webp$/i.test(src)) return 'image/webp';
     if (/\.svg$/i.test(src)) return 'image/svg+xml';
     return '';
   }

@@ -103,7 +103,8 @@
   color: var(--c-ink-2);
 }
 
-.site-header nav a:hover { color: var(--c-ink); }
+.site-header nav a:hover,
+.site-header nav a:active { color: var(--c-ink); }
 
 .site-header nav a::before {
   content: "";
@@ -144,8 +145,6 @@
   }
   /* The 44px tap target grows to the right, so "Igor" starts on the text edge. */
   .site-header__name { min-width: 44px; justify-content: flex-start; font-size: 15px; }
-  .site-header__name-full { display: none; }
-  .site-header__name-short { display: inline; }
   .site-header nav { --nav-gap: 16px; }
   /* Half a 16px gap is not enough round "CV": its target takes 12px of each
      gap and paints above the neighbours' halves, which keep the rest. */
@@ -243,4 +242,11 @@
     justify-content: start;
     gap: 0 var(--s-3);
   }
+}
+
+/* The full name fits beside the four links from 360px up; below that it
+   would push the row past the screen, so the wordmark shortens to "Igor". */
+@media (max-width: 359px) {
+  .site-header__name-full { display: none; }
+  .site-header__name-short { display: inline; }
 }

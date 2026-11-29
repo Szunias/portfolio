@@ -52,7 +52,8 @@
       film = document.createElement('video');
       film.controls = true;
       film.playsInline = true;
-      film.preload = 'auto';
+      // play() follows at once; metadata keeps a 50 MB file from being read far ahead.
+      film.preload = 'metadata';
       if (loop && loop.getAttribute('poster')) film.poster = loop.getAttribute('poster');
       var still = stage.querySelector('img');
       if (!film.poster && still) film.poster = still.currentSrc || still.src;
