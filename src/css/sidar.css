@@ -54,7 +54,8 @@
 .sd .sd-film .yt-facade__launch::after { background: linear-gradient(180deg, transparent 50%, rgba(4, 8, 6, .55)); }
 .sd .sd-film .ft-watch {
   position: absolute;
-  left: 20px;
+  /* On the page's text edge, like everything under the film. */
+  left: max(var(--page-gutter), calc((100vw - var(--page-max)) / 2));
   bottom: 20px;
   z-index: 1;
 }
@@ -64,7 +65,7 @@
 @media (max-width: 699px) {
   .sd .ft-hero__logo { width: clamp(170px, 50vw, 220px); }
   .sd .sd-steps { grid-template-columns: minmax(0, 1fr); gap: 24px; }
-  .sd .sd-film .ft-watch { left: 12px; bottom: 12px; min-height: 44px; padding: 0 16px 0 14px; font-size: 15px; }
+  .sd .sd-film .ft-watch { left: var(--page-gutter); bottom: 12px; min-height: 44px; padding: 0 16px 0 14px; font-size: 15px; }
 }
 @media (max-width: 380px) {
   .sd .sd-film .ft-watch { width: auto; }

@@ -31,7 +31,7 @@
     film = document.createElement('video');
     film.controls = true;
     film.playsInline = true;
-    film.preload = 'auto';
+    film.preload = 'metadata';
     if (loop && loop.getAttribute('poster')) film.poster = loop.getAttribute('poster');
     film.setAttribute('aria-label', stage.getAttribute('data-sd-label') || 'Clip with sound');
     film.src = link.getAttribute('href').split('#')[0];

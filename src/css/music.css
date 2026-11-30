@@ -39,7 +39,7 @@
   --archive-max: var(--page-max);
   /* Inside the bar: seek row + a 48px control row + 8px + the border.
      The idle bar has no seek row and no cover, so it is shorter. */
-  --player-height: 76px;
+  --player-height: 82px;
   --player-height-idle: 63px;
   --bar-pad: clamp(12px, 3vw, 24px);
   /* Every muted tone below sits at or above 4.5:1 on --page. */
@@ -50,7 +50,9 @@
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 72px;
+  scroll-padding-top: var(--site-header-height);
+  /* The fixed player bar would otherwise cover a control scrolled into view. */
+  scroll-padding-bottom: calc(var(--player-height) + var(--s-3));
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -612,6 +614,7 @@ a { color: var(--paper); }
 
 .library--shelf .library__head h2 {
   margin: 0;
+  font-weight: 500;
   font-size: var(--t-t1);
   line-height: var(--lh-t1);
   letter-spacing: var(--tr-t1);
@@ -1007,7 +1010,7 @@ a { color: var(--paper); }
 .player-bar__progress {
   position: relative;
   grid-area: 1 / 1 / 2 / -1;
-  height: 18px;
+  height: 24px;
   margin-inline: calc(-1 * var(--bar-pad));
   cursor: pointer;
   /* Only a real drag locks the page: a swipe that starts here still scrolls. */
@@ -1332,7 +1335,7 @@ a { color: var(--paper); }
 
 .now-playing__scrub {
   position: relative;
-  height: 18px;
+  height: 24px;
   cursor: pointer;
   touch-action: pan-y;
   background: linear-gradient(var(--c-control), var(--c-control)) center / 100% 4px no-repeat;
@@ -1624,5 +1627,5 @@ a { color: var(--paper); }
    three on one line; the 40px height still clears the tap floor. */
 @media (max-width: 420px) {
   .library__filters { gap: 6px; }
-  .library__filters .filter-chip { min-height: 40px; padding-inline: 12px; }
+  .library__filters .filter-chip { min-height: 44px; padding-inline: 12px; }
 }

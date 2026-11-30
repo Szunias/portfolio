@@ -25,7 +25,8 @@
   font-family: var(--display);
   font-size: clamp(32px, 7vw, 84px);
   font-weight: 600;
-  line-height: 0.92;
+  /* Room for the underline when the address wraps at the @. */
+  line-height: 1.12;
   letter-spacing: var(--tr-d1);
   /* The local part can be wider than a phone even before the authored wbr. */
   overflow-wrap: anywhere;
@@ -101,6 +102,9 @@
   cursor: pointer;
 }
 
+.dir__list button:hover,
+.dir__else a:hover { background: color-mix(in srgb, var(--c-ink) 4%, transparent); }
+
 .dir__list button[aria-pressed='true'] { box-shadow: inset 2px 0 0 0 var(--ice); }
 
 .dir__key {
@@ -148,6 +152,8 @@
   text-transform: none;
   letter-spacing: 0;
 }
+
+.dir__line input::placeholder { color: var(--c-ink-3); opacity: 1; }
 
 .dir__preview,
 .dir__langs {

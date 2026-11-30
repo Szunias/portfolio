@@ -12,8 +12,8 @@
   dialog.setAttribute('aria-label', 'Image preview');
   dialog.setAttribute('aria-describedby', 'image-viewer-caption');
   dialog.innerHTML = '<div class="image-viewer__toolbar">' +
-    '<button type="button" data-zoom-toggle aria-pressed="false">Zoom in</button>' +
-    '<a data-original target="_blank" rel="noopener noreferrer">Open original</a>' +
+    '<button type="button" data-zoom-toggle>Zoom in</button>' +
+    '<a data-original target="_blank" rel="noopener noreferrer" aria-label="Open original image in a new tab">Open original</a>' +
     '<button type="button" data-step="-1" aria-label="Previous image" hidden><span aria-hidden="true">&larr;</span><span class="image-viewer__step-label">Previous</span></button>' +
     '<button type="button" data-step="1" aria-label="Next image" hidden><span class="image-viewer__step-label">Next</span><span aria-hidden="true">&rarr;</span></button>' +
     '<button type="button" data-close aria-label="Close image preview" autofocus><span class="image-viewer__close-label">Close</span><span aria-hidden="true">&times;</span></button>' +
@@ -34,7 +34,6 @@
 
   function setZoom(active) {
     dialog.classList.toggle('is-zoomed', active);
-    zoom.setAttribute('aria-pressed', String(active));
     zoom.textContent = active ? 'Fit to screen' : 'Zoom in';
     surface.scrollTop = 0;
     surface.scrollLeft = 0;
@@ -87,6 +86,21 @@
     event.preventDefault();
     step(event.key === 'ArrowRight' ? 1 : -1);
   });
+
+  // A sideways swipe pages through a group; while zoomed the surface pans instead.
+  var swipeStart = null;
+  surface.addEventListener('touchstart', function (event) {
+    swipeStart = event.touches.length === 1 && !dialog.classList.contains('is-zoomed')
+      ? { x: event.touches[0].clientX, y: event.touches[0].clientY } : null;
+  }, { passive: true });
+  surface.addEventListener('touchend', function (event) {
+    if (!swipeStart || group.length < 2) return;
+    var dx = event.changedTouches[0].clientX - swipeStart.x;
+    var dy = event.changedTouches[0].clientY - swipeStart.y;
+    swipeStart = null;
+    if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.5) step(dx < 0 ? 1 : -1);
+  }, { passive: true });
+  surface.addEventListener('touchcancel', function () { swipeStart = null; }, { passive: true });
 
   zoom.addEventListener('click', function () { setZoom(!dialog.classList.contains('is-zoomed')); });
   close.addEventListener('click', function () { dialog.close(); });

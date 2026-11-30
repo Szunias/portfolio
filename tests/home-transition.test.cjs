@@ -2,7 +2,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { Element, browser } = require('./helpers/browser-fixture.cjs');
 
-function transitionFixture({ height = 568, openingHeight = 662, reduced = false } = {}) {
+function transitionFixture({ height = 568, openingHeight = 662, reduced = false, high = null } = {}) {
   const scene = new Element('div', { 'data-home-scene': '' });
   const opening = new Element('div', { class: 'home-scene__opening' });
   const hero = new Element('section', { class: 'hero' });
@@ -13,8 +13,18 @@ function transitionFixture({ height = 568, openingHeight = 662, reduced = false 
   opening.append(hero);
   hero.append(controls);
   controls.append(launch);
+  // An optional second control higher up the opening, given as its box.
+  const upper = high ? new Element('button') : null;
+  if (upper) {
+    upper.getBoundingClientRect = () => high;
+    controls.append(upper);
+  }
   opening.offsetHeight = openingHeight;
   header.offsetHeight = 70;
+  // The launch control sits 40px above the foot of the opening, so the work
+  // panel reaches it after 40px of travel past the pin point.
+  hero.getBoundingClientRect = () => ({ top: 0 });
+  launch.getBoundingClientRect = () => ({ top: opening.offsetHeight - 100, bottom: opening.offsetHeight - 40 });
   const fixture = browser({ '[data-home-scene]': [scene], '.site-header': [header] });
   fixture.window.innerHeight = height;
   fixture.window.scrollY = 0;
@@ -32,7 +42,7 @@ function transitionFixture({ height = 568, openingHeight = 662, reduced = false 
     fixture.document.activeElement = launch;
     await controls.emit('focusin', { target: launch });
   }
-  return { ...fixture, scene, opening, hero, controls, launch, header, media, scrolls, focus };
+  return { ...fixture, scene, opening, hero, controls, launch, upper, header, media, scrolls, focus };
 }
 
 test('keyboard entry into a short hero cancels native focus scrolling before it covers the control', async () => {
@@ -46,7 +56,7 @@ test('keyboard entry into a short hero cancels native focus scrolling before it 
   assert.equal(fixture.scrolls.length, 1);
   assert.equal(fixture.scrolls[0].behavior, 'instant');
   assert.equal(fixture.window.scrollY, 164);
-  assert.equal(fixture.controls.inert, false);
+  assert.equal(fixture.launch.inert, false);
   assert.equal(fixture.opening.inert, false);
   assert.equal(fixture.document.activeElement, fixture.launch);
   assert.equal(fixture.hero.style.opacity, '1.0000');
@@ -58,7 +68,7 @@ test('keyboard reveal cancels focus scroll even before its first smooth-scroll f
   fixture.flushTimers();
   assert.equal(fixture.window.scrollY, 164);
   assert.equal(fixture.scrolls[0].behavior, 'instant');
-  assert.equal(fixture.controls.inert, false);
+  assert.equal(fixture.launch.inert, false);
 });
 
 test('a pointer focus does not cancel Explore work anchor navigation', async () => {
@@ -68,7 +78,7 @@ test('a pointer focus does not cancel Explore work anchor navigation', async () 
   await fixture.window.emit('scroll');
   fixture.flushTimers();
   assert.equal(fixture.scrolls.length, 0);
-  assert.equal(fixture.controls.inert, true);
+  assert.equal(fixture.launch.inert, true);
 });
 
 test('manual scrolling after keyboard entry still covers and disables the hero', async () => {
@@ -79,7 +89,7 @@ test('manual scrolling after keyboard entry still covers and disables the hero',
   await fixture.window.emit('scroll');
   fixture.flushTimers();
   assert.equal(fixture.scrolls.length, 1);
-  assert.equal(fixture.controls.inert, true);
+  assert.equal(fixture.launch.inert, true);
   assert.equal(fixture.opening.inert, true);
 });
 
@@ -91,7 +101,7 @@ test('reduced motion keeps native focus scrolling and ordinary document flow', a
   fixture.flushTimers();
   assert.equal(fixture.scrolls.length, 0);
   assert.equal(fixture.window.scrollY, 343);
-  assert.equal(fixture.controls.inert, false);
+  assert.equal(fixture.launch.inert, false);
   assert.equal(fixture.scene.classList.contains('has-cinematic-transition'), false);
 });
 
@@ -110,7 +120,7 @@ test('keyboard reveal also keeps controls visible when the hero fits the viewpor
   fixture.window.scrollY = 80;
   fixture.flushTimers();
   assert.equal(fixture.window.scrollY, 0);
-  assert.equal(fixture.controls.inert, false);
+  assert.equal(fixture.launch.inert, false);
 });
 
 test('resizing preserves keyboard focus when a short hero becomes a full-height desktop opening', async () => {
@@ -123,7 +133,7 @@ test('resizing preserves keyboard focus when a short hero becomes a full-height 
   fixture.opening.offsetHeight = 814;
   await fixture.window.emit('resize');
   assert.equal(fixture.window.scrollY, 0);
-  assert.equal(fixture.controls.inert, false);
+  assert.equal(fixture.launch.inert, false);
   assert.equal(fixture.document.activeElement, fixture.launch);
   assert.equal(fixture.hero.style.opacity, '1.0000');
 });
@@ -136,7 +146,7 @@ test('resizing to a short screen reveals the newly offscreen keyboard control', 
   fixture.opening.offsetHeight = 662;
   await fixture.window.emit('resize');
   assert.equal(fixture.window.scrollY, 164);
-  assert.equal(fixture.controls.inert, false);
+  assert.equal(fixture.launch.inert, false);
   assert.equal(fixture.document.activeElement, fixture.launch);
 });
 
@@ -156,7 +166,7 @@ test('resizing does not override pointer focus or focus outside the hero', async
     await fixture.window.emit('resize');
     assert.equal(fixture.scrolls.length, 0);
     assert.equal(fixture.window.scrollY, 164);
-    assert.equal(fixture.controls.inert, true);
+    assert.equal(fixture.launch.inert, true);
   }
 });
 
@@ -170,5 +180,34 @@ test('resizing in reduced-motion mode preserves native scrolling with keyboard f
   await fixture.window.emit('resize');
   assert.equal(fixture.scrolls.length, 0);
   assert.equal(fixture.window.scrollY, 164);
-  assert.equal(fixture.controls.inert, false);
+  assert.equal(fixture.launch.inert, false);
+});
+
+test('a control still in view keeps working until the work panel reaches it', async () => {
+  // 500px above the foot of the opening: the panel reaches it after 500px.
+  const fixture = transitionFixture({ height: 900, openingHeight: 830, high: { top: 270, bottom: 330 } });
+  const high = fixture.upper;
+  fixture.window.scrollY = 100;
+  await fixture.window.emit('scroll');
+  fixture.flushTimers();
+  assert.equal(high.inert, false);
+  assert.equal(fixture.launch.inert, true);
+  fixture.window.scrollY = 520;
+  await fixture.window.emit('scroll');
+  fixture.flushTimers();
+  assert.equal(high.inert, true);
+});
+
+test('every control is disabled once the hero has mostly faded', async () => {
+  // Never reached by the panel within this scroll: only the fade disables it.
+  const fixture = transitionFixture({ height: 900, openingHeight: 830, high: { top: 0, bottom: 40 } });
+  const high = fixture.upper;
+  fixture.window.scrollY = 500;
+  await fixture.window.emit('scroll');
+  fixture.flushTimers();
+  assert.equal(high.inert, false);
+  fixture.window.scrollY = 600;
+  await fixture.window.emit('scroll');
+  fixture.flushTimers();
+  assert.equal(high.inert, true);
 });

@@ -75,6 +75,8 @@
 .image-viewer__surface:focus-visible { outline: 2px solid var(--c-accent); outline-offset: -2px; }
 .image-viewer__image { display: block; width: auto; height: auto; max-width: 100%; max-height: 100%; margin: auto; }
 .image-viewer.is-zoomed .image-viewer__image { max-width: none; max-height: none; margin: 0; }
+/* A short image sits in the middle of the surface, not at its top. */
+.image-viewer:not(.is-zoomed) .image-viewer__surface { align-content: center; }
 .image-viewer__caption { margin: 0; color: var(--c-ink-2); font: 14px/1.5 var(--f-body); }
 @media (max-width: 620px) {
   .image-viewer { width: calc(100% - 16px); height: 94svh; padding: 10px; }
@@ -85,4 +87,10 @@
   .image-viewer__step-label { display: none; }
   .image-viewer__toolbar [data-step] { width: 44px; padding: 0; font-size: 20px; }
   .image-viewer__toolbar [data-close] { width: 44px; padding: 0; font-size: 24px; }
+}
+/* Five controls on one row at 360px, in both zoom states. */
+@media (max-width: 380px) {
+  .image-viewer__toolbar { gap: 4px; }
+  .image-viewer__toolbar button:not([data-step], [data-close]),
+  .image-viewer__toolbar a { padding-inline: 5px; font-size: 12px; }
 }

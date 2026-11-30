@@ -123,6 +123,7 @@
   function artType(src) {
     if (/^data:image\/jpeg/.test(src) || /\.jpe?g$/i.test(src)) return 'image/jpeg';
     if (/\.png$/i.test(src)) return 'image/png';
+    if (/\.webp$/i.test(src)) return 'image/webp';
     if (/\.svg$/i.test(src)) return 'image/svg+xml';
     return '';
   }
@@ -415,7 +416,6 @@
       const cardPlaying = selected && playing;
       card.classList.toggle('active', selected);
       card.classList.toggle('is-playing', cardPlaying);
-      card.setAttribute('aria-pressed', String(cardPlaying));
       card.setAttribute('aria-label', (cardPlaying ? 'Pause ' : 'Play ') + cardLabels.get(card));
       const state = card.querySelector('.library-row__state');
       if (state) state.textContent = cardPlaying ? 'Pause' : 'Play';
@@ -800,6 +800,11 @@
       return;
     }
     let activePointer = null;
+    // A touch only takes the rail once it has moved sideways or lifted, so a
+    // scroll that happens to start on the rail never changes the value.
+    let engaged = true;
+    let startX = 0;
+    let startY = 0;
     element.addEventListener('pointerdown', event => {
       if (!event.isPrimary || activePointer !== null || (event.pointerType === 'mouse' && event.button !== 0)) return;
       activePointer = event.pointerId;
@@ -809,10 +814,18 @@
       element.classList.add('is-scrubbing');
       element.focus({ preventScroll: true });
       try { element.setPointerCapture(event.pointerId); } catch (_) {}
-      update(element, event.clientX);
+      startX = event.clientX;
+      startY = event.clientY;
+      engaged = event.pointerType !== 'touch';
+      if (engaged) update(element, event.clientX);
     });
     element.addEventListener('pointermove', event => {
       if (event.pointerId !== activePointer) return;
+      if (!engaged) {
+        const dx = Math.abs(event.clientX - startX);
+        if (dx < 8 || dx <= Math.abs(event.clientY - startY)) return;
+        engaged = true;
+      }
       event.preventDefault();
       update(element, event.clientX);
     });

@@ -114,7 +114,10 @@ function enhanceImageAccessibility(html) {
     imageIndex += 1;
     if (!hasAttr(next, 'alt')) next = ` alt=""${next}`;
     if (!hasAttr(next, 'decoding')) next = ` decoding="async"${next}`;
-    if (!isFirstImage && !hasAttr(next, 'loading')) next = ` loading="lazy"${next}`;
+    // An image the author marked fetchpriority="high" is above the fold, so it
+    // is never deferred, wherever it sits in the document.
+    const isPriority = /\bfetchpriority\s*=\s*["']?high\b/i.test(next);
+    if (!isFirstImage && !isPriority && !hasAttr(next, 'loading')) next = ` loading="lazy"${next}`;
     return `<img${next}>`;
   });
 }

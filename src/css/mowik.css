@@ -70,7 +70,9 @@
   .mw .ft-hero__stage > img {
     width: min(calc(100cqw - var(--mw-in) - (100cqw - 2 * var(--mw-in)) * .36), calc((100cqh - 2 * clamp(32px, 4vw, 56px)) * 1.4359));
   }
-  .mw .ft-hero__text { right: auto; width: calc(var(--mw-in) + (100% - 2 * var(--mw-in)) * .33); }
+  /* No right padding: the shared gutter grows with the window and would
+     squeeze this fixed-width column to nothing on a wide screen. */
+  .mw .ft-hero__text { right: auto; width: calc(var(--mw-in) + (100% - 2 * var(--mw-in)) * .33); padding-right: 0; }
 }
 
 /* ---------- Text beside its proof ---------- */
@@ -98,7 +100,7 @@
 .mw-pair > .ft-head { grid-column: 1 / 6; }
 /* A band ends one section space below its last line. */
 .mw .ft-band { padding-bottom: var(--ft-space); }
-.mw-pair--shot .ft-cap { padding-right: var(--page-gutter); }
+.mw-pair--shot .ft-cap { max-width: calc(34em + var(--page-gutter)); padding-right: var(--page-gutter); }
 .mw-pair .ft-body p + .mw-code { margin-top: 22px; }
 
 /* ---------- Cue table and code: the real lines, each cue playable ---------- */
@@ -147,7 +149,7 @@
 .mw-notes .c { color: var(--ft-ink-3); }
 .mw-notes .ln--cue {
   position: relative;
-  min-height: 40px;
+  min-height: 44px;
   cursor: pointer;
   transition: background-color var(--dur) var(--ease);
 }
@@ -169,6 +171,7 @@
 .mw-notes .ln--cue[data-cue="done"].is-playing { background: rgba(110, 231, 183, .14); box-shadow: inset 3px 0 0 var(--mw-ok); }
 .mw-notes .ln--cue[data-cue="done"].is-playing::before { background: var(--mw-ok); }
 .mw .mw-notes__gloss {
+  max-width: calc(34em + 40px);
   margin: 0;
   padding: 13px 20px 15px;
   border-top: 1px solid rgba(203, 213, 225, .1);

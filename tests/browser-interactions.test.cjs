@@ -200,16 +200,32 @@ test('queue controls and the end message still update after navigation or repeat
 
 test('a primary mouse cannot take over an active touch seek', async () => {
   const fixture = musicFixture({ pointers: true });
-  await fixture.progress.emit('pointerdown', { pointerId: 1, pointerType: 'touch', isPrimary: true, clientX: 60 });
-  assert.equal(fixture.audio.currentTime, 30);
+  const before = fixture.audio.currentTime;
+  // A touch does not seek on contact: it may be the start of a scroll.
+  await fixture.progress.emit('pointerdown', { pointerId: 1, pointerType: 'touch', isPrimary: true, clientX: 60, clientY: 0 });
+  assert.equal(fixture.audio.currentTime, before);
   await fixture.progress.emit('pointerdown', { pointerId: 2, pointerType: 'mouse', isPrimary: true, button: 0, clientX: 160 });
-  assert.equal(fixture.audio.currentTime, 30);
-  await fixture.progress.emit('pointermove', { pointerId: 1, clientX: 110 });
+  assert.equal(fixture.audio.currentTime, before);
+  await fixture.progress.emit('pointermove', { pointerId: 1, clientX: 110, clientY: 0 });
   assert.equal(fixture.audio.currentTime, 60);
   await fixture.progress.emit('lostpointercapture', { pointerId: 1 });
   assert.equal(fixture.progress.classList.contains('is-scrubbing'), false);
   await fixture.progress.emit('pointermove', { pointerId: 1, clientX: 210 });
   assert.equal(fixture.audio.currentTime, 60);
+});
+
+test('a scroll swipe that starts on the seek rail does not seek, and a tap still does', async () => {
+  const fixture = musicFixture({ pointers: true });
+  const before = fixture.audio.currentTime;
+  await fixture.progress.emit('pointerdown', { pointerId: 1, pointerType: 'touch', isPrimary: true, clientX: 60, clientY: 0 });
+  // Mostly vertical movement, then the browser takes the gesture as a scroll.
+  await fixture.progress.emit('pointermove', { pointerId: 1, clientX: 64, clientY: 40 });
+  await fixture.progress.emit('pointercancel', { pointerId: 1, clientX: 64 });
+  assert.equal(fixture.audio.currentTime, before);
+  assert.equal(fixture.progress.classList.contains('is-scrubbing'), false);
+  await fixture.progress.emit('pointerdown', { pointerId: 2, pointerType: 'touch', isPrimary: true, clientX: 60, clientY: 0 });
+  await fixture.progress.emit('pointerup', { pointerId: 2, clientX: 60 });
+  assert.equal(fixture.audio.currentTime, 30);
 });
 
 function previewFixture() {

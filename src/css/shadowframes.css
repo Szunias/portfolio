@@ -131,7 +131,7 @@
 .sf-range {
   flex: 1;
   min-width: 0;
-  height: 36px;
+  height: 44px;
   margin: 0;
   background: transparent;
   cursor: pointer;
@@ -164,7 +164,7 @@
 .sf-btn {
   min-height: 44px;
   padding: 0 18px;
-  border: 1px solid color-mix(in srgb, var(--ft-ink) 34%, transparent);
+  border: 1px solid color-mix(in srgb, var(--ft-ink) 42%, transparent);
   border-radius: 6px;
   background: transparent;
   color: var(--ft-ink);
@@ -209,7 +209,7 @@
   gap: 32px var(--ft-gap);
   align-items: start;
 }
-.sf-proof__text { grid-column: 1 / -1; max-width: 38em; }
+.sf-proof__text { grid-column: 1 / -1; max-width: 34em; }
 .sf-proof__text p { margin: 0 0 .8em; text-wrap: pretty; }
 .sf-proof__text > :last-child { margin-bottom: 0; }
 
@@ -264,7 +264,7 @@
    top right corner and a cover crop would cut them. */
 .sf-profiler { --shot-ar: 1920 / 1024; margin-top: clamp(8px, 1.4vw, 20px); }
 .sf .sf-profiler video { object-fit: contain; }
-.sf-profiler > .ft-cap { max-width: 46em; }
+.sf-profiler > .ft-cap { max-width: 36em; }
 
 /* ---------- Music and the bus layout ---------- */
 /* Two Wwise captures at their own pixel size, each with its sentence beside
@@ -282,9 +282,10 @@
 /* ---------- Medium: the rows stay side by side, on wider shares ---------- */
 @media (max-width: 1099px) {
   .sf-deck { grid-template-columns: minmax(0, 1fr); }
-  /* One column: the text, then each capture at the full text width. */
-  .sf-proof { grid-template-columns: minmax(0, 1fr); gap: 28px; }
-  .sf .sf-proof__text { max-width: 40em; }
+  /* The captures stay side by side: in one column the taller one would be
+     taller than a tablet screen. */
+  .sf-proof { gap: 28px var(--ft-gap); }
+  .sf .sf-proof__text { max-width: 34em; }
   .sf-vf { align-items: start; }
   .sf-vf > .ft-media { grid-column: content-start / c 5; }
   .sf-vf > :not(.ft-media) { grid-column: c 5 / content-end; }
@@ -310,7 +311,8 @@
   .sf-slot:nth-child(6)::before { display: none; }
   .sf-readout > div { grid-template-columns: minmax(0, 1fr); gap: 4px; }
   .sf-pair { grid-template-columns: minmax(0, 1fr); }
-  .sf-proof { gap: 22px; }
+  /* One column: the text, then each capture at the full text width. */
+  .sf-proof { grid-template-columns: minmax(0, 1fr); gap: 22px; }
   .sf-proof .ft-cap { margin-top: 8px; font-size: 14px; }
   .sf-steps { grid-template-columns: minmax(0, 1fr); row-gap: 14px; }
   .sf-steps li { padding-top: 10px; }

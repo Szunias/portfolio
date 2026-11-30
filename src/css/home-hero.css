@@ -96,9 +96,10 @@
 /* The reel: one frame of the film, looping silently, which is also the
    button that starts it. No rounded well and no matte: the film's own
    frame is the edge. */
+/* The frame holds the launch button and, beside it rather than inside it,
+   the control that pauses the silent loop. */
+.hero-reel__frame { grid-column: 2; grid-row: 1; position: relative; }
 .hero-reel__launch {
-  grid-column: 2;
-  grid-row: 1;
   position: relative;
   display: block;
   width: 100%;
@@ -151,6 +152,31 @@
   border-color: color-mix(in srgb, var(--c-ink) 55%, transparent);
   background: rgba(11, 11, 13, .92);
 }
+.hero-reel__pause {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 1;
+  min-width: 64px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--c-line-2);
+  border-radius: var(--r-s);
+  background: rgba(11, 11, 13, .74);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  color: var(--c-ink);
+  font: 500 var(--t-s1)/1.2 var(--f-body);
+  cursor: pointer;
+  transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease);
+}
+/* The chip stays 40px tall; this invisible margin makes the target 44px. */
+.hero-reel__pause::after { content: ""; position: absolute; inset: -2px 0; }
+.hero-reel__pause:hover {
+  border-color: color-mix(in srgb, var(--c-ink) 55%, transparent);
+  background: rgba(11, 11, 13, .92);
+}
+.hero-reel__pause[hidden] { display: none; }
 .hero-reel__launch-icon { display: grid; place-items: center; }
 .hero-reel__launch-icon svg { width: 12px; height: 12px; fill: currentColor; }
 .hero-reel__copy small { font: var(--t-m1)/1 var(--f-mono); opacity: .72; }
@@ -247,9 +273,9 @@
   }
   .hero__lead,
   .hero__work-link,
-  .hero-reel__launch,
+  .hero-reel__frame,
   .hero-reel__index { grid-column: 1; grid-row: auto; }
-  .hero-reel__launch { margin-top: 32px; }
+  .hero-reel__frame { margin-top: 32px; }
   .hero-reel__index { margin-top: 16px; }
   .hero__work-link { order: 1; margin-top: 16px; }
 }
@@ -258,7 +284,7 @@
   .hero h1.hero__statement { font-size: clamp(34px, 9.6vw, 44px); line-height: 1.02; }
   .hero__service { margin-top: 18px; font-size: var(--t-b0); line-height: 1.6; }
   .hero__status { margin-top: 12px; }
-  .hero-reel__launch { margin-top: 24px; }
+  .hero-reel__frame { margin-top: 24px; }
 }
 /* A phone lists the cues in one column so no description is cut. */
 @media (max-width: 559.98px) {
@@ -269,5 +295,6 @@
 @media (prefers-reduced-motion: reduce) {
   .hero-reel__preview > video,
   .hero-reel__copy,
+  .hero-reel__pause,
   .hero__work-link { transition: none; }
 }

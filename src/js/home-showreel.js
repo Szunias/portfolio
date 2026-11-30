@@ -8,6 +8,7 @@
   var preview = scope.querySelector('[data-preview-video]');
   var launch = scope.querySelector('[data-showreel-play]');
   var close = scope.querySelector('[data-showreel-close]');
+  var previewToggle = scope.querySelector('[data-preview-toggle]');
   var header = document.querySelector('.site-header');
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   if (!video || !preview || !launch) return;
@@ -17,14 +18,23 @@
   var connection = navigator.connection;
   var previewFailed = false;
   var previewRequestVersion = 0;
+  // The visitor's own pause of the silent loop; it outlives scrolling away.
+  var previewHeld = false;
   video.controls = false;
   preview.muted = true;
 
   function updatePreview() {
     var settled = previewFailed || reduced.matches || !!(connection && connection.saveData);
-    var canPlay = !settled && !playing && !covered && !document.hidden && visible;
+    var canPlay = !settled && !previewHeld && !playing && !covered && !document.hidden && visible;
     var version = ++previewRequestVersion;
     scope.classList.toggle('is-settled', settled);
+    if (previewToggle) {
+      var word = previewHeld ? 'Play' : 'Pause';
+      // A settled preview shows the still frame, so there is nothing to pause.
+      previewToggle.hidden = settled;
+      previewToggle.textContent = word;
+      previewToggle.setAttribute('aria-label', word + ' the silent preview');
+    }
     if (!canPlay) { preview.pause(); return; }
     var attempt = preview.play();
     if (attempt) attempt.catch(function (error) {
@@ -80,6 +90,10 @@
     if (attempt) attempt.catch(function () { if (playing) video.controls = true; });
   }
   launch.addEventListener('click', function () { open(); });
+  if (previewToggle) previewToggle.addEventListener('click', function () {
+    previewHeld = !previewHeld;
+    updatePreview();
+  });
   [].forEach.call(scope.querySelectorAll('[data-showreel-cue]'), function (cue) {
     cue.addEventListener('click', function () { open(parseFloat(cue.getAttribute('data-showreel-cue'))); });
   });
@@ -89,7 +103,9 @@
   });
   video.addEventListener('ended', function () { restoreCover(scope.contains(document.activeElement)); });
   if (close) close.addEventListener('click', function () { restoreCover(true); });
-  scope.addEventListener('keydown', function (event) {
+  // On document: focus inside the native video controls does not always
+  // deliver keydown to the hero.
+  document.addEventListener('keydown', function (event) {
     if (event.key === 'Escape' && playing && !document.fullscreenElement) restoreCover(true);
   });
   if (connection && typeof connection.addEventListener === 'function') {
