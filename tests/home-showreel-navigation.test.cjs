@@ -43,10 +43,11 @@ test('showreel returns focus to the actual opener after Close, Esc or the film e
   assert.equal(document.activeElement, launch);
 });
 
-test('homepage puts the work link between the player launcher and the chapter list in reading order', () => {
-  const order = ['data-showreel-play', 'class="hero__work-link" href="#work"', 'id="reel-cues-title"'];
-  const offsets = order.map(part => page.indexOf(part));
-  assert.ok(offsets[0] >= 0 && offsets[0] < offsets[1] && offsets[1] < offsets[2]);
+test('homepage follows the player launcher with the work link and lists no reel chapters', () => {
+  const launch = page.indexOf('data-showreel-play');
+  const work = page.indexOf('class="hero__work-link" href="#work"');
+  assert.ok(launch >= 0 && launch < work);
+  assert.doesNotMatch(page, /data-showreel-cue|hero-reel__index/);
 });
 
 test('each featured card has a concise name using its own visible title and action', () => {
