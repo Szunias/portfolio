@@ -262,8 +262,7 @@
 .hero.is-started .hero__editorial { visibility: hidden; pointer-events: none; }
 .hero.is-started .hero__cinema { visibility: visible; pointer-events: auto; }
 
-/* Below 1000px the opening is one column: the words, the reel, its cues,
-   then the link to the work. */
+/* The one-column layout follows the markup and its keyboard order. */
 @media (max-width: 1000px) {
   .hero__editorial {
     grid-template-columns: minmax(0, 1fr);
@@ -277,7 +276,7 @@
   .hero-reel__index { grid-column: 1; grid-row: auto; }
   .hero-reel__frame { margin-top: 32px; }
   .hero-reel__index { margin-top: 16px; }
-  .hero__work-link { order: 1; margin-top: 16px; }
+  .hero__work-link { margin-top: 12px; }
 }
 @media (max-width: 760px) {
   .hero { padding-top: 28px; padding-bottom: 28px; }
@@ -289,7 +288,15 @@
 /* A phone lists the cues in one column so no description is cut. */
 @media (max-width: 559.98px) {
   .hero-reel__cues { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-auto-flow: row; }
-  .hero-reel__copy small { display: none; }
+  .hero-reel__copy {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 8px;
+    row-gap: 3px;
+    padding-block: 6px;
+  }
+  .hero-reel__launch-icon { grid-row: span 2; }
+  .hero-reel__copy small { grid-column: 2; }
 }
 
 @media (prefers-reduced-motion: reduce) {
