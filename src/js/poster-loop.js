@@ -69,8 +69,9 @@
   var observer = new IntersectionObserver(function (entries) {
     entries.forEach(function (entry) {
       var i = visible.indexOf(entry.target);
-      if (entry.isIntersecting && i === -1) visible.push(entry.target);
-      if (!entry.isIntersecting && i !== -1) visible.splice(i, 1);
+      var halfVisible = entry.isIntersecting && entry.intersectionRatio >= 0.5;
+      if (halfVisible && i === -1) visible.push(entry.target);
+      if (!halfVisible && i !== -1) visible.splice(i, 1);
       update(entry.target);
     });
   }, { threshold: 0.5 });

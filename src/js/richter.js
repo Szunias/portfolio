@@ -10,6 +10,18 @@
   var aTime = document.querySelector('[data-ri-atime]');
   var aBar = document.querySelector('[data-ri-abar]');
 
+  var fallback = document.querySelector('[data-ri-fallback]');
+
+  function useNativePlayer(error) {
+    // Switching to the film can intentionally interrupt a pending play().
+    if (error && error.name === 'AbortError') return;
+    audio.hidden = false;
+    audio.controls = true;
+    btn.hidden = true;
+    if (fallback) fallback.hidden = false;
+    if (document.activeElement === btn) audio.focus();
+  }
+
   function fmt(s) {
     s = Math.max(0, Math.floor(s + 0.001));
     return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2);
@@ -26,12 +38,16 @@
 
   btn.addEventListener('click', function () {
     if (audio.paused) {
-      var p = audio.play();
-      if (p && typeof p.catch === 'function') p.catch(function () {});
+      try {
+        var p = audio.play();
+        if (p && typeof p.catch === 'function') p.catch(useNativePlayer);
+      } catch (error) { useNativePlayer(error); }
     } else {
       audio.pause();
     }
   });
+  audio.addEventListener('error', useNativePlayer);
+  audio.addEventListener('playing', function () { if (fallback) fallback.hidden = true; });
   audio.addEventListener('play', function () {
     btn.classList.add('is-playing');
     btn.setAttribute('aria-label', 'Pause the main theme');

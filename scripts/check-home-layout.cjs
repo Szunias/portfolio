@@ -118,7 +118,18 @@ async function main() {
       await page.goto(origin, { waitUntil: 'load' });
       await loadImages(page);
       await assertTextFits(page, '#work, #about, #contact');
-      assert.equal(await page.locator('a.prow--featured').count(), 6);
+      assert.equal(await page.locator('a.prow--featured').count(), 7);
+      assert.equal(await page.getByRole('link', { name: 'Dark Side Approaching View case study' }).isVisible(), true);
+      if (width >= 1000) {
+        const [hushabye, , dsa, notToday, transientica, research, xr] = await page.locator('.wgrid > li').evaluateAll(
+          (items) => items.map((item) => { const { top, left, width } = item.getBoundingClientRect(); return { top, left, width }; }),
+        );
+        assert.equal(dsa.width, hushabye.width, 'The DSA feature fills a lead row');
+        for (const [left, right] of [[notToday, transientica], [research, xr]]) {
+          assert.equal(left.top, right.top, 'The supporting projects form complete rows');
+          assert.ok(left.left < right.left);
+        }
+      }
       assert.equal(await page.locator('a.prow--tool').count(), 3);
       // The music card shows no cover art, only the three scores to picture that open the set list.
       assert.equal(await page.locator('.music-cta img').count(), 0);

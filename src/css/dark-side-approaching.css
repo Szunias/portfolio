@@ -1,0 +1,37 @@
+/* Dark Side Approaching: page-owned styles, loaded after feature.css.
+   The palette comes from the Nexus airlock in the hero: near-black teal walls,
+   and the pale green of its emergency light for links and play controls. */
+:root:has(.dsa) {
+  --ft-bg: #0b1110;
+  --ft-band: #121a18;
+  --ft-ink: #e9ece8;
+  --ft-ink-2: #cdd3cf;
+  --ft-ink-3: #a9b3ae;
+  --ft-head: #f1f3ee;
+  --ft-accent: #9fd3b4;
+}
+
+/* The hero crop puts the airlock ring right of centre, so the logo and intro sit on the dark wall. */
+.dsa .ft-hero__stage > img { object-position: 50% 45%; }
+
+/* A rendered sound next to the sentence that describes it. */
+.dsa-listen { margin: 4px 0 1.4em; max-width: 34em; }
+.dsa-listen audio { display: block; width: 100%; max-width: 420px; color-scheme: dark; }
+.dsa-listen .ft-cap { margin-top: 8px; }
+.ft-body > .dsa-listen:last-child,
+.dsa-pair .dsa-listen:last-child { margin-bottom: 0; }
+
+/* The player's steps and the robot's, side by side. */
+.dsa-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(28px, 4vw, 64px);
+}
+.dsa-pair p { max-width: 34em; margin: 0 0 .9em; font-size: 17.5px; text-wrap: pretty; }
+
+.dsa-credits .ft-body p { color: var(--ft-ink-2); }
+
+@media (max-width: 760px) {
+  .dsa .ft-hero__stage > img { object-position: 66% 50%; }
+  .dsa-pair { grid-template-columns: minmax(0, 1fr); }
+}

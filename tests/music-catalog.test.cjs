@@ -98,7 +98,10 @@ test('catalog accepts only known cover kinds and local film page links', () => {
   const kind = sample();
   kind.tracks[0]['art-kind'] = 'real';
   assert.throws(() => renderMusicCatalog(kind, 'default'), /art-kind/);
-  for (const page of ['https://example.test/ray.html', '../ray.html', 'ray.html#film', 'ray']) {
+  const anchored = sample();
+  anchored.tracks[0].page = 'ifmc.html#if-clap-title';
+  assert.match(renderMusicCatalog(anchored, 'default'), /data-page="ifmc\.html#if-clap-title"/);
+  for (const page of ['https://example.test/ray.html', '../ray.html', 'ray.html#', 'ray.html#a/b', 'ray.html?film', 'ray']) {
     const data = sample();
     data.tracks[0].page = page;
     assert.throws(() => renderMusicCatalog(data, 'default'), /local \.html page/, page);
@@ -109,12 +112,25 @@ test('every cover in the catalogue is classified and every film link is a built 
   const slugs = new Set(config.pages.map(page => page.slug));
   for (const track of catalog.tracks) {
     if (track.art) assert.ok(track['art-kind'], `${track.title} needs an art-kind for the lock screen`);
-    if (track.page) assert.ok(slugs.has(track.page.replace(/\.html$/, '')), `${track.title} links to an unregistered page`);
+    if (track.page) {
+      const [file, fragment] = track.page.split('#');
+      assert.ok(slugs.has(file.replace(/\.html$/, '')), `${track.title} links to an unregistered page`);
+      if (fragment) {
+        const html = fs.readFileSync(path.join(__dirname, '../src/pages', file), 'utf8');
+        assert.equal(html.split(`id="${fragment}"`).length, 2, `${track.title} needs one destination for its film link`);
+      }
+    }
     if (track.about || track.page) assert.ok(track.name, `${track.title} needs a display name`);
   }
   // Nothing the listener sees may still carry the old suffixes.
   const names = catalog.tracks.map(track => track.name || track.title);
   assert.ok(!names.some(name => /\(Cover by|Rescore$| - /.test(name)), names.join(', '));
+});
+
+test('each IFMC track opens its own film in the shared player catalog', () => {
+  const links = new Map(catalog.tracks.map(track => [track.name, track.page]));
+  assert.equal(links.get('Walter'), 'ifmc.html#if-walter-title');
+  assert.equal(links.get('When The Clapping Stops'), 'ifmc.html#if-clap-title');
 });
 
 test('inspector reports missing and unregistered catalog data', t => {

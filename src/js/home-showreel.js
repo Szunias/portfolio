@@ -13,6 +13,7 @@
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   if (!video || !preview || !launch) return;
   var playing = false;
+  var opener = launch;
   var visible = true;
   var covered = false;
   var connection = navigator.connection;
@@ -71,7 +72,8 @@
     if (close) close.hidden = true;
     updatePreview();
     scope.dispatchEvent(new CustomEvent('hero:playback', { detail:{ playing:false } }));
-    if (returnFocus) focusVisible(launch);
+    if (returnFocus) focusVisible(scope.contains(opener) ? opener : launch);
+    opener = launch;
   }
   // A cue passes the second its project starts at; the launch button passes
   // nothing and the film carries on from wherever it was left.
@@ -81,7 +83,8 @@
     // With preload="none" the file has no timeline before the first play.
     if (video.readyState < 1) video.addEventListener('loadedmetadata', apply, { once:true });
   }
-  function open(at) {
+  function open(control, at) {
+    opener = control;
     scope.dispatchEvent(new CustomEvent('hero:reveal'));
     revealPlayer();
     if (close) focusVisible(close);
@@ -89,13 +92,13 @@
     var attempt = video.play();
     if (attempt) attempt.catch(function () { if (playing) video.controls = true; });
   }
-  launch.addEventListener('click', function () { open(); });
+  launch.addEventListener('click', function () { open(launch); });
   if (previewToggle) previewToggle.addEventListener('click', function () {
     previewHeld = !previewHeld;
     updatePreview();
   });
   [].forEach.call(scope.querySelectorAll('[data-showreel-cue]'), function (cue) {
-    cue.addEventListener('click', function () { open(parseFloat(cue.getAttribute('data-showreel-cue'))); });
+    cue.addEventListener('click', function () { open(cue, parseFloat(cue.getAttribute('data-showreel-cue'))); });
   });
   video.addEventListener('play', function () {
     // A queued play event may arrive after Close has already paused the video.

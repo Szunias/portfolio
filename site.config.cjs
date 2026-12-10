@@ -345,6 +345,22 @@ module.exports = {
       ogImageHeight: 630,
       ogImageType: 'image/jpeg',
     },
+    {
+      slug: 'dark-side-approaching',
+      layout: 'project',
+      css: ['cine', 'portfolio', 'feature', 'dark-side-approaching'],
+      js: ['prefetch', 'colophon-clock', 'page-motion'],
+      schemaType: 'VideoGame',
+      schemaRole: 'contributor',
+      title: 'Dark Side Approaching | Game Audio by Igor Szuniewicz',
+      description: 'Sound for a first-person horror game on a ring station: the wake-up cue in Medical, player and robot footsteps on metal, and a freezer loop. Mastodont Studios, Unreal Engine 5.8.',
+      canonical: `${SITE}/dark-side-approaching.html`,
+      ogImage: `${SITE}/assets/dark-side-approaching/og-airlock-1200.jpg`,
+      ogImageAlt: 'A round airlock hatch in green emergency light on the Dark Side Approaching station',
+      ogImageWidth: 1200,
+      ogImageHeight: 630,
+      ogImageType: 'image/jpeg',
+    },
     // Cinematic layout for the project pages, tried on the lead project. The
     // published page stays shadowframes.html. Layout 'home' because build.cjs
     // requires every layout:'project' page to sit in the homepage work index,

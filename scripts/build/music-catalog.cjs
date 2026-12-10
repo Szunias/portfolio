@@ -12,7 +12,7 @@ const ARTWORK = ['thumb', 'art', 'art-size', 'gradient'];
 // whose kind starts with "genuine" may be shown on a lock screen.
 const ART_KINDS = ['genuine', 'genuine?', 'ai?', 'ai'];
 // A film page on this site, linked as "Watch it with the film".
-const PAGE = /^[a-z0-9-]+\.html$/;
+const PAGE = /^[a-z0-9-]+\.html(?:#[a-z][a-z0-9-]*)?$/;
 const MARKER = '<!-- MUSIC_TRACKS -->';
 
 function renderMusicCatalog(catalog, variant) {

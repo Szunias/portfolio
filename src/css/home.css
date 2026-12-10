@@ -114,6 +114,7 @@ a:focus-visible { outline: 2px solid var(--ice); outline-offset: 3px; }
 /* Track colours, as in a DAW session: the frame stays neutral and colour
    appears only with a project. Each link carries the accent of the page it
    opens, copied from that page's own stylesheet; update both together. */
+.track-dark-side { --track: #9fd3b4; }
 .track-hushabye { --track: #d6e8dc; }
 .track-shadowframes { --track: #d7d8db; }
 .track-sidar { --track: #b4dcc0; }
@@ -342,9 +343,9 @@ a:focus-visible { outline: 2px solid var(--ice); outline-offset: 3px; }
   }
   /* A card left alone at the end of the pairs takes the row, with its frame in
      the left column at the size of the cards above and its text in the right.
-     This holds while the leads come in an even number. */
-  .wgrid > li:last-child:nth-child(odd):not(:has(> .wcard--lead)) { grid-column: 1 / -1; }
-  .wgrid > li:last-child:nth-child(odd):not(:has(> .wcard--lead)) > .wcard {
+     Count only the paired cards; a full-width lead does not use either slot. */
+  .wgrid > li:last-child:nth-child(odd of :not(:has(> .wcard--lead))) { grid-column: 1 / -1; }
+  .wgrid > li:last-child:nth-child(odd of :not(:has(> .wcard--lead))) > .wcard {
     grid-template-columns: repeat(2,minmax(0,1fr));
     align-items: center;
     gap: 32px;
