@@ -71,6 +71,17 @@ test('keyboard reveal cancels focus scroll even before its first smooth-scroll f
   assert.equal(fixture.launch.inert, false);
 });
 
+test('keyboard focus on the opening project link stays below the sticky header', async () => {
+  const fixture = transitionFixture({ height: 480, openingHeight: 810, high: { top: 210, bottom: 232 } });
+  fixture.upper.focusVisible = true;
+  fixture.document.activeElement = fixture.upper;
+  await fixture.controls.emit('focusin', { target: fixture.upper });
+  fixture.window.scrollY = 480;
+  fixture.flushTimers();
+  assert.ok(fixture.window.scrollY <= 210 - 12);
+  assert.equal(fixture.upper.inert, false);
+});
+
 test('a pointer focus does not cancel Explore work anchor navigation', async () => {
   const fixture = transitionFixture();
   await fixture.focus({ keyboard: false });

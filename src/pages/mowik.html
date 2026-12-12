@@ -3,10 +3,10 @@
   <header class="ft-hero mw-hero">
     <div class="ft-hero__text">
       <h1>M&oacute;wik</h1>
-      <p class="ft-hero__who">I built this Windows dictation app in Python with <span class="mw-nw">faster-whisper</span>. The installer is unsigned.</p>
+      <p class="ft-hero__who">I built M&oacute;wik for dictation on Windows. It keeps the last 300&nbsp;ms of microphone audio in memory, so a late press of <kbd>F8</kbd> can still catch the first syllable.</p>
       <p class="ft-hero__acts">
-        <a href="#mw-cues-title">Hear the four sound cues</a>
-        <a class="ft-watch mw-get" href="https://github.com/Szunias/Mowik/releases" target="_blank" rel="noopener noreferrer">Get M&oacute;wik <span aria-hidden="true">&nearr;</span></a>
+        <a class="ft-watch mw-hear" href="#mw-cues-title">Hear all four cues <span aria-hidden="true">&darr;</span></a>
+        <a href="https://github.com/Szunias/Mowik/releases" target="_blank" rel="noopener noreferrer">Get M&oacute;wik (unsigned installer) <span aria-hidden="true">&nearr;</span></a>
         <a href="https://github.com/Szunias/Mowik" target="_blank" rel="noopener noreferrer">Source on GitHub <span aria-hidden="true">&nearr;</span></a>
       </p>
     </div>
@@ -15,29 +15,15 @@
     </div>
   </header>
 
-  <section class="ft-sec ft-band" aria-labelledby="mw-dictate-title">
-    <p class="ft-deck">Hold <kbd>F8</kbd>, speak, release, and the text appears where you were typing.</p>
-    <p class="ft-facts">2026, Windows 10/11 x64, MIT licence. I wrote everything around the speech model: the microphone buffer, the sound cues, voice commands on F7 and a settings app in Polish and English. The name comes from <span lang="pl">m&oacute;wi&cacute;</span>, Polish for &ldquo;to speak&rdquo;.</p>
+  <section class="ft-sec ft-band" aria-labelledby="mw-cues-title">
+    <p class="ft-deck">Hold <kbd>F8</kbd> to speak. Release it and the text appears where you were typing.</p>
+    <p class="ft-facts">2026 &middot; Windows 10/11 x64 &middot; MIT licence. I wrote the Python app around <span class="mw-nw">faster-whisper</span>, including the microphone buffer, sound cues, voice commands and settings in Polish and English. The name comes from <span lang="pl">m&oacute;wi&cacute;</span>, Polish for &ldquo;to speak&rdquo;.</p>
 
-    <div class="mw-pair mw-pair--shot">
-      <div class="ft-body">
-        <h2 class="ft-head" id="mw-dictate-title">From key press to pasted text</h2>
-        <p>M&oacute;wik keeps the microphone open and holds the last 300&nbsp;ms of audio in RAM. Every recording starts with that buffer and runs 120&nbsp;ms past release, so the first and last syllables survive a key pressed late or let go early. In the dictation settings, Detect&hellip; binds any keyboard key or mouse button in place of F8, side buttons included.</p>
-        <p><span class="mw-nw">faster-whisper</span> transcribes on the same computer, in float16 on an NVIDIA GPU or in int8 on the processor when CUDA cannot start. Three quality profiles run from <code>small</code> to <code>large-v3</code>; the default, Recommended, uses <code>large-v3-turbo</code>.</p>
-        <p>The text is pasted into the active window, copied to the clipboard, or both. The audio is dropped after transcription and the log never records what was said. A private vocabulary covers names and specialist terms. An optional local Ollama model can tidy the punctuation, and if it changes a number or a negation, or rewrites too much, M&oacute;wik keeps the original.</p>
-      </div>
-      <figure class="ft-media">
-        <a class="image-zoom" data-image-zoom href="old/public/assets/images/projects-mowik/mowik-home-pl.png" aria-label="Enlarge image: M&oacute;wik Center in Polish"><img src="assets/mowik/mowik-home-pl-1680.webp" srcset="assets/mowik/mowik-home-pl-960.webp 960w, assets/mowik/mowik-home-pl-1680.webp 1680w" sizes="(min-width: 1100px) 50vw, 100vw" width="1680" height="1170" alt="M&oacute;wik Center in Polish: the home page with the F8 dictation shortcut, command mode, microphone and quality profile" loading="lazy" decoding="async"></a>
-        <figcaption class="ft-cap">The home page of M&oacute;wik Center in Polish.</figcaption>
-      </figure>
-    </div>
-  </section>
-
-  <section class="ft-sec" aria-labelledby="mw-cues-title">
     <div class="mw-pair mw-pair--code">
       <div class="ft-body">
-        <h2 class="ft-head" id="mw-cues-title">Sound cues synthesised in Python</h2>
-        <p>Each note is a sine wave with a quiet second harmonic, an <span class="mw-nw">8&nbsp;ms fade-in</span> and a <span class="mw-nw">32&nbsp;ms fade-out</span>, so none of them clicks. The key press plays C5 and the release G4, a fourth lower. Delivered text answers with a rising major third, C5 to E5, and an error with a falling minor third, E4 to C&sharp;4. Any cue can be replaced with a WAV file.</p>
+        <h2 class="ft-head" id="mw-cues-title">Four cues for dictation</h2>
+        <p>Select a line of code to hear its cue. Pressing the key plays C5 and releasing it plays G4, a fourth lower. A rising major third (C5 to E5) signals that the text arrived. A falling minor third (E4 to C&sharp;4) signals an error.</p>
+        <p>I synthesised each note in Python with a sine wave and a quiet second harmonic. An 8&nbsp;ms fade-in and a 32&nbsp;ms fade-out prevent clicks. You can replace any cue with a WAV file.</p>
       </div>
       <figure class="mw-code mw-notes" data-mw-notes>
         <figcaption>mowik.py</figcaption>
@@ -50,7 +36,22 @@
           <button type="button" class="ln ln--in ln--cue" data-cue="error"><span class="sr-only">Play the error cue: E4 then C sharp 4. </span>"error": ((329.63, 75, 8), (277.18, 95, 0)),</button>
           <span class="ln">}</span>
         </div>
-        <p class="mw-notes__gloss">The Polish comment reads: frequency in Hz, tone length in ms, silence after the tone in ms. The cues on this page are rendered in your browser from these numbers with the same envelope as in <span class="mw-nw">mowik.py</span>.</p>
+        <p class="mw-notes__gloss">Each note gives the frequency in Hz, duration in ms and silence after the tone in ms. Your browser uses the same values and envelope as <span class="mw-nw">mowik.py</span>.</p>
+      </figure>
+    </div>
+  </section>
+
+  <section class="ft-sec" aria-labelledby="mw-dictate-title">
+    <div class="mw-pair mw-pair--shot">
+      <div class="ft-body">
+        <h2 class="ft-head" id="mw-dictate-title">From key press to pasted text</h2>
+        <p>M&oacute;wik keeps the microphone open. Each recording starts with the buffered audio and continues for 120&nbsp;ms after release to catch the last syllable. In settings, <em>Detect&hellip;</em> lets you replace F8 with another key or any mouse button, including the side buttons.</p>
+        <p><span class="mw-nw">faster-whisper</span> runs locally in float16 on an NVIDIA GPU or int8 on the CPU if CUDA fails to start. Three profiles span <code>small</code> to <code>large-v3</code>. The default, Recommended, uses <code>large-v3-turbo</code>.</p>
+        <p>M&oacute;wik can paste the text, copy it to the clipboard or do both. It discards the audio after transcription and keeps speech out of the logs. A private vocabulary covers names and specialist terms. An optional local Ollama model tidies punctuation. If it changes a number or a negation, or rewrites too much, M&oacute;wik keeps the original.</p>
+      </div>
+      <figure class="ft-media">
+        <a class="image-zoom" data-image-zoom href="old/public/assets/images/projects-mowik/mowik-home-pl.png" aria-label="Enlarge image: M&oacute;wik Center in Polish"><img src="assets/mowik/mowik-home-pl-1680.webp" srcset="assets/mowik/mowik-home-pl-960.webp 960w, assets/mowik/mowik-home-pl-1680.webp 1680w" sizes="(min-width: 1100px) 50vw, 100vw" width="1680" height="1170" alt="M&oacute;wik Center in Polish: the home page with the F8 dictation shortcut, command mode, microphone and quality profile" loading="lazy" decoding="async"></a>
+        <figcaption class="ft-cap">The home page of M&oacute;wik Center in Polish.</figcaption>
       </figure>
     </div>
   </section>
@@ -59,7 +60,7 @@
     <div class="mw-pair">
       <h2 class="ft-head" id="mw-commands-title">Commands on <kbd class="is-cmd">F7</kbd></h2>
       <div class="ft-body">
-        <p><kbd class="is-cmd">F7</kbd> is a second push-to-talk key that reacts only to phrases saved in M&oacute;wik Center, matched word for word, and each phrase runs one of three actions. Anything else does nothing and is never typed out as dictation.</p>
+        <p>Hold <kbd class="is-cmd">F7</kbd> and speak a phrase saved in M&oacute;wik Center. An exact match triggers one of three actions. M&oacute;wik ignores unmatched phrases and never types them as dictation.</p>
       </div>
     </div>
     <dl class="mw-actions">
@@ -73,7 +74,7 @@
     <div class="mw-pair mw-pair--even">
       <div class="ft-body">
         <h2 class="ft-head" id="mw-release-title">Installer and releases</h2>
-        <p>The installer needs no administrator rights. The speech model downloads on first launch, then transcription works offline. The CUDA libraries weigh close to a gigabyte and only help on NVIDIA cards, so I left them out of the installer: M&oacute;wik downloads them the first time a model starts on the GPU and checks them against checksums pinned in the release.</p>
+        <p>You can install M&oacute;wik without administrator rights. The speech model downloads on first launch, then transcription works offline. I left nearly a gigabyte of NVIDIA CUDA libraries out of the installer. M&oacute;wik downloads them on first GPU use and verifies them against the release checksums.</p>
         <p>GitHub Actions builds every release from pinned, hash-checked dependencies, then installs, repairs, launches and uninstalls it in English and Polish on a fresh Windows image. Upgrades and the Windows&nbsp;10 1809 minimum still need a manual run in a virtual machine, and hosted CI has no microphone.</p>
       </div>
       <div class="ft-body">
@@ -94,7 +95,7 @@ gh attestation verify .\Mowik-x.y.z-Setup-UNSIGNED.exe --repo Szunias/Mowik</cod
 
   <nav class="cine-close" aria-label="Project links and navigation">
     <span>
-      <a href="https://github.com/Szunias/Mowik/releases" target="_blank" rel="noopener noreferrer">Get M&oacute;wik <span aria-hidden="true">&nearr;</span></a>
+      <a href="https://github.com/Szunias/Mowik/releases" target="_blank" rel="noopener noreferrer">Get M&oacute;wik (unsigned installer) <span aria-hidden="true">&nearr;</span></a>
       <a href="https://github.com/Szunias/Mowik" target="_blank" rel="noopener noreferrer">Source on GitHub <span aria-hidden="true">&nearr;</span></a>
       <a href="/#work">Back to selected work</a>
     </span>

@@ -394,11 +394,12 @@
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr);
-  grid-template-rows: auto 1fr auto;
+  grid-template-rows: auto 1fr auto auto;
   grid-template-areas:
     "copy  list"
     "now   list"
-    "meter meter";
+    "meter meter"
+    "films films";
   column-gap: clamp(48px, 7vw, 112px);
   width: min(100%, calc(var(--page-max) + var(--page-gutter) * 2));
   min-height: inherit;
@@ -426,9 +427,11 @@
   text-wrap: pretty;
 }
 
-/* The proof-in-10-seconds line: which of the eight pieces have a film to
-   watch them with. nowrap keeps a two-word title on one line. */
-.room__lead.room__films { margin-top: 10px; }
+.room__lead.room__films {
+  grid-area: films;
+  max-width: 72ch;
+  margin-top: 28px;
+}
 
 .room__films a {
   white-space: nowrap;
@@ -677,7 +680,8 @@
       "copy"
       "now"
       "list"
-      "meter";
+      "meter"
+      "films";
     min-height: 0;
     padding-block: 28px 44px;
   }

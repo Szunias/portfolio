@@ -32,7 +32,7 @@
   color: var(--c-ink);
 }
 /* Two columns: the role in words on the left, the reel on the right. The
-   second row fills the rest of the screen, so the link to the work sits on
+   second row fills the rest of the screen, so the links to projects and tools sit on
    its bottom edge under the words. */
 .hero__editorial {
   position: relative;
@@ -73,11 +73,22 @@
 }
 /* The wrapper holds the controls for home-transition.js and adds no box. */
 .hero__base { display: contents; }
-.hero__work-link {
+.hero__service a {
+  color: var(--c-ink);
+  text-decoration: underline;
+  text-decoration-color: var(--c-control);
+  text-underline-offset: .22em;
+}
+.hero__service a:hover { text-decoration-color: currentColor; }
+.hero__links {
   grid-column: 1;
   grid-row: 2;
   align-self: end;
-  justify-self: start;
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 26px;
+}
+.hero__work-link {
   display: inline-flex;
   align-items: center;
   gap: 10px;
@@ -255,10 +266,10 @@
     align-content: start;
   }
   .hero__lead,
-  .hero__work-link,
+  .hero__links,
   .hero-reel { grid-column: 1; grid-row: auto; }
   .hero-reel { margin-top: 32px; }
-  .hero__work-link { margin-top: 12px; }
+  .hero__links { margin-top: 12px; }
 }
 @media (max-width: 760px) {
   .hero { padding-top: 28px; padding-bottom: 28px; }

@@ -7,7 +7,7 @@
     </div>
     <div class="ft-hero__text">
       <h1>Transientica</h1>
-      <p class="ft-hero__who">A rhythm game you play by beatboxing. I am developing it solo in Unity&nbsp;6 and wrote its audio recognition in&nbsp;C#.</p>
+      <p class="ft-hero__who">I’m developing this beatboxing game on my own. I wrote the C# code that recognises your kick, snare and hi&#8209;hat in Unity&nbsp;6.</p>
       <p class="ft-hero__acts">
         <a class="ft-watch" href="https://www.youtube.com/watch?v=r9IC7t0GPOU" data-ft-play data-ft-yt="r9IC7t0GPOU" data-t="0">Watch the demo with sound</a>
       </p>
@@ -15,8 +15,8 @@
   </header>
 
   <section class="ft-sec ft-band" aria-labelledby="tr-lane-title">
-    <p class="ft-deck">The game learns how each player makes a kick, a snare and a hi&#8209;hat, then reads every live hit as an input on one of three lanes.</p>
-    <p class="ft-facts">2025&ndash;present. Around the recognition I built the rest of the game: song selection, beatmaps, scoring and saved results. The gameplay on this page is from the March&nbsp;2026 build.</p>
+    <p class="ft-deck">Before your first song, the game learns how you make each sound. As you beatbox along to the music, each hit registers on one of three lanes.</p>
+    <p class="ft-facts">2025&ndash;present. I also built song selection, beatmaps, scoring and saved results. The gameplay shown here is from the March&nbsp;2026 build.</p>
 
     <h2 class="ft-head" id="tr-lane-title">Trained on the player&rsquo;s own kick, snare and hi&#8209;hat</h2>
 
@@ -29,8 +29,9 @@
         <figcaption class="ft-cap">The top of the screen during a song. <a class="ft-cue" href="https://www.youtube.com/watch?v=r9IC7t0GPOU&amp;t=38s" data-ft-play data-ft-yt="r9IC7t0GPOU" data-t="38" aria-label="Play from 0:38">Play from 0:38</a></figcaption>
       </figure>
       <div class="ft-body">
-        <p>Before the first song, the player records at least ten samples each of the kick, the snare and the hi&#8209;hat with their own microphone. From each recording the game measures seven features (spectral centroid, rolloff, flux, zero&#8209;crossing rate, RMS, attack time and spectral flatness) and saves them, labelled by sound, in a JSON file, so a player can retrain between rounds. Training tests itself with leave&#8209;one&#8209;out cross&#8209;validation and asks for clearer recordings below 70% accuracy.</p>
-        <p>During a song, every hit the microphone registers goes through a 512&#8209;sample FFT and gets the same seven features. Its five nearest training recordings vote, weighted by distance, and the game shows the winning sound at the top of the screen with the classifier&rsquo;s confidence under it.</p>
+        <p>Record at least ten examples of each sound with your microphone. If the classifier gets fewer than 70% of the training samples right in cross-validation, the game asks you to record clearer examples.</p>
+        <p>The game measures seven features for each recording. These are spectral centroid, rolloff, flux, zero&#8209;crossing rate, RMS, attack time and spectral flatness. It labels each set of values by sound and saves them in a JSON file. You can retrain the classifier between rounds.</p>
+        <p>During a song, the game runs a 512&#8209;sample FFT on each hit and extracts the same seven features. The five nearest examples vote, with more weight given to closer matches. The top of the screen shows the winning sound and the classifier’s confidence.</p>
       </div>
     </div>
 
@@ -43,10 +44,10 @@
         <li><b>Classifier</b><p>KNN with K&nbsp;=&nbsp;5 on min-max normalised features. Rules on the spectrum take over when no model is trained.</p><code>AudioClassifier</code></li>
         <li><b>Judge</b><p>The nearest active note on the lane.</p><code>HitJudge</code></li>
       </ol>
-      <figcaption class="ft-cap" id="tr-chain-cap">The onset detector, FFT and feature extractor allocate no memory while processing a hit.</figcaption>
+      <figcaption class="ft-cap" id="tr-chain-cap">The onset detector, FFT and feature extractor allocate no memory while processing a hit. For training, I use leave&#8209;one&#8209;out cross&#8209;validation. Each sample takes a turn as the test case while the classifier uses the others as examples.</figcaption>
     </figure>
 
-    <p class="ft-pull">The FFT and the k&#8209;nearest&#8209;neighbours (KNN) classifier are my own C# code, so the recognition runs inside the game with no Python beside it.</p>
+    <p class="ft-pull">I wrote the FFT and the k&#8209;nearest&#8209;neighbours (KNN) classifier in C#. Both run inside Unity without a separate Python process.</p>
   </section>
 
   <section class="ft-sec" aria-labelledby="tr-clock-title">

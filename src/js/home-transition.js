@@ -35,10 +35,11 @@
     if (revealFocusedControls) {
       revealFocusedControls = false;
       if (!reduced.matches && keyboardControlFocused()) {
-        // Native focus scrolling can center a low control past the sticky
-        // boundary, where Work covers it. Cancel that scroll before applying
-        // coverage; the pin position keeps the complete control row visible.
-        window.scrollTo({ top:start, behavior:'instant' });
+        // Low controls must stop at the pin boundary before Work covers them.
+        // On short screens the opening link can be above the header there.
+        var offset = document.activeElement.getBoundingClientRect().top - hero.getBoundingClientRect().top;
+        var target = Math.min(start, origin + Math.max(0, offset - 12));
+        window.scrollTo({ top:target, behavior:'instant' });
       }
     }
     var travel = window.scrollY - start;

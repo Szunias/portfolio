@@ -127,6 +127,14 @@ test('every cover in the catalogue is classified and every film link is a built 
   assert.ok(!names.some(name => /\(Cover by|Rescore$| - /.test(name)), names.join(', '));
 });
 
+test('the opening Music description matches the catalog and film links follow the set', () => {
+  const html = fs.readFileSync(path.join(__dirname, '../src/pages/music.html'), 'utf8');
+  const first = html.match(/data-featured-track="([^"]+)"/)[1];
+  const track = catalog.tracks.find(entry => entry.title === first);
+  assert.equal(html.match(/data-player="about">([^<]+)<\/p>/)[1], track.about);
+  assert.ok(html.indexOf('room__films') > html.lastIndexOf('data-featured-track='));
+});
+
 test('each IFMC track opens its own film in the shared player catalog', () => {
   const links = new Map(catalog.tracks.map(track => [track.name, track.page]));
   assert.equal(links.get('Walter'), 'ifmc.html');

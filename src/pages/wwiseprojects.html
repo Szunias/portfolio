@@ -7,7 +7,7 @@
     </div>
     <div class="ft-hero__text">
       <h1>Three Wwise exercises</h1>
-      <p class="ft-hero__who">I did the Wwise implementation for three Unity course projects, including ambience that crossfades between areas and per-area SoundBanks for an Android build.</p>
+      <p class="ft-hero__who">For a Unity class, I used Wwise to vary the sounds of gunshots, reloads and skeletons spawning in Boney Boogaloo.</p>
       <p class="ww-when">2023&ndash;2024, Howest DAE, Game Sound Integration.</p>
       <p class="ft-hero__acts">
         <a class="ft-watch" href="old/public/wwiseprojectsinfo/videos/boneyboogaloo/optboo.mp4" data-ft-play data-t="0">Watch Boney Boogaloo (1:17)</a>
@@ -16,24 +16,25 @@
   </header>
 
   <section class="ft-sec ft-band ww-boney" aria-labelledby="ww-boney-title">
-    <h2 class="ft-head" id="ww-boney-title">Sound variations in Boney Boogaloo</h2>
+    <h2 class="ft-head" id="ww-boney-title">Skeletons on the hill in Boney Boogaloo</h2>
     <div class="ft-row ft-row--right">
       <figure class="ft-media">
         <img src="assets/wwiseprojects/boney-shot-1820.webp" srcset="assets/wwiseprojects/boney-shot-960.webp 960w, assets/wwiseprojects/boney-shot-1820.webp 1820w" sizes="(min-width: 1100px) 50vw, (min-width: 700px) 92vw, 100vw" width="1820" height="1024" alt="A skeleton in a suit with a red bow tie hit by a shot on the graveyard hill, another skeleton rising beside it under a full moon" loading="lazy" decoding="async">
       </figure>
       <div class="ft-body">
-        <p>In the test scene, skeletons in suits keep rising over the hill. I put gunshots, reloads and skeleton spawns in Random Containers, with six variations each for the shot and the spawn, so repeats vary. The skeletons crowd the hill from <a class="ft-cue" href="old/public/wwiseprojectsinfo/videos/boneyboogaloo/optboo.mp4#t=64" data-ft-play data-t="64" aria-label="Play the Boney Boogaloo recording from 1:04, where the skeletons crowd the hill">1:04</a> in the recording.</p>
-        <p>I also trimmed the silence off the start of the files (0.495&nbsp;s on the reload).</p>
+        <p>I used Wwise Random Containers for all three sounds, with six variations each for gunshots and skeleton spawns. Listen as the skeletons in suits crowd the hill at <a class="ft-cue" href="old/public/wwiseprojectsinfo/videos/boneyboogaloo/optboo.mp4#t=64" data-ft-play data-t="64" aria-label="Play Boney Boogaloo at 1:04, when the skeletons crowd the hill">1:04</a>.</p>
+        <p>I trimmed the leading silence from the audio files. The reload alone had 0.495&nbsp;s of silence.</p>
       </div>
     </div>
   </section>
 
   <section class="ft-sec ww-ellen" aria-labelledby="ww-ellen-title">
-    <h2 class="ft-head" id="ww-ellen-title">Ellen: ambience, footsteps and music by area</h2>
+    <h2 class="ft-head" id="ww-ellen-title">Ellen&rsquo;s walk into the cave</h2>
 
     <div class="ft-body ww-ellen__text">
-      <p>A MusicZone state changes as Ellen moves between areas, and the ambience crossfades over 6.5 seconds on each change. On the walk into the cave, the reverb changes along with the ambience instead of switching in one step.</p>
-      <p>Footsteps switch by surface (grass, earth, puddle, stone), and ten attenuation settings decide how far each type of sound carries, from 11&nbsp;m for a breaking box to 155&nbsp;m for the big gate. The music has a playlist for each area and a boss theme.</p>
+      <p>As Ellen walks into the cave, the reverb changes gradually with the ambience. I used the MusicZone state to trigger a 6.5-second ambience crossfade whenever she enters a new area.</p>
+      <p>Her footsteps change on grass, earth, puddles and stone. I used ten attenuation settings to control how far sounds carry, from 11&nbsp;m for a breaking box to 155&nbsp;m for the big gate.</p>
+      <p>Each area has its own music playlist. The boss fight has a separate theme.</p>
       <p class="ft-links"><a href="https://vimeo.com/1135151616" target="_blank" rel="noopener noreferrer">Watch the walk into the cave on Vimeo <span aria-hidden="true">&nearr;</span></a></p>
     </div>
 
@@ -72,7 +73,7 @@
           </ul>
         </li>
       </ul>
-      <figcaption class="ft-cap">The music hierarchy in Wwise, retyped from the capture. <a href="old/public/wwiseprojectsinfo/ellen/interactivemusichierrarchy.png" target="_blank" rel="noopener noreferrer">Capture <span aria-hidden="true">&nearr;</span></a></figcaption>
+      <figcaption class="ft-cap">I transcribed the music hierarchy from Wwise. <a href="old/public/wwiseprojectsinfo/ellen/interactivemusichierrarchy.png" target="_blank" rel="noopener noreferrer">Original screenshot <span aria-hidden="true">&nearr;</span></a></figcaption>
     </figure>
   </section>
 
@@ -83,8 +84,8 @@
         <video controls playsinline preload="none" poster="assets/wwiseprojects/stomach-germ-1920.webp" width="1920" height="1080" aria-label="Recording of Stomach Aches, with sound"><source src="old/public/wwiseprojectsinfo/videos/stomachaches/optstomachaches.mp4" type="video/mp4"></video>
       </figure>
       <div class="ft-body">
-        <p>Stomach Aches is a shooter set inside a human body. For the Android build I gave each area its own SoundBank: about 670&nbsp;KB for the brain, 384&nbsp;KB for the mouth and 2.8&nbsp;MB for the stomach. Entering an area unloads the previous area&rsquo;s bank before the next one loads.</p>
-        <p>Each area&rsquo;s ambience is a loop with random one-shots on top, like gulps in the mouth. The gaps between them use the Wwise Silence plug-in instead of audio files that only held silence, so the gaps need no audio data in the bank.</p>
+        <p>Stomach Aches is a shooter set inside the human body. I split the Android build&rsquo;s audio into separate SoundBanks of about 670&nbsp;KB for the brain, 384&nbsp;KB for the mouth and 2.8&nbsp;MB for the stomach. The game unloads one bank before loading the next.</p>
+        <p>Each area has a looping ambience with occasional sounds, like gulps in the mouth. I used the Wwise Silence plug-in to space these sounds at random intervals without storing silent audio in the bank.</p>
       </div>
     </div>
   </section>

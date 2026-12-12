@@ -7,25 +7,25 @@
     </div>
     <div class="ft-hero__text">
       <h1>Shadow Frames</h1>
-      <p class="ft-hero__who">I was the sole audio designer on this horror game set in an abandoned pub. I used Wwise and Unreal Engine&nbsp;5 to change the ambience with each confirmed photo.</p>
+      <p class="ft-hero__who">I was the sole audio designer on this horror game. You find anomalies in a pub by ear. Pin a third photo to the board and a ghostly screech joins the mix.</p>
       <p class="ft-hero__acts">
         <a class="ft-watch" href="https://www.youtube.com/watch?v=TIP4mAYpuMo" data-ft-play data-ft-yt="TIP4mAYpuMo" data-t="0">Watch with sound</a>
-        <a href="#sf-board-title">Wwise ambience</a>
-        <a href="#sf-profiler">Wwise Profiler (1:06)</a>
+        <a href="#sf-board-title">Wwise ambience <span aria-hidden="true">&darr;</span></a>
+        <a href="#sf-profiler">Wwise Profiler &middot; 1:06 <span aria-hidden="true">&darr;</span></a>
       </p>
     </div>
   </header>
 
   <section class="ft-sec ft-band" aria-labelledby="sf-board-title">
-    <p class="ft-deck">The player finds changes in the pub by ear and photographs them with a Polaroid camera.</p>
-    <p class="ft-facts">2025, four months. A multi-school team: game developers from Howest DAE, plus a writer from RITCS and a composer from the Royal Conservatory of Ghent who were both finishing their master&rsquo;s. Over 200 Wwise events in the finished game. Tools: Wwise, Unreal Engine 5, C++, REAPER.</p>
+    <p class="ft-deck">Each confirmed Polaroid changes the ambience of the abandoned pub. In Wwise, I set up the switch container so that any layer shared by two stages keeps playing through the change.</p>
+    <p class="ft-facts">We made the game in four months in 2025. The team included developers from Howest DAE, a writer from RITCS and a composer from the Royal Conservatory of Ghent. The writer and composer were finishing their master’s degrees. The finished game has over 200 Wwise events. I used Wwise, Unreal Engine&nbsp;5, C++ and REAPER.</p>
 
     <h2 class="ft-head" id="sf-board-title">The ambience follows the board</h2>
 
     <div class="sf-proof">
       <div class="sf-proof__text">
-        <p>Every confirmed photograph goes on the board and moves the pub&rsquo;s ambience one stage further. The first adds weird noises to the base layer and the third a ghostly screech. The fourth swaps both for a horror drone, and from the eighth only the horror background ambience is left.</p>
-        <p>In Wwise the <code>ProgressiveAmbience</code> switch group follows <code>RTPC_Photos_OnBoard</code>, with a stage for every count from 0 to 10. In <code>SC_AMB_Progressive</code>, a layer that two stages share keeps playing through the switch instead of restarting.</p>
+        <p>The first photograph adds strange noises to the base layer. With the fourth, a drone replaces both those noises and the screech. From the eighth photo onwards, only the horror ambience remains.</p>
+        <p>The <code>ProgressiveAmbience</code> switch group follows <code>RTPC_Photos_OnBoard</code>. Each count from 0 to 10 selects a stage in <code>SC_AMB_Progressive</code>.</p>
       </div>
       <figure class="ft-media sf-crop sf-crop--group">
         <a href="old/public/assets/images/projects-shadowframes/PhotosOnBoard.png" data-image-zoom data-caption="The ProgressiveAmbience switch group in Wwise" aria-label="Zoom: the ProgressiveAmbience switch group in Wwise"><img src="assets/shadowframes/switch-group-1280.webp" srcset="assets/shadowframes/switch-group-640.webp 640w, assets/shadowframes/switch-group-1280.webp 1280w, old/public/assets/images/projects-shadowframes/PhotosOnBoard.png 1869w" sizes="(min-width: 1100px) 78vw, 132vw" width="1280" height="586" alt="The ProgressiveAmbience switch group in Wwise, stepping from the initial state to StageTen as RTPC_Photos_OnBoard goes from 0 to 10" loading="lazy" decoding="async"></a>
@@ -79,7 +79,7 @@
         <img src="assets/shadowframes/viewfinder-900.webp" srcset="assets/shadowframes/viewfinder-480.webp 480w, assets/shadowframes/viewfinder-900.webp 900w" sizes="(min-width: 1100px) 38vw, (min-width: 700px) 40vw, 100vw" width="900" height="871" alt="The view through the Polaroid camera: a rounded viewfinder over a candlelit booth, with the shot counter in the corner" loading="lazy" decoding="async">
       </figure>
       <div class="sf-clues">
-        <p class="sf-clues__lead">With no on-screen markers, each anomaly reaches the player in four sounds.</p>
+        <p class="sf-clues__lead">There are no on-screen markers. Four sounds guide you from the first sign of an anomaly to the moment you capture it.</p>
         <ol class="sf-steps">
           <li><b>Alert</b><p>A short alert with no direction signals that an object in the pub has changed.</p></li>
           <li><b>Object</b><p>The changed object plays its own spatial sound, and the player follows it through the pub.</p></li>
@@ -96,7 +96,7 @@
         <figcaption class="ft-cap"><code>KeiranVoicelinesSwitch</code> in Wwise.</figcaption>
       </figure>
       <div class="ft-body">
-        <p>I recorded some of the game&rsquo;s voices myself. The lines of Keiran, the player character, are AI-generated; I edited and implemented them. His lines for the story anomalies play from one switch container on the <code>StoryAnomaly</code> switch group. Four reminder lines, such as <code>IshouldPickup</code>, work the same way on a switch group of their own.</p>
+        <p>I recorded some of the game&rsquo;s voices myself. I edited and implemented the AI-generated lines for Keiran, the player character. His lines for the story anomalies play from one switch container on the <code>StoryAnomaly</code> switch group. Four reminder lines, such as <code>IshouldPickup</code>, work the same way on a switch group of their own.</p>
         <p>An Unreal <a href="old/public/assets/images/projects-shadowframes/DT_Dialogue.png" data-image-zoom data-caption="The DT_Dialogue Data Table in Unreal">Data Table <span aria-hidden="true">&nearr;</span></a>, <code>DT_Dialogue</code>, lists the duration of each line.</p>
       </div>
     </div>

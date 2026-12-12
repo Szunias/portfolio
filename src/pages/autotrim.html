@@ -3,12 +3,12 @@
   <header class="ft-hero">
     <div class="ft-hero__text">
       <h1>AutoTrim Exporter</h1>
-      <p class="ft-hero__who">I designed and built this REAPER tool for delivering sound effects. It trims the silence around each sound and checks every render before delivery.</p>
+      <p class="ft-hero__who">I built AutoTrim for REAPER. Click the main hit and press <kbd>V</kbd> to select the layers of an impact. The background ambience stays out of the export.</p>
       <p class="ft-hero__acts">
-        <a class="ft-watch" href="assets/autotrim/autotrim-tour.mp4" data-ft-play data-t="0">Watch the interface tour</a>
+        <a class="ft-watch" href="assets/autotrim/autotrim-tour.mp4" data-ft-play data-t="0">Watch the tour (v3.4.3)</a>
         <a href="https://github.com/Szunias/autotrim-exporter-releases/releases/latest" target="_blank" rel="noopener noreferrer">Download the current release <span aria-hidden="true">&nearr;</span></a>
       </p>
-      <p class="at-facts">2026 &middot; Lua ReaScript and ReaImGui &middot; REAPER 7.37+ on Windows, macOS and Linux. The screenshots and tour show v3.4.3. <a href="#at-release-title">See what changed in v3.11.0</a>.</p>
+      <p class="at-facts">2026 &middot; Lua ReaScript and ReaImGui &middot; REAPER 7.37+ on Windows, macOS and Linux. Screenshots from v3.4.3. <a href="#at-release-title">Changes in v3.11.0 <span aria-hidden="true">&darr;</span></a></p>
     </div>
     <div class="ft-hero__stage" data-ft-stage data-ft-label="AutoTrim Exporter 3.4.3 interface tour through Export, Trim and fades, Loudness, Format and delivery and Preflight">
       <a class="at-window" data-image-zoom href="old/public/assets/images/projects-autotrim/autotrim-3.4.3-export.png"><img src="old/public/assets/images/projects-autotrim/autotrim-3.4.3-export.png" srcset="old/public/assets/images/projects-autotrim/autotrim-3.4.3-export-640.webp 640w, old/public/assets/images/projects-autotrim/autotrim-3.4.3-export-1200.webp 1200w, old/public/assets/images/projects-autotrim/autotrim-3.4.3-export.png 1680w" sizes="(min-width: 1440px) 850px, (min-width: 900px) 60vw, 100vw" width="1680" height="1140" alt="AutoTrim Exporter 3.4.3, Export page: 3 items across 3 tracks, WAV at 48 kHz, per-item render mode and a preview of the file names" fetchpriority="high" decoding="async"></a>
@@ -16,10 +16,9 @@
   </header>
 
   <section class="ft-sec" aria-labelledby="at-flow-title">
-    <h2 class="ft-head at-side" id="at-flow-title">Gathering a sound&rsquo;s layers from several tracks</h2>
+    <h2 class="ft-head at-side" id="at-flow-title">One impact across three tracks</h2>
     <div class="ft-body at-beside">
-      <p>One sound effect can be three items on three tracks (an impact, its debris and a sub layer) with a long ambience running underneath. I built Export around the item that anchors the sound.</p>
-      <p>One command, Select overlapping (V), collects the items on other tracks that overlap that anchor item, leaves the long ambience out and frames the result in the arrange view without moving anything on the timeline.</p>
+      <p>I designed the selection around a single item. For an impact, I start with the hit. <em>Select overlapping</em> picks up the debris and sub layer on neighbouring tracks. REAPER frames the selection in the arrange view without moving any items.</p>
     </div>
   </section>
 
@@ -37,7 +36,7 @@
   </section>
 
   <section class="ft-sec" aria-labelledby="at-level-title">
-    <h2 class="ft-head" id="at-level-title">Level and format for a game delivery</h2>
+    <h2 class="ft-head" id="at-level-title">Levels and file formats for games</h2>
     <div class="at-two">
       <div>
         <figure class="ft-media">
@@ -46,7 +45,7 @@
         </figure>
         <div class="ft-body">
           <p>In v3.11.0, the Game SFX preset keeps the original level. It replaces the &minus;16&nbsp;LUFS mobile game target in this screenshot. For other deliveries I can set a LUFS&#8209;I, RMS, Peak or True Peak target and a true-peak ceiling.</p>
-          <p>Peak and RMS are measured after export and stored with every verified delivery; LUFS&#8209;I is added when the optional SWS extension is installed.</p>
+          <p>AutoTrim records peak and RMS after each verified export. With the optional SWS extension it also records LUFS&#8209;I.</p>
         </div>
       </div>
       <div>
@@ -69,9 +68,8 @@
         <figcaption class="ft-cap">Preflight. <a class="ft-cue" href="assets/autotrim/autotrim-tour.mp4#t=7" data-ft-play data-t="7" aria-label="Play from 0:07, Preflight">Play from 0:07</a></figcaption>
       </figure>
       <div class="ft-body">
-        <h2 class="ft-head" id="at-preflight-title">Preflight before every export</h2>
-        <p>A per-item render takes the media items directly and skips track, folder and master processing, so the file can differ from what you hear in the session. Preflight names each such difference before the export and lists what the render will and will not pass through.</p>
-        <p>It stops the render when a setting would make the delivered file wrong.</p>
+        <h2 class="ft-head" id="at-preflight-title">Checking which effects reach the file</h2>
+        <p>A per-item render bypasses track, folder and master processing. Preflight lists the processing the render will skip, so I can see where the file will differ from the session. It blocks the export if a setting would produce the wrong file.</p>
       </div>
     </div>
   </section>
@@ -79,14 +77,14 @@
   <section class="ft-sec" aria-labelledby="at-release-title">
     <div class="at-two at-two--text">
       <div class="ft-body">
-        <h2 class="at-sub" id="at-release-title">v3.11.0, the current release</h2>
+        <h2 class="at-sub" id="at-release-title">Changes in v3.11.0</h2>
         <p>Published 23 September 2026, v3.11.0 is the first public release since v3.4.4 and rolls up the unpublished builds v3.4.5 to v3.10.0. An export stays bound to the REAPER project tab it started from, and a failed or interrupted export cannot silently change another project or overwrite source media.</p>
         <p>Each batch writes a CSV and HTML delivery report with edge QC, and a manifest that groups the files into asset families for Wwise, FMOD or Unity. Names can follow UCS&nbsp;8.2.1, and iXML, BWF and ASWG metadata are embedded at render time.</p>
         <p class="ft-links"><a href="https://github.com/Szunias/autotrim-exporter-releases/releases/tag/v3.11.0" target="_blank" rel="noopener noreferrer">Release notes <span aria-hidden="true">&nearr;</span></a> <a href="https://github.com/Szunias/autotrim-exporter-releases/releases/latest" target="_blank" rel="noopener noreferrer">Download the current release <span aria-hidden="true">&nearr;</span></a></p>
       </div>
       <div class="ft-body">
         <h2 class="at-sub">Queue mode for batches</h2>
-        <p>Queue is a third render mode beside Per item and Combined render. I select a sound&rsquo;s layers, press <kbd>Q</kbd>, repeat for the next sound and export once: the groups arrive as <code>Name_01</code>, <code>Name_02</code>, <code>Name_03</code>.</p>
+        <p>Queue joins Per item and Combined render as a third mode. I select each sound’s layers and press <kbd>Q</kbd>. One export gives me <code>Name_01</code>, <code>Name_02</code> and <code>Name_03</code>.</p>
         <p>The Groups page lists each sound’s layers and file name. I can save the queue with the project, then select just the revised groups for export without renumbering the rest.</p>
       </div>
     </div>

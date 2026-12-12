@@ -419,8 +419,9 @@
 
 /* ---------- Phone: the vertical key frame, the text under it ---------- */
 @media (max-width: 699px) {
-  /* 60svh leaves the title, the role line and the first action on screen. */
-  .hu .ft-hero__stage { height: min(125vw, calc(60svh - var(--site-header-height))); aspect-ratio: auto; }
+  /* Reserve the title, hook and alpha link on short phones. The opened
+     film keeps its own 16:9 player instead of inheriting this crop. */
+  .hu .ft-hero:not(.is-film) .ft-hero__stage { height: min(125vw, max(165px, 100svh - 408px)); aspect-ratio: auto; }
   .hu .ft-hero__stage > picture > img { object-position: 50% 50%; }
   /* The loop is cut for 16:9 and the phone frame is 4:5, so the phone keeps the still. */
   .hu .ft-hero__stage > .hu-hero__loop,

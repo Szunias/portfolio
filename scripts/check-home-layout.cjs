@@ -168,6 +168,22 @@ async function main() {
       if ([375, 768, 1440].includes(width)) await recordEvidence(page, `home-${width}`);
       results.push({ page: 'home', width, passed: true, ...geometry });
     }
+    for (const width of [320, 1440]) {
+      await page.setViewportSize({ width, height: width === 320 ? 568 : 900 });
+      await page.goto(origin);
+      await page.evaluate(() => document.fonts.ready);
+      const project = page.locator('.hero__service a');
+      assert.equal(await project.getAttribute('href'), 'hushabye.html');
+      const shortcut = page.locator('.hero__links a[href="#tools"]');
+      await shortcut.focus();
+      await page.keyboard.press('Enter');
+      await page.waitForFunction(() => {
+        const heading = document.getElementById('tools').getBoundingClientRect();
+        return location.hash === '#tools' && heading.top >= document.querySelector('.site-header').getBoundingClientRect().bottom - 1
+          && heading.bottom < innerHeight;
+      }, null, { timeout: 5000 });
+      results.push({ check: 'keyboard shortcut to audio tools', width, passed: true });
+    }
     if (process.env.PORTFOLIO_BROWSER === 'chrome') {
       for (const width of [320, 1440]) {
         await page.setViewportSize({ width, height: 720 });
