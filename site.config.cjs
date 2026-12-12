@@ -333,7 +333,7 @@ module.exports = {
       slug: 'frankenstahl',
       layout: 'project',
       css: ['cine', 'portfolio', 'feature', 'image-viewer', 'frankenstahl'],
-      js: ['prefetch', 'colophon-clock', 'poster-loop', 'image-viewer', 'frankenstahl', 'session-views', 'page-motion'],
+      js: ['prefetch', 'colophon-clock', 'image-viewer', 'frankenstahl', 'page-motion'],
       schemaType: 'Movie',
       schemaRole: 'contributor',
       title: 'Frankenstahl | Music and Sound Design by Igor Szuniewicz',

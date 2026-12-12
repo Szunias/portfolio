@@ -8,27 +8,26 @@
   const find = selector => player.querySelector(selector);
   const stage = find('[data-ft-stage]');
   const hero = find('.ft-hero');
-  const views = find('.mix-views');
+  const showSession = find('.show-session input');
   const tracks = find('.mix-controls');
   const transport = find('.mix-transport');
   const play = find('.mix-play');
   const mute = find('.mix-mute');
   const level = find('.mix-level');
   const expand = find('.mix-expand');
-  const waves = find('.mix-waves');
-  const range = waves.querySelector('input');
+  const seek = find('.mix-seek');
+  const range = seek.querySelector('input');
   const clock = find('.mix-clock');
   const info = find('.mix-info');
-  const example = find('.mix-example');
   const files = find('.mix-files');
   const video = document.createElement('video');
   video.className = 'ft-hero__film';
   video.playsInline = true;
   video.muted = true;
-  video.poster = stage.querySelector('video').poster;
+  video.poster = stage.querySelector('img').src;
   const buffers = new Map();
   let context, output, source, startedAt, frame, decoded;
-  let picture, track, playing = false, muted = false, pending = 0;
+  let track, walkthrough = 'fx', playing = false, muted = false, pending = 0;
 
   const screen = find('.screen-play');
   const strip = find('.reaper-strip');
@@ -36,9 +35,6 @@
   const highlight = find('.reaper-highlight');
   const cursor = find('.reaper-cursor');
   const notes = find('.reaper-notes');
-  const effects = find('[data-picture=fx]');
-  const music = find('[data-picture=music]');
-  const film = find('[data-picture=film]');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const menus = Array.from(notes.querySelectorAll('[data-cues]'));
   const sequences = new Map(menus.map(label => {
@@ -63,13 +59,15 @@
   // The arrange screenshots are 2816 x 792. Their first 710 pixels contain
   // track controls. Each crop is calibrated to its own REAPER zoom and origin.
   function showCue(time, resized = false) {
-    if (!picture || picture === film) return;
+    if (!track || notes.hidden) return;
     const index = cues.findLastIndex(cue => cue.time <= time + 0.0001);
     const cue = cues[index];
     if (resized || index !== current) {
       current = index;
-      find('.reaper-track').textContent = (picture === music ? 'Music' : 'SFX') + '  /  Track ' + cue.trackId;
-      find('.reaper-title').textContent = cue.title;
+      const trackNumber = document.createElement('span');
+      trackNumber.textContent = 'Track ' + cue.trackId;
+      find('.reaper-track').replaceChildren(walkthrough === 'music' ? 'Music' : 'Sound effects', ' ', trackNumber);
+      menu.parentElement.querySelector('.reaper-title').textContent = cue.title;
       find('.reaper-detail').textContent = cue.detail;
       menu.selectedIndex = index;
       strip.setAttribute('aria-label', 'Replay ' + cue.title);
@@ -101,23 +99,21 @@
   if (window.ResizeObserver) new ResizeObserver(() => showCue(video.currentTime, true)).observe(strip);
   else window.addEventListener('resize', () => showCue(video.currentTime, true));
 
-  function setView(button) {
-    picture = button;
-    select(views, button);
-    const key = button.dataset.picture;
-    notes.hidden = strip.hidden = button === film;
-    hero.classList.toggle('has-session', button !== film);
-    hero.dataset.view = key;
-    for (const label of menus) label.hidden = label.dataset.cues !== key;
-    if (button === film) return;
-    ({ menu, cues } = sequences.get(key));
+  // The full mix keeps the last walkthrough. Hiding the timeline changes
+  // only the layout, so the film and audio never have to restart.
+  function setView() {
+    notes.hidden = strip.hidden = !showSession.checked;
+    hero.classList.toggle('has-session', showSession.checked);
+    hero.dataset.view = walkthrough;
+    for (const label of menus) label.hidden = label.dataset.cues !== walkthrough;
+    ({ menu, cues } = sequences.get(walkthrough));
     showCue(video.currentTime, true);
   }
+  showSession.addEventListener('change', setView);
+
   function jump(time) {
-    start(track, picture, Math.max(0, Math.min(time, Number(range.max) - 0.05)));
+    start(track, Math.max(0, Math.min(time, Number(range.max) - 0.05)));
   }
-  find('.cue-back').addEventListener('click', () => jump(cues[Math.max(0, current - 1)].time));
-  find('.cue-next').addEventListener('click', () => jump(cues[(current + 1) % cues.length].time));
   strip.addEventListener('click', event => {
     const cue = cues[current];
     const x = (event.clientX - strip.getBoundingClientRect().left + left) / scale;
@@ -160,7 +156,7 @@
     const time = video.currentTime;
     showCue(time);
     range.value = time;
-    waves.style.setProperty('--progress', (range.valueAsNumber / range.max * 100) + '%');
+    seek.style.setProperty('--progress', (range.valueAsNumber / range.max * 100) + '%');
     const label = '0:' + String(Math.floor(time)).padStart(2, '0');
     if (clock.textContent !== label) {
       clock.textContent = label;
@@ -203,30 +199,26 @@
     files.hidden = false;
   }
 
-  async function start(nextTrack, nextPicture, time, resume = true) {
+  async function start(nextTrack, time, resume = true) {
     const request = ++pending;
     stop();
     playing = resume;
     decoded = null;
-    const first = !picture;
+    const first = !track;
     if (first) {
-      const loop = stage.querySelector('video');
-      loop.pause();
-      loop.removeAttribute('src');
-      loop.load();
+      screen.hidden = false;
       stage.replaceChildren(video, screen);
       video.setAttribute('aria-label', stage.dataset.ftLabel);
       hero.classList.add('is-film');
-      example.hidden = true;
-      transport.hidden = views.hidden = false;
+      transport.hidden = find('.mix-panel').hidden = false;
     }
     if (first || video.error) video.src = stage.dataset.src;
     if (time !== undefined) video.currentTime = time;
-    if (nextPicture !== picture) setView(nextPicture);
     screen.setAttribute('aria-label', resume ? 'Pause film' : 'Play film');
     track = nextTrack;
     select(tracks, track);
-    player.dataset.listen = track.dataset.track;
+    if (track.dataset.track !== 'mix') walkthrough = track.dataset.track;
+    setView();
     play.setAttribute('aria-label', resume ? 'Pause' : 'Play');
     player.classList.toggle('is-playing', resume);
     info.textContent = '';
@@ -256,56 +248,34 @@
     }
   }
 
-  function listen(button) {
-    const first = !picture;
-    // A solo follows its own timeline. Full mix keeps the chosen walkthrough.
-    const view = picture === film || button.dataset.track === 'mix'
-      ? picture || effects : button.dataset.track === 'music' ? music : effects;
-    start(button, view, video.ended ? 0 : undefined, first || playing || video.ended);
-    if (first) reveal();
-  }
-
   function reveal() {
     player.scrollIntoView({block: 'start'});
     play.focus({preventScroll: true});
   }
   function toggle() {
     if (playing) pause();
-    else start(track, picture, video.ended ? 0 : undefined);
+    else start(track, video.ended ? 0 : undefined);
   }
 
-  for (const button of tracks.children) button.addEventListener('click', () => listen(button));
-  for (const button of views.querySelectorAll('button')) button.addEventListener('click', () => {
-    if (picture === button) return;
-    if (button === film || track.dataset.track === 'mix' || track.dataset.track === button.dataset.picture) {
-      setView(button);
-    } else {
-      start(find('[data-track="' + button.dataset.picture + '"]'), button, undefined, playing);
-    }
+  for (const button of tracks.children) button.addEventListener('click', () => {
+    if (button === track && !video.ended) return;
+    start(button, video.ended ? 0 : undefined, playing || video.ended);
   });
   document.querySelectorAll('.frankenstahl a[data-ft-play]').forEach(link => {
     link.addEventListener('click', event => {
       if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
-      const view = link.dataset.listen === 'music' ? music :
-        link.dataset.listen === 'fx' ? effects : picture || effects;
-      start(find('[data-track="' + (link.dataset.listen || 'mix') + '"]'), view, Number(link.dataset.t));
+      const mode = link.dataset.listen || 'mix';
+      if (mode !== 'mix') showSession.checked = true;
+      start(find('[data-track="' + mode + '"]'), Number(link.dataset.t));
       reveal();
     });
   });
-  example.addEventListener('click', () => {
-    start(find('[data-track="fx"]'), effects, 20);
-    reveal();
-  });
   play.addEventListener('click', toggle);
-  screen.hidden = false;
-  screen.addEventListener('click', () => {
-    if (picture) toggle();
-    else find('.ft-watch').click();
-  });
+  screen.addEventListener('click', toggle);
   video.addEventListener('ended', pause);
   player.addEventListener('keydown', event => {
-    if (!picture || event.target.matches('select, .mix-level') || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (!track || event.target.matches('select, .mix-level') || event.altKey || event.ctrlKey || event.metaKey) return;
     if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
       event.preventDefault();
       video.currentTime = Math.max(0, Math.min(Number(range.max), video.currentTime + (event.key === 'ArrowLeft' ? -1 : 1) * (event.shiftKey ? 5 : 1)));
@@ -336,6 +306,6 @@
     });
   }
   window.addEventListener('pagehide', pause);
-  find('.mix-panel').hidden = false;
   files.hidden = true;
+  player.classList.add('is-ready');
 })();
