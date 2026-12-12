@@ -340,11 +340,25 @@ async function projectPlayback(page, url) {
   await page.locator('[data-ft-play]').first().press('Space');
   await page.locator('[data-ft-stage] iframe').waitFor();
   assert.ok(await page.locator('audio').first().evaluate(audio => audio.paused));
-  await page.goto(address({ slug: 'dark-side-approaching' }));
-  const audio = page.locator('main audio');
-  for (let i = 0; i < 2; i++) await audio.nth(i).evaluate(el => el.play());
-  await page.waitForFunction(() => document.querySelectorAll('main audio')[1].currentTime > 0);
-  assert.deepEqual(await audio.evaluateAll(nodes => nodes.slice(0, 2).map(el => el.paused)), [true, false]);
+}
+
+async function prologuePlayback(page, url) {
+  await page.goto(url);
+  assert.equal(await page.locator('main audio').count(), 0);
+  await page.locator('.dsa .ft-watch').click();
+  const figure = page.locator('#dsa-prologue');
+  assert.equal(await figure.locator('figcaption a').getAttribute('href'), 'https://www.youtube.com/watch?v=qNru3_StDis');
+  const film = figure.locator('video');
+  assert.ok(await film.evaluate(video => video.paused && video.preload === 'none'));
+  await figure.locator('.local-video__launch').press('Enter');
+  assert.ok(await film.evaluate(video => video.controls && !video.muted));
+  if (process.env.PORTFOLIO_BROWSER === 'chrome') {
+    await page.waitForFunction(() => {
+      const video = document.querySelector('#dsa-prologue video');
+      return !video.paused && video.currentTime > 0.3 && video.videoWidth > 0;
+    });
+    assert.equal(await film.evaluate(video => Math.round(video.duration)), 56);
+  }
 }
 
 async function projectFailure(page, url) {
@@ -461,6 +475,7 @@ async function main() {
       ['music archive and keyboard shortcuts', 'music', musicArchive],
       ['gallery focus', 'frankenstahl', galleryFocus],
       ['score motion, keyboard and exclusive audio', 'ifmc', projectPlayback],
+      ['DSA prologue playback and YouTube link', 'dark-side-approaching', prologuePlayback],
       ['score failure', 'ifmc', projectFailure],
       ['theme failure', 'ray', projectFailure],
     ];
