@@ -1,4 +1,4 @@
-/* One silent film runs underneath both views. The original, self-contained
+/* One silent film runs underneath both walkthroughs. The original, self-contained
    movies remain available through the links when JavaScript is unavailable. */
 (function () {
   'use strict';
@@ -36,13 +36,20 @@
   const highlight = find('.reaper-highlight');
   const cursor = find('.reaper-cursor');
   const notes = find('.reaper-notes');
-  const menu = notes.querySelector('select');
-  const timeline = find('[data-picture=session]');
+  const effects = find('[data-picture=fx]');
+  const music = find('[data-picture=music]');
   const film = find('[data-picture=film]');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-  const cues = Array.from(menu.options, option => ({
-    ...option.dataset, title: option.textContent.split(' · ')[1], time: Number(option.value) / 24
+  const menus = Array.from(notes.querySelectorAll('[data-cues]'));
+  const sequences = new Map(menus.map(label => {
+    const menu = label.querySelector('select');
+    const cues = Array.from(menu.options, option => ({
+      ...option.dataset, title: option.textContent.split(' · ')[1], time: Number(option.value) / 24
+    }));
+    menu.addEventListener('change', () => jump(Number(menu.value) / 24));
+    return [label.dataset.cues, { menu, cues }];
   }));
+  let cues, menu;
   let current = -1, scale, left, still;
   const images = new Map();
 
@@ -56,12 +63,12 @@
   // The arrange screenshots are 2816 x 792. Their first 710 pixels contain
   // track controls. Each crop is calibrated to its own REAPER zoom and origin.
   function showCue(time, resized = false) {
-    if (picture !== timeline) return;
+    if (!picture || picture === film) return;
     const index = cues.findLastIndex(cue => cue.time <= time + 0.0001);
     const cue = cues[index];
     if (resized || index !== current) {
       current = index;
-      find('.reaper-track').textContent = 'REAPER  /  Track ' + cue.trackId;
+      find('.reaper-track').textContent = (picture === music ? 'Music' : 'SFX') + '  /  Track ' + cue.trackId;
       find('.reaper-title').textContent = cue.title;
       find('.reaper-detail').textContent = cue.detail;
       menu.selectedIndex = index;
@@ -97,8 +104,13 @@
   function setView(button) {
     picture = button;
     select(views, button);
-    notes.hidden = strip.hidden = button !== timeline;
-    hero.classList.toggle('has-session', button === timeline);
+    const key = button.dataset.picture;
+    notes.hidden = strip.hidden = button === film;
+    hero.classList.toggle('has-session', button !== film);
+    hero.dataset.view = key;
+    for (const label of menus) label.hidden = label.dataset.cues !== key;
+    if (button === film) return;
+    ({ menu, cues } = sequences.get(key));
     showCue(video.currentTime, true);
   }
   function jump(time) {
@@ -106,7 +118,6 @@
   }
   find('.cue-back').addEventListener('click', () => jump(cues[Math.max(0, current - 1)].time));
   find('.cue-next').addEventListener('click', () => jump(cues[(current + 1) % cues.length].time));
-  menu.addEventListener('change', () => jump(Number(menu.value) / 24));
   strip.addEventListener('click', event => {
     const cue = cues[current];
     const x = (event.clientX - strip.getBoundingClientRect().left + left) / scale;
@@ -176,7 +187,7 @@
   }
 
   function select(group, button) {
-    for (const item of group.children) item.setAttribute('aria-pressed', String(item === button));
+    for (const item of group.querySelectorAll('button')) item.setAttribute('aria-pressed', String(item === button));
   }
 
   function volume() {
@@ -247,7 +258,10 @@
 
   function listen(button) {
     const first = !picture;
-    start(button, picture || timeline, video.ended ? 0 : undefined, first || playing || video.ended);
+    // A solo follows its own timeline. Full mix keeps the chosen walkthrough.
+    const view = picture === film || button.dataset.track === 'mix'
+      ? picture || effects : button.dataset.track === 'music' ? music : effects;
+    start(button, view, video.ended ? 0 : undefined, first || playing || video.ended);
     if (first) reveal();
   }
 
@@ -261,20 +275,26 @@
   }
 
   for (const button of tracks.children) button.addEventListener('click', () => listen(button));
-  for (const button of views.children) button.addEventListener('click', () => {
-    if (picture !== button) setView(button);
+  for (const button of views.querySelectorAll('button')) button.addEventListener('click', () => {
+    if (picture === button) return;
+    if (button === film || track.dataset.track === 'mix' || track.dataset.track === button.dataset.picture) {
+      setView(button);
+    } else {
+      start(find('[data-track="' + button.dataset.picture + '"]'), button, undefined, playing);
+    }
   });
   document.querySelectorAll('.frankenstahl a[data-ft-play]').forEach(link => {
     link.addEventListener('click', event => {
       if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
-      const view = link.hasAttribute('data-film-play') ? film : picture || timeline;
+      const view = link.dataset.listen === 'music' ? music :
+        link.dataset.listen === 'fx' ? effects : picture || effects;
       start(find('[data-track="' + (link.dataset.listen || 'mix') + '"]'), view, Number(link.dataset.t));
       reveal();
     });
   });
   example.addEventListener('click', () => {
-    start(find('[data-track="fx"]'), timeline, 20);
+    start(find('[data-track="fx"]'), effects, 20);
     reveal();
   });
   play.addEventListener('click', toggle);

@@ -58,7 +58,6 @@
 @media (min-width: 760px) and (max-width: 1000px) {
   .frankenstahl .ft-hero__acts { flex-direction: column; align-items: flex-start; }
 }
-.frankenstahl .ft-hero__acts a[data-film-play] { text-decoration-color: var(--ft-accent); }
 .steel-player {
   background: #100d0b;
   scroll-margin-top: var(--site-header-height);
@@ -162,7 +161,6 @@
 }
 @media (max-width: 999px) {
   .mix-controls button, .mix-views button { font-size: 15px; gap: 6px; padding-inline: 12px; }
-  .mix-views svg { display: none; }
 }
 @media (max-width: 759px) {
   .film-mix { padding-block: 12px; }
@@ -170,7 +168,6 @@
   .mix-controls { width: 100%; }
   .mix-controls button { flex: 1; padding-inline: 2px; font-size: clamp(13px,3.8vw,16px); }
   .mix-views { border: 0; padding: 0; background: transparent; }
-  .mix-views svg { display: block; width: 18px; }
   .mix-views button { padding-inline: 15px; }
   .mix-transport { gap: 6px; }
   .mix-level { display: none; }
@@ -210,7 +207,6 @@
 }
 @media (max-width: 759px) {
   .frankenstahl .ft-hero__text { padding-block: 18px; }
-  .frankenstahl .ft-hero__acts a[data-film-play] { justify-content: center; }
   .frankenstahl .ft-hero__who { font-size: 17px; margin-bottom: 18px; }
   .steel-selector button { font-size: 15px; }
   .steel-take { gap: 16px; margin-top: 20px; }
@@ -218,7 +214,6 @@
 @media (max-width: 539px) {
   .steel-selector { display: grid; grid-template-columns: 1fr 1fr; }
   .steel-selector button { text-align: left; }
-  .frankenstahl .ft-hero__acts a[data-film-play] { width: 100%; }
 }
 
 /* One film with an optional, independently sized view of the session. */
@@ -397,4 +392,43 @@
   .mix-controls button, .mix-views button { padding-inline: 6px; min-height: 44px; }
   .mix-info:not(:empty), .mix-files:not([hidden]) { position: absolute; z-index: 4; left: 0; bottom: 0; background: #171310; padding: 6px; }
   .steel-player { position: relative; }
+}
+
+.reaper-starts {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding-inline: 5px;
+}
+.reaper-starts span, .mix-views span {
+  color: var(--ft-ink-3);
+  font: 500 13px/1.1 var(--f-mono);
+  letter-spacing: .04em;
+}
+.frankenstahl .reaper-starts a { color: var(--ft-ink); font-weight: 500; }
+.reaper-starts a:hover { color: var(--ft-accent); }
+.mix-views span { padding-inline: 14px; }
+.mix-views [data-picture=fx][aria-pressed=true] { color: #112233; background: #aedbfa; }
+.mix-views [data-picture=music][aria-pressed=true] { color: #211408; background: var(--ft-accent); }
+.ft-hero[data-view=fx] .reaper-track { color: #aedbfa; }
+@media (min-width: 760px) and (max-width: 1199px) {
+  .frankenstahl .ft-hero__acts { flex-direction: column; align-items: flex-start; }
+  .mix-views button, .mix-controls button { padding-inline: 11px; }
+  .mix-views span { padding-inline: 9px; }
+}
+@media (max-width: 949px) {
+  .mix-views button { font-size: 14px; padding-inline: 9px; }
+  .mix-controls button { padding-inline: 7px; }
+}
+@media (max-width: 759px) {
+  .reaper-starts { margin-inline: auto; padding: 0; gap: 13px; }
+  .reaper-starts span, .mix-views span { font-size: 12px; }
+  .mix-views span { padding-inline: 6px; }
+  .mix-views button { padding-inline: 8px; }
+  .mix-controls button { padding-inline: 2px; }
+}
+@media (max-width: 359px), (max-height: 540px) and (min-width: 500px) {
+  .mix-views span { padding-inline: 4px; font-size: 11px; }
+  .mix-views button { font-size: 13px; padding-inline: 5px; }
+  .mix-controls button { padding-inline: 4px; }
 }

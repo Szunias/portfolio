@@ -40,13 +40,26 @@ async function check(page) {
 
   await page.locator('.mix-example').click();
   await page.waitForSelector('.reaper-strip');
-  assert.equal(await page.locator('[data-picture=session]').getAttribute('aria-pressed'), 'true');
-  await page.locator('.reaper-nav select').selectOption({ index: 8 });
+  assert.equal(await page.locator('[data-picture=fx]').getAttribute('aria-pressed'), 'true');
+  await page.locator('.reaper-nav select:visible').selectOption('536');
   await page.waitForFunction(() => document.querySelector('.reaper-title').textContent === 'Behind the robot');
+  await page.locator('.mix-play').click();
+  const video = page.locator('.ft-hero__film');
+  const time = await video.evaluate(v => v.currentTime);
+  for (const view of ['music', 'fx']) {
+    await page.locator('[data-picture=' + view + ']').click();
+    assert.equal(await page.locator('[data-track][aria-pressed=true]').getAttribute('data-track'), view);
+    assert.equal(await video.evaluate(v => v.currentTime), time);
+    assert.equal(await video.evaluate(v => v.paused), true);
+    const ids = await page.locator('.reaper-nav select:visible').evaluate(menu =>
+      Array.from(menu.options, option => Number(option.dataset.trackId)));
+    assert(ids.length > 1 && ids.every(id => view === 'music' ? id >= 90 : id < 90));
+  }
+  await page.locator('.mix-play').click();
   const source = await page.locator('.ft-hero__film').evaluate(v => v.currentSrc);
-  for (const picture of ['film', 'session']) {
+  for (const picture of ['film', 'fx']) {
     await page.locator('[data-picture="' + picture + '"]').click();
-    assert.equal(await page.locator('.reaper-strip').isVisible(), picture === 'session');
+    assert.equal(await page.locator('.reaper-strip').isVisible(), picture === 'fx');
     assert.equal(await page.locator('.ft-hero__film').evaluate(v => v.currentSrc), source);
     // The title has music but no effects. Also check a loud engine hit so
     // an accidentally silent player cannot pass as a working effects stem.
@@ -55,7 +68,9 @@ async function check(page) {
     await select('music');
     assert(await measure(56) > -65, picture + ' missing score');
     assert(await measure(0.1) < -70, picture + ' stapler leaked into music');
+    if (picture === 'fx') assert(await page.locator('[data-picture=music][aria-pressed=true]').count());
     await select('mix');
+    if (picture === 'fx') assert(await page.locator('[data-picture=music][aria-pressed=true]').count());
     assert(await measure(0.1) > -65, picture + ' missing stapler');
     assert(await measure(56) > -65, picture + ' missing music in full mix');
     await select('fx');
