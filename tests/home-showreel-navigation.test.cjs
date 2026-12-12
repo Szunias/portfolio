@@ -47,10 +47,13 @@ test('homepage chapter controls match the delivered edit and precede the work li
   const launch = page.indexOf('data-showreel-play');
   const work = page.indexOf('class="hero__work-link" href="#work"');
   assert.ok(launch >= 0 && launch < work);
-  const { cutBoundaries } = require('../showreel/editions/editorial-v2/output/validation.json');
-  const at = segment => cutBoundaries.find(cut => cut.segment === segment).time;
+  const { resolvedTimeline, delivery } = require('../showreel/editions/editorial-v3/output/render-report.json');
+  assert.ok(page.includes('src="' + delivery.path.replace('editions/editorial-v3/', '') + '"'));
+  const at = segment => resolvedTimeline.find(cut => cut.id === segment).timelineStart;
   const cues = [...page.slice(launch, work).matchAll(/data-showreel-cue="([0-9.]+)"/g)];
-  assert.deepEqual(cues.map(match => Number(match[1])), [0, at('transientica'), at('akantilado-sequence')]);
+  assert.deepEqual(cues.map(match => Number(match[1])), [
+    at('dsa-glass'), at('frankenstahl'), at('shadow-sequence'), at('transientica'), at('akantilado-sequence'),
+  ]);
 });
 
 const rows = [...page.matchAll(/<li class="wcard [^"]+" data-kind="(\w+)"[^>]*>([\s\S]*?)<\/li>/g)]
@@ -58,7 +61,7 @@ const rows = [...page.matchAll(/<li class="wcard [^"]+" data-kind="(\w+)"[^>]*>(
 
 test('the first three projects lead the portfolio and the complete Next sequence', () => {
   assert.deepEqual(rows.slice(0, 3).map(row => row.slug), ['frankenstahl', 'dark-side-approaching', 'hushabye']);
-  assert.equal(new Set(rows.map(row => row.slug)).size, 20);
+  assert.equal(new Set(rows.map(row => row.slug)).size, 19);
   rows.forEach(({slug}, i) => {
     const source = fs.readFileSync(path.join(__dirname, '../src/pages', slug + '.html'), 'utf8');
     assert.equal(source.match(/next-project-btn" href="([^"]+)\.html"/)[1], rows[(i+1) % rows.length].slug);
@@ -76,7 +79,7 @@ test('each project has a native title and category label and a separate descript
   }
 });
 
-for (const [group, count] of [['games',11],['film',6],['tools',3]]) {
+for (const [group, count] of [['games',10],['film',6],['tools',3]]) {
   test(group + ' filter has an independent set of projects', () => {
     assert.equal(rows.filter(row => row.group === group).length, count);
     assert.ok(page.includes('data-filter="' + group + '"'));

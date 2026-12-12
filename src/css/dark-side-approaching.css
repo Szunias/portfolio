@@ -1,4 +1,4 @@
-/* The opening image lines up the airlock with the station ring. */
+/* The opening frame shows the first impact against the glass. */
 :root {
   --ft-bg: #f5f1e7;
   --ft-band: #e1e7de;
@@ -11,8 +11,6 @@
   --ft-accent-ink: #fffaf1;
 }
 
-/* The dark opening in the still lies at 65% of its width. Bring that
-   point to the centre of the printed aperture, including on phones. */
 .dsa .ft-hero__stage {
   width: 80%;
   justify-self: center;
@@ -25,7 +23,7 @@
 }
 .dsa .ft-hero__stage > img {
   border-radius: 50%;
-  object-position: right;
+  object-position: 54% center;
   box-shadow: 0 0 0 3px #090a09;
 }
 .dsa .ft-hero__stage::after {
@@ -36,29 +34,17 @@
     radial-gradient(circle closest-side, #665f52 30%, #262623 34% 50%, #c2c0ae 55% 65%, transparent 70%) right center / 6% 6% no-repeat;
 }
 .dsa .ft-hero__logo { width: min(100%, 495px); }
-.dsa .ft-hero__acts a span { color: var(--ft-accent); }
 @media (max-width: 899px) {
   .dsa .ft-hero__stage { max-width: 410px; padding: min(3%, 16px); }
   .dsa .ft-hero__logo { width: min(84vw, 420px); }
 }
 
-/* A rendered sound next to the sentence that describes it. */
-.dsa-listen { margin: 4px 0 1.4em; max-width: 34em; }
-.dsa-listen audio { display: block; width: 100%; max-width: 420px; color-scheme: dark; }
-.dsa-listen .ft-cap { margin-top: 8px; }
-.ft-body > .dsa-listen:last-child,
-.dsa-pair .dsa-listen:last-child { margin-bottom: 0; }
-
-/* The player's steps and the robot's, side by side. */
-.dsa-pair {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(28px, 4vw, 64px);
+/* Keep the whole picture and its controls in view after the jump. */
+.dsa-film {
+  width: min(100%, 1280px, 130svh);
+  justify-self: center;
+  scroll-margin-top: var(--anchor-offset, 100px);
 }
-.dsa-pair p { max-width: 34em; margin: 0 0 .9em; font-size: 17.5px; text-wrap: pretty; }
-
+.dsa-film video { background: #080808; object-fit: contain; }
+.dsa-film .local-video__play { color: var(--ft-accent); background: var(--ft-accent-ink); }
 .dsa-credits .ft-body p { color: var(--ft-ink-2); }
-
-@media (max-width: 760px) {
-  .dsa-pair { grid-template-columns: minmax(0, 1fr); }
-}

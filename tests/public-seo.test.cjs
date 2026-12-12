@@ -13,7 +13,7 @@ const origin = new URL(home).origin;
 // must not silently retire a project or publish an alternative layout.
 const published = [
   'index', 'music', 'contact', 'frankenstahl', 'hushabye', 'dark-side-approaching',
-  'sidar', 'shadowframes', 'nottoday', 'ray', 'akantilado', 'transientica',
+  'shadowframes', 'nottoday', 'ray', 'akantilado', 'transientica',
   'ai-audio-research', 'autotrim', 'audioq', 'amorak', 'pausedeserve', 'richter',
   'ifmc', 'sounddesign', 'wwiseprojects', 'mowik', 'xrlabs',
 ];

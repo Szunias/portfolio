@@ -62,12 +62,15 @@ module.exports = function editorialCaptions(segments, duration, timeline) {
     }
     const a = start + Number(caption.delay ?? 0.16);
     const b = Math.min(duration, start + Number(caption.showFor)) - 0.04;
-    if (caption.layout !== 'tool') scrim(a - 0.06, b);
-    rule(a, b, 846);
-    event(a + 0.02, b, 'Title', text(caption.title), '\\pos(110,860)\\fad(160,100)');
-    event(a + 0.07, b, 'Role', text(caption.role) + '  /  ' + text(caption.detail), '\\pos(112,944)\\fad(160,100)');
-    if (caption.credit) event(a + 0.10, b, 'Credit', text(caption.credit), '\\pos(112,993)\\fad(160,100)');
-    event(a, b, 'Label', text(caption.category), '\\an9\\pos(1808,868)\\fad(160,100)');
+    // Leave the bottom of the picture clear for in-game subtitles.
+    const upper = caption.layout === 'upper';
+    const y = upper ? 94 : 846;
+    if (caption.layout !== 'tool') scrim(a - 0.06, b, upper);
+    rule(a, b, y);
+    event(a + 0.02, b, 'Title', text(caption.title), `\\pos(110,${y + 14})\\fad(160,100)`);
+    event(a + 0.07, b, 'Role', text(caption.role) + '  /  ' + text(caption.detail), `\\pos(112,${y + 98})\\fad(160,100)`);
+    if (caption.credit) event(a + 0.10, b, 'Credit', text(caption.credit), `\\pos(112,${y + 147})\\fad(160,100)`);
+    event(a, b, 'Label', text(caption.category), `\\an9\\pos(1808,${y + 22})\\fad(160,100)`);
   }
   return lines.join('\n') + '\n';
 };

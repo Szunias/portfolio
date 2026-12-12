@@ -11,7 +11,7 @@ transition and gain decision remains visible and reproducible.
 - `render-preview.cjs` — large silent encodes and project-card previews.
 - `render-thumbnail.cjs` — retained thumbnail exporter for the earlier three-clip preview.
 - `render-web.cjs` — current extended-cut website film and compact silent preview.
-- `editions/editorial-v2/` — current 1:59 edit, render report, poster and verification.
+- `editions/editorial-v3/` — current 2:29 edit, render report, poster and contact sheet.
 - `sources.json` — exact public source URLs, yt-dlp formats and local filenames.
 - `fetch-sources.cjs` — reproducibly fetches the six high-resolution public demos.
 - `assets/fonts/` — locally vendored OFL fonts, shipped as static instances.
@@ -20,7 +20,7 @@ transition and gain decision remains visible and reproducible.
 - `assets/branding/` — active wordmark source plus retained rejected ident
   explorations and their generation prompts.
 - `assets/source/` — local high-resolution source mirrors; ignored by Git because of their size.
-- `output/igor-szuniewicz-showreel-2026-editorial-v2.mp4` — current website H.264/AAC delivery.
+- `output/igor-szuniewicz-showreel-2026-editorial-v3.mp4` — current website H.264/AAC delivery.
 - `output/igor-szuniewicz-showreel-2026.mp4` — retained earlier delivery.
 - `output/poster.jpg` — website poster regenerated from the stable intro hold.
 - `output/contact-sheet.jpg` — quick visual overview of the current render.
@@ -48,28 +48,37 @@ npm run showreel:sources
 Existing files are left untouched. Missing files are downloaded in the exact
 formats recorded in `sources.json`.
 
-`assets/source/not-today-gameplay-round2.mp4` is the one source that is not
-fetchable. It is minutes 2:43-3:45 of Igor's own 1920x1080 60 fps capture from
+`assets/source/not-today-gameplay-round2.mp4` is a local source.
+It is minutes 2:43-3:45 of Igor's own 1920x1080 60 fps capture from
 2 April 2026, kept because the published trailer is marketing footage while the
 reel needs real gameplay and its real mix. Re-cut it from the original capture
 rather than expecting `showreel:sources` to restore it.
 
+The second local source is the Dark Side Approaching evacuation. Use the
+synchronised 56-second export and its uncompressed recording from the same
+take. From the portfolio root, set `$take` to the game's
+`Saved/Review/DSA_Prologue` folder, then run
+
+```powershell
+ffmpeg -n -i "$take/DSA_Prologue_FullHD_56s.mp4" -i "$take/DSA_Prologue_FullHD.wav" -map 0:v:0 -map 1:a:0 -c:v copy -c:a alac -t 56 showreel/assets/source/dsa-prologue-56s.mp4
+npm run showreel:render -- --edition editorial-v3
+```
+
+The two game shots cover the glass break and emergency closure. Their upper
+credits leave the PA subtitles readable. Frankenstahl uses the film in
+`src/assets/frankenstahl/`, from the arm pivot through the conveyor.
+Keep the edition build directory until the web encode has finished.
+
 ## Website previews
 
-The homepage opening shows a silent loop of this reel beside a list of cues,
-one per project in the cut. The loop is the button that starts the full
-showreel; a cue starts it at the second that project begins. The full showreel,
-with audio and project credits, plays only after the visitor launches it.
+Two project buttons jump to the prologue and Frankenstahl. Three more open the
+game, programming and film sections. Match the seek offsets to the edition's
+`output/render-report.json` and round only the visible clock labels.
 
-The loop is `src/assets/showreel-preview-hero.mp4`: 854×480, 24 fps, 2.5 seconds
-from each of the seven projects in the approved extended cut, H.264 CRF 31 and
-fast-start metadata, about 0.8 MB. Its first frame is exported as
-`src/assets/showreel-preview-hero.webp`, the poster and the still shown under
-reduced motion and data saving. It has no audio stream and is shared across
-viewport sizes. It loads lazily and pauses offscreen or while the full player
-is open. The cue times in `src/pages/index.html` are the `timelineStart` values
-of this edition's `output/render-report.json`, rounded to the nearest whole second;
-update both after a re-cut. Rebuild the loop from the repository root with:
+The website encode uses two H.264 passes from the clean timeline with credits
+and copies the master AAC stream. The muted 854×480 loop at 24 fps takes
+1.8 seconds per shot before credits. Its first frame doubles as the WebP
+poster for reduced motion and data saving. Rebuild both from the repository root.
 
 ```powershell
 node showreel/render-web.cjs
@@ -246,10 +255,10 @@ their source soundtrack. It generates a deliberately quiet, high-passed neutral
 tone rather than implying that unrelated audio is Igor's work. The current edit
 does not use it.
 
-The current reel uses original audio for Shadow Frames, Not Today, the two Wwise
-implementation exercises, Transientica, AudioQ, the AI research prototype, Ray,
-Akantilado and Pause & Deserve. Ray is labelled as Igor's score and credits the
-film's sound designers; Akantilado credits Noah Bots' score.
+The current reel keeps the sound of each source, including the prologue's
+voice and airlock effects and Frankenstahl's music and robot sounds. Ray
+credits the film's sound designers separately from Igor's score. Akantilado
+credits Noah Bots' score.
 
 The ident is one gesture. A scan crosses the frame and leaves the wordmark, its
 rule and a faint signal field behind it; everything it leaves is revealed by the

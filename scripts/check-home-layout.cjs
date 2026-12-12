@@ -114,7 +114,7 @@ async function main() {
       assert.equal(await page.getByRole('link', { name: 'Frankenstahl Animation Workshop 2026', exact: true }).isVisible(), true);
       assert.equal(await page.getByRole('link', { name: 'Dark Side Approaching Horror game', exact: true }).isVisible(), true);
       assert.equal(await page.locator('.work-stage').isVisible(), width >= 900);
-      for (const [kind, size] of [['games', 11], ['film', 6], ['tools', 3], ['work', 20]]) {
+      for (const [kind, size] of [['games', 10], ['film', 6], ['tools', 3], ['work', 19]]) {
         const button = page.locator('[data-filter="' + kind + '"]');
         await button.focus();
         await page.keyboard.press('Enter');
@@ -135,7 +135,7 @@ async function main() {
       assert.equal(await page.locator('.music-cta img').count(), 0);
       assert.deepEqual(await page.locator('.music-cta__list li').evaluateAll((items) => items.map((item) => item.textContent.replace(/\s+/g, ' ').trim())),
         ['Frankenstahl Animation Workshop 2026', 'Breakbeat Inspiracja Breakbeat at 160 BPM', 'Walter Wordless animation, IFMC Winter 2025']);
-      assert.equal(await page.locator('a.archive-project-link').count(), 9);
+      assert.equal(await page.locator('a.archive-project-link').count(), 8);
       assert.equal(await page.locator('.wcard a a, .wcard a button, .music-cta__link a, .music-cta__link button').count(), 0, 'Feature links must not contain interactive descendants');
       const geometry = await page.evaluate(() => {
         const style = (s) => getComputedStyle(document.querySelector(s));
@@ -178,17 +178,19 @@ async function main() {
       for (const width of [320, 1440]) {
         await page.setViewportSize({ width, height: 720 });
         await page.goto(origin);
-        const chapter = page.locator('[data-showreel-cue="55.783"]');
-        await chapter.focus();
-        await page.keyboard.press('Enter');
-        await page.waitForFunction(() => {
-          const film = document.querySelector('.hero__film');
-          return !film.paused && film.readyState >= 2 && film.currentTime >= 55.78 && film.currentTime < 58;
-        });
-        await page.keyboard.press('Escape');
-        assert.equal(await chapter.evaluate(el => el === document.activeElement), true);
-        assert.equal(await page.locator('.hero__film').evaluate(el => el.paused), true);
-        results.push({ check: 'reel chapter playback and focus', width, passed: true });
+        for (const chapter of await page.locator('[data-showreel-cue]').all()) {
+          const at = Number(await chapter.getAttribute('data-showreel-cue'));
+          await chapter.focus();
+          await page.keyboard.press('Enter');
+          await page.waitForFunction(start => {
+            const film = document.querySelector('.hero__film');
+            return !film.paused && film.readyState >= 2 && film.currentTime >= start - 0.01 && film.currentTime < start + 2;
+          }, at);
+          await page.keyboard.press('Escape');
+          assert.equal(await chapter.evaluate(el => el === document.activeElement), true);
+          assert.equal(await page.locator('.hero__film').evaluate(el => el.paused), true);
+          results.push({ check: 'reel chapter playback and focus', width, at, passed: true });
+        }
       }
     }
     for (const route of ['autotrim.html', '404.html']) {
@@ -240,7 +242,7 @@ async function main() {
     await fallback.goto(origin);
     assert.equal(await fallback.locator('.hero-reel').isVisible(), false);
     assert.equal(await fallback.locator('.hero__film[controls]').isVisible(), true);
-    assert.equal(await fallback.locator('.wcard a:visible').count(), 20);
+    assert.equal(await fallback.locator('.wcard a:visible').count(), 19);
     assert.equal(await fallback.locator('.work-filters').isVisible(), false);
     assert.equal(await fallback.locator('.music-cta__link').isVisible(), true);
     assert.equal(await fallback.locator('[data-mail-link]').isVisible(), true);

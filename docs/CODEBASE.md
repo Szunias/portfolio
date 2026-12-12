@@ -69,8 +69,6 @@ The files in the page's `css` array follow in exactly that order.
   `portfolio`) and `class="ft <slug>"` on its article; its own stylesheet then
   sets only the `--ft-*` palette on `:root` and its motif. The block list and
   tokens are documented at the top of the file.
-- `sidar.css` owns SIDAR's trailer-first layout and its Annex04 palette. It is
-  loaded only on `sidar.html`; the shared project styles stay unchanged.
 - Every other project page also owns a stylesheet named after its slug
   (`shadowframes.css`, `ray.css` and so on). It holds that page's motif and
   overrides colour tokens for that page only; `cine.css` and `portfolio.css`
@@ -106,12 +104,12 @@ an intermediate width and desktop, including long titles and player controls.
 | `contact-time.js` | Clock treatment on the separate contact-time review page. |
 | `colophon-clock.js` | Time display in the shared footer. |
 | `cine.js` | One-shot reveals for `[data-reveal]` (no page uses them at present). |
-| `exclusive-audio.js` | Pauses other audio samples on Dark Side Approaching when a new one starts. |
+| `src/assets/dark-side-approaching/prologue.mp4` | Local prologue with the game mix. The project page uses `local-video.js` and also links to YouTube. |
 | `local-video.js` | Local-video enhancement on configured project pages. |
 | `video-facade.js` | Click-to-load YouTube embeds on the pages that configure it: the poster button is replaced by the player (`autoplay=1&rel=0&enablejsapi=1`), so a page script can pause it through postMessage. |
 | `poster-loop.js` | Silent gameplay loops (`video[data-poster-loop]`): load once on screen, play while half visible, never under reduced motion, data saving or a hidden tab. Inside a YouTube facade's poster the facade click removes them; on feature pages a `button[data-loop-toggle]` (its `aria-controls` names the loop) pauses and resumes one and is hidden while loops may not run. |
 | `frankenstahl.js` | Frankenstahl player, cues and waveform seeking. One silent film drives two independent REAPER walkthroughs, sound design and music. Solo playback follows its own timeline. Full mix keeps the last one. The checkbox only changes timeline visibility. Each cue menu stores the 24 fps cut points, track heights and screenshot calibration. One Web Audio source plays the selected soundtrack. The original film links keep native playback available without JavaScript. |
-| `feature.js` | Feature pages (`.ft`, feature.css): every `a[data-ft-play]` (the hero's "Watch with sound" and the play-from cues) replaces the hero's silent loop in `[data-ft-stage]` with the full recording from its `href`, with native controls and sound, and plays it from `data-t`; a cue lower on the page scrolls the hero back into view. It coordinates the YouTube players on SIDAR and IFMC. |
+| `feature.js` | Feature pages (`.ft`, feature.css): every `a[data-ft-play]` (the hero's "Watch with sound" and the play-from cues) replaces the hero's silent loop in `[data-ft-stage]` with the full recording from its `href`, with native controls and sound, and plays it from `data-t`; a cue lower on the page scrolls the hero back into view. It coordinates the YouTube players on IFMC. |
 | `prefetch.js` | Same-origin navigation prefetch. |
 | `shadowframes.js` | Drives the ten-slot investigation board: the range input (native keyboard support) and its two buttons toggle .is-pinned on the photo slots, develop each newly pinned photo from black, and rewrite the aria-live ProgressiveAmbience stage/layers readout from a static Wwise stage table copied off SC_AMB_Progressive; the slots themselves are a pointer/touch shortcut only, staying aria-hidden. |
 | `transientica.js` | Transientica: a button that jumps the 2025 prototype video straight to its live-demo timestamp. |
@@ -174,8 +172,8 @@ The homepage's `[data-preview-video]` loops `assets/showreel-preview-hero.mp4` i
 the showreel launch button at every viewport size. It observes reduced motion, data
 saving and page visibility, and pauses while the separate `.hero__film` plays.
 The full showreel starts only from its launch button or from a
-`[data-showreel-cue]` button. The three chapter offsets follow the game audio,
-audio programming and film sound sections in the validated showreel edit.
+`[data-showreel-cue]` button. Chapter offsets follow Dark Side Approaching, Frankenstahl,
+game audio, audio programming and film sound in the editorial-v3 render report.
 Keep the close control and return keyboard focus to the launch button after closing.
 
 The opening has no backdrop picture: the reel's own frame is its image. Every
@@ -244,12 +242,12 @@ These checks do not certify third-party embeds, all codecs or Safari/iOS behavio
 | --- | --- |
 | `src/assets/` | Current website assets, including the compact showreel preview. |
 | `old/public/assets/` | Images, audio, videos and other media retained from the earlier site. |
-| `showreel/timeline.json` | Full showreel cuts, titles, transitions and gains. |
+| `showreel/timeline.json` | Original edit. Each later edition has its own timeline. |
 | `showreel/render.cjs` | Full renderer, mastering and media QA; documented in `showreel/README.md`. |
 | `showreel/render-preview.cjs` | Retained large silent encodes and project-card previews. |
-| `showreel/render-thumbnail.cjs` | Compact showreel preview, derived from `src/assets/hero-motion.mp4`. |
-| `showreel/render-web.cjs` | Current extended-cut website delivery and the 17.5-second silent hero loop. |
-| `showreel/editions/editorial-v2/` | Current showreel edit, render report, poster and verification. |
+| `showreel/render-thumbnail.cjs` | Older preview thumbnail, derived from `src/assets/hero-motion.mp4`. |
+| `showreel/render-web.cjs` | Current extended-cut website delivery and the 18-second silent hero loop. |
+| `showreel/editions/editorial-v3/` | Current showreel edit, render report, poster and contact sheet. |
 | `showreel/sources.json`, `fetch-sources.cjs` | Public media source manifest and restoration tool. |
 | `scripts/build-fonts.py` | Offline font preparation. |
 | `scripts/make-*-cover*.py`, `replace-ai-covers.py` | Manual artwork preparation, outside the website build. |
