@@ -9,7 +9,7 @@ route and stylesheet map is in `docs/CODEBASE.md`; `npm run inspect` lists input
 
 | File | Owns |
 | --- | --- |
-| `music-library.js` | Date/label and display-name formatting; markup for the published spines and sketch notebook, and for the review pages' shelf and ledger. |
+| `music-library.js` | Date/label and display-name formatting; markup for the published track rows and sketch notebook, and for the review pages' shelf and ledger. |
 | `music-player.js` | The audio element, selection and its display roles, filters, queue, transport, sheet, covers, lock-screen artwork and saved settings. |
 | `music-visualizer.js` | The meter-bridge analyser drawn from that audio element and the playing row's level meter. |
 

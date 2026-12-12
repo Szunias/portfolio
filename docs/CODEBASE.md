@@ -76,9 +76,9 @@ The files in the page's `css` array follow in exactly that order.
   (`shadowframes.css`, `ray.css` and so on). It holds that page's motif and
   overrides colour tokens for that page only; `cine.css` and `portfolio.css`
   stay the shared base.
-- `music.css` owns the library (the published shelf of spines and sketch
+- `music.css` owns the library (the published list of finished tracks and sketch
   notebook, and the review pages' cover shelf) and the player. `music-stage.css`
-  owns the listening stage: the meter bridge stage of `music.html` and the cover
+  owns the listening stage: the film still and selected tracks of `music.html` and the cover
   stage of the music-alt review page. `music-crate.css` and `music-reel.css` are
   review layouts.
 - `contact.css`, `contact-time.css` and `contact-wind.css` compose the public
@@ -98,8 +98,8 @@ an intermediate width and desktop, including long titles and player controls.
 | `project-previews.js` | Lazy, silent previews on project-card hover or keyboard focus. |
 | `copy-email.js` | Copies the visible address on the homepage and contact pages and marks the clicked button and the status with `data-copy-state` for 4 s. |
 | `page-motion.js` | Header state on scroll. |
-| `music-library.js` | Track dates, display names and labels; the published shelf of spines and sketch notebook (`data-layout="spines"`), and the cover shelf and sketch ledger of the review pages. |
-| `music-player.js` | Track selection and the display roles it fills (name, note, facts, film link), queue, transport, seek, volume, filters, review-page covers, lock-screen artwork and player state. |
+| `music-library.js` | Track dates, display names and labels; the published list of finished tracks and sketch notebook (`data-layout="spines"`), and the cover shelf and sketch ledger of the review pages. |
+| `music-player.js` | Track selection and the display roles it fills (name, note, facts, film link), queue, transport, seek, volume, archive search, filters, stage artwork, lock-screen artwork and player state. |
 | `music-visualizer.js` | The meter-bridge audio analyser and the level meter of the playing list row. |
 | `contact-actions.js` | Contact-page actions and progressive enhancement. |
 | `clock-face.js` | Shared Vienna time parts and UTC offset, the sun over Graz (altitude and phase of the day), hand transforms and SVG ticks for contact clocks. |
@@ -152,7 +152,7 @@ A record's `title` is its key: selection, saved state and the lock screen use
 it unchanged. The optional `name`, `note`, `about` (the stage sentence) and
 `page` (the film page behind "Watch it with the film") are what the page,
 player bar and sheet show. `art-kind` classifies the cover art as `genuine`,
-`genuine?`, `ai?` or `ai`; music.html shows no cover, and a lock screen shows
+`genuine?`, `ai?` or `ai`; music.html uses film stills, verified `genuine` covers or a CSS record. The lock screen shows
 one only when its kind starts with `genuine`, otherwise the track's gradient. Use
 `npm run inspect -- --file src/data/music-tracks.json` to find all consumers.
 
@@ -178,10 +178,9 @@ transforms and hero opacity as projects cover the opening. It has no continuous
 drawing loop. Reduced motion uses normal document flow without the transforms.
 Coverage changes pause the thumbnail or close a completely covered full player.
 
-The music analyser spans the stage under the selected piece and reads the
+The music analyser overlays the lower edge of the selected still and reads the
 existing audio element. It draws only during playback while the bridge or the
-playing row's level meter is visible, with reduced motion disabled; at rest it
-shows its unlit segments. Stopping the drawing loop must not interrupt audio output.
+playing row's level meter is visible, with reduced motion disabled; the public stage hides it at rest. Stopping the drawing loop must not interrupt audio output.
 
 Project-card videos use `[data-card-preview]` with a validated `data-src` path.
 Only one runs at a time; its source loads on deliberate hover or keyboard focus.

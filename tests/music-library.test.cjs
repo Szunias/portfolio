@@ -31,7 +31,7 @@ test('the music library keeps finished pieces on the shelf and sketches grouped 
   assert.equal(rows[2].querySelector('time').textContent, '');
 });
 
-test('the published archive stands finished pieces on spines and keeps sketches in a year notebook', () => {
+test('the published archive separates finished tracks from sketches grouped by year', () => {
   const spotify = new Element('a', { class: 'library__spotify' });
   const { library, mount, staticIndex } = libraryFixture({ '.library__spotify': [spotify] });
   mount.setAttribute('data-layout', 'spines');
@@ -45,7 +45,7 @@ test('the published archive stands finished pieces on spines and keeps sketches 
   assert.equal(staticIndex.parentElement, null);
   assert.deepEqual(Array.from(rows, row => row.className), ['spine', 'sketch-row', 'sketch-row']);
   assert.deepEqual(Array.from(rows, row => row.dataset.catalogTrack), ['Ray - Credits Theme', 'Dated sketch', 'Older sketch']);
-  assert.deepEqual(mount.querySelectorAll('h3').map(node => node.textContent), ['Finished', 'Sketches']);
+  assert.deepEqual(mount.querySelectorAll('h3').map(node => node.textContent), ['Finished tracks', 'Sketches']);
   assert.deepEqual(mount.querySelectorAll('h4').map(node => node.textContent), ['2026', '2025']);
   assert.equal(spotify.parentElement, mount.querySelector('.library-group__head'), 'Spotify belongs to the finished pieces');
   assert.equal(rows[0].querySelector('.spine__title').textContent, 'Ray');

@@ -249,6 +249,42 @@ async function playerCheck(context, slug, check) {
   }
 }
 
+async function musicArchive(page, url) {
+  await page.route('**/*.{m4a,mp3}', route => route.fulfill({ contentType: 'audio/wav', body: testTone() }));
+  await page.goto(url);
+  // Other music routes in this context can leave a different saved selection.
+  await page.locator('[data-featured-track]').first().click();
+  const search = page.locator('#track-search');
+  const results = page.locator('[data-catalog-track]:visible');
+  const total = await results.count();
+  assert.equal(total, 44);
+  await page.locator('.room__jump').press('Enter');
+  await page.keyboard.press('Tab');
+  assert.ok(await search.evaluate(el => el === document.activeElement));
+  await search.fill('2026 walter');
+  assert.equal(await results.count(), 1);
+  assert.match(await results.first().innerText(), /Walter/);
+  await search.fill('no matching title');
+  assert.equal(await results.count(), 0);
+  assert.match(await page.locator('#track-count').innerText(), /No matches/);
+  await search.fill('ca plane');
+  assert.equal(await results.count(), 1, 'Search ignores diacritics');
+  await search.fill('');
+  assert.equal(await results.count(), total);
+  await page.locator('.library--shelf .music-skip').press('Enter');
+  assert.ok(await page.locator('#playerBar').evaluate(el => el === document.activeElement));
+  const next = page.locator('#playerBar [data-player="next"]');
+  await next.click();
+  const active = page.locator('[data-featured-track][aria-current="true"]');
+  assert.match(await active.innerText(), /Clapping/);
+  await search.fill('Ray');
+  await next.click();
+  assert.match(await active.innerText(), /Richter/, 'Search preserves the selected queue');
+  await page.locator('#playerBar [data-player="prev"]').click();
+  assert.match(await active.innerText(), /Clapping/);
+  return { total };
+}
+
 async function musicOrder(page, url) {
   await page.route('**/*.{m4a,mp3}', route => route.fulfill({ contentType: 'audio/wav', body: testTone() }));
   await page.goto(url);
@@ -404,6 +440,7 @@ async function main() {
       }
     }
     const checks = [
+      ['music archive and keyboard shortcuts', 'music', musicArchive],
       ['gallery focus', 'frankenstahl', galleryFocus],
       ['score motion, keyboard and exclusive audio', 'ifmc', projectPlayback],
       ['score failure', 'ifmc', projectFailure],

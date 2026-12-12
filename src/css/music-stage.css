@@ -1,6 +1,4 @@
-/* Listening room. Layers on music.css. The published page uses the meter
-   bridge stage at the end of this file; the cover stage above it serves the
-   music-alt review page. */
+/* The public listening room follows the music-alt review layout below. */
 
 .library,
 .music-fallback {
@@ -66,7 +64,7 @@
   opacity: .85;
 }
 
-.stage.is-playing .stage__spectrum { opacity: 1; }
+.stage:not(.stage--bridge).is-playing .stage__spectrum { opacity: 1; }
 
 .stage__room {
   position: relative;
@@ -385,338 +383,255 @@
   .stage__spectrum { display: none; }
 }
 
-/* ======================= meter bridge stage (music.html) =======================
-   The selected piece set as type, the live analyser across the full width as a
-   meter bridge, and the eight selected pieces as a tracklist. No cover art:
-   colour is the site's ice on the neutral greys, nothing per track. */
-
+/* Published listening room. The selected recording and the set share a
+   baseline on desktop. The same DOM order carries over to small screens. */
+.stage--bridge { min-height: 0; }
 .stage--bridge .room {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr);
-  grid-template-rows: auto 1fr auto auto;
-  grid-template-areas:
-    "copy  list"
-    "now   list"
-    "meter meter"
-    "films films";
-  column-gap: clamp(48px, 7vw, 112px);
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+  gap: clamp(24px, 3vw, 44px) clamp(36px, 5vw, 84px);
   width: min(100%, calc(var(--page-max) + var(--page-gutter) * 2));
-  min-height: inherit;
   margin-inline: auto;
-  padding: clamp(28px, 4.6vh, 52px) var(--page-gutter) clamp(18px, 2.6vh, 28px);
+  padding: clamp(28px, 4vw, 48px) var(--page-gutter);
 }
 
-.room__copy { grid-area: copy; }
-.room__now { grid-area: now; align-self: end; }
-.room__meter { grid-area: meter; margin-top: 30px; }
-.room__list { grid-area: list; align-self: start; }
+.room__copy {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 12px 24px;
+}
 
 .room__title {
   margin: 0;
-  font: 500 var(--t-t1)/var(--lh-t1) var(--f-display);
-  letter-spacing: var(--tr-t1);
-  color: var(--c-ink);
+  font: 500 clamp(42px, 4vw, 62px)/1 var(--f-display);
+  letter-spacing: -.045em;
 }
 
-.room__lead {
-  max-width: 34ch;
-  margin: 12px 0 0;
-  font: 400 17px/1.5 var(--f-body);
+.room__lead, .now__note {
+  font: 400 17px/1.53 var(--f-body);
   color: var(--c-ink-2);
   text-wrap: pretty;
 }
 
-.room__lead.room__films {
-  grid-area: films;
-  max-width: 72ch;
-  margin-top: 28px;
-}
-
-.room__films a {
-  white-space: nowrap;
+.room__jump, .now__film, .room__films a {
   color: var(--c-accent);
   text-decoration: underline;
-  text-decoration-thickness: 1px;
   text-decoration-color: var(--c-accent-line);
-  text-underline-offset: 4px;
-  transition: color var(--dur) var(--ease), text-decoration-color var(--dur) var(--ease);
+  text-underline-offset: 5px;
 }
-
-.room__films a:hover,
-.room__films a:focus-visible {
+.room__jump, .now__film {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-left: auto;
+  min-height: 44px;
+  font: 500 16px/1.3 var(--f-body);
+  white-space: nowrap;
+}
+.room__jump:hover, .now__film:hover, .room__films a:hover {
   color: var(--c-accent-hi);
   text-decoration-color: currentColor;
 }
-
-/* ------------------------------ the piece ------------------------------ */
-
-.now { padding: 32px 0 0; }
-
-.now__name {
-  max-width: 13ch;
-  margin: 0;
-  font: 500 var(--t-d1)/var(--lh-d1) var(--f-display);
-  letter-spacing: var(--tr-d1);
-  color: var(--c-ink);
-  text-wrap: balance;
+.room__films {
+  grid-column: 1 / -1;
+  padding-top: 24px;
+  border-top: 1px solid var(--c-line-2);
+  max-width: 100%;
+  font-size: 16px;
+  line-height: 1.85;
 }
+.room__films a { white-space: nowrap; }
 
-/* Names over twelve characters step down one size (music-player.js). */
-.now__name.is-long {
-  max-width: 16ch;
-  font-size: var(--t-d2);
-  line-height: var(--lh-d2);
-  letter-spacing: var(--tr-d2);
+/* Film stills keep the scene visible behind the live spectrum. For pieces
+   without verified artwork the sleeve is a static grooved record. */
+.now__frame {
+  position: relative;
+  aspect-ratio: 2 / 1;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #232b33;
 }
-
-.now__note {
-  /* 52ch: long enough for the film-track "about" sentences to stay at or
-     under 3 lines at 1440 without pushing the Hz axis under the bar. */
-  max-width: 52ch;
-  margin: 18px 0 0;
-  font: 400 17px/1.5 var(--f-body);
-  color: var(--c-ink-2);
-  text-wrap: pretty;
+.now__frame::before {
+  content: "";
+  position: absolute;
+  width: 90%;
+  aspect-ratio: 1;
+  left: 5%;
+  top: 50%;
+  transform: translateY(-50%);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, #131416 1%, #d7e3ed 1.2% 2%, #aac6de 2% 14%, #85a7c3 14.2% 15%, #aac6de 15.2% 21%, #111 21.3% 23%, transparent 23.2%),
+    repeating-radial-gradient(circle, #080a0b55 0 1px, transparent 1px 3px),
+    repeating-conic-gradient(from 25deg, #0b0c0f, #484c54 34deg, #16171a 62deg, #101114 118deg, #35363a 135deg, #0b0c0f 180deg);
+}
+.now__frame img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.now__frame img[hidden] { display: none; }
+.now__frame img.is-cover { object-fit: contain; background: var(--c-bg-2); }
+.stage--bridge .stage__spectrum {
+  position: absolute;
+  inset: auto 0 0;
+  max-width: none;
+  height: 26%;
+  background: linear-gradient(transparent, #090a0bd9);
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .stage--bridge.is-playing .stage__spectrum { opacity: 1; }
 }
 
 .now__row {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: 12px 18px;
-  margin-top: 26px;
+  margin-top: 24px;
 }
-
 .now__play {
-  display: inline-grid;
+  display: grid;
   place-items: center;
-  flex: none;
-  width: 56px;
-  height: 56px;
-  padding: 0;
+  width: 60px;
+  height: 60px;
   border: 0;
   border-radius: 50%;
-  background: var(--c-ink);
+  background: var(--c-accent);
   color: var(--c-bg-0);
   cursor: pointer;
-  transition: background-color var(--dur) var(--ease);
 }
-
-.now__play:disabled { cursor: default; }
-
-.now__play:hover,
-.now__play:focus-visible { background: var(--c-accent-hi); }
-
-.now__play svg { width: 22px; height: 22px; fill: currentColor; }
+.now__play:hover, .now__play:focus-visible { background: var(--c-accent-hi); }
+.now__play svg { width: 26px; height: 26px; fill: currentColor; }
 .now__play svg polygon { transform: translateX(1px); }
-
+.now__name {
+  font: 500 clamp(34px, 3.2vw, 52px)/1.07 var(--f-display);
+  letter-spacing: -.04em;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.now__name.is-long { font-size: clamp(26px, 2.2vw, 36px); }
 .now__detail {
-  margin: 0;
-  font: 400 var(--t-m1)/1.4 var(--f-mono);
-  letter-spacing: .02em;
-  color: var(--c-ink-3);
-  font-variant-numeric: tabular-nums;
+  margin-top: 6px;
+  font: 400 14px/1.4 var(--f-body);
+  color: var(--c-ink-2);
 }
-
-.now__film {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 44px;
-  font: 500 var(--t-s1)/1.4 var(--f-body);
-  color: var(--c-accent);
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-decoration-color: var(--c-accent-line);
-  text-underline-offset: 4px;
-}
-
-.now__film:hover,
-.now__film:focus-visible {
-  color: var(--c-accent-hi);
-  text-decoration-color: currentColor;
-}
-
-.now__film[hidden],
-.now__note[hidden] { display: none; }
-
-/* ----------------------------- meter bridge ----------------------------
-   The canvas is the analyser itself (music-visualizer.js): unlit segments at
-   rest, ice segments and white peak caps while music plays. The scale under
-   it is its real frequency axis. */
-.stage--bridge .stage__spectrum {
-  display: block;
-  width: 100%;
-  max-width: none;
-  height: clamp(112px, 16.5vh, 164px);
-  opacity: 1;
-}
-
-.meter__scale {
-  position: relative;
-  height: 16px;
-  margin-top: 10px;
-  font: 400 var(--t-m1)/1 var(--f-mono);
-  letter-spacing: .02em;
-  color: var(--c-ink-3);
-  font-variant-numeric: tabular-nums;
-}
-
-.meter__scale > span {
-  position: absolute;
-  top: 0;
-  left: var(--x);
-  transform: translateX(-50%);
-  white-space: nowrap;
-}
-
-.meter__scale > .meter__unit { left: auto; right: 0; transform: none; }
-
-/* ------------------------------ tracklist ------------------------------ */
+.now__note { margin-top: 18px; max-width: 58ch; }
+.now__film[hidden], .now__note[hidden] { display: none; }
 
 .set__head {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 16px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid var(--c-line-2);
+  gap: 12px;
+  padding-bottom: 16px;
 }
-
-.set__title,
-.set__runtime {
-  margin: 0;
-  font: 400 var(--t-m1)/1.4 var(--f-mono);
-  letter-spacing: var(--tr-m);
-  text-transform: uppercase;
-  color: var(--c-ink-3);
+.set__title {
+  font: 500 25px/1.15 var(--f-display);
+  letter-spacing: -.025em;
 }
-
+.set__runtime, .set-row__time {
+  font: 400 14px/1.3 var(--f-mono);
+  color: var(--c-ink-2);
+  font-variant-numeric: tabular-nums;
+}
 .set { margin: 0; padding: 0; list-style: none; }
-.set > li { display: block; }
-
 .set-row {
   display: grid;
-  grid-template-columns: 30px minmax(0, 1fr) auto 40px;
+  grid-template-columns: 32px minmax(0,1fr) 19% 40px;
   align-items: center;
-  column-gap: 14px;
+  column-gap: 16px;
   width: 100%;
-  min-height: 50px;
-  padding: 6px 8px 6px 6px;
+  min-height: 63px;
+  padding: 9px 14px;
   border: 0;
   border-bottom: 1px solid var(--c-line);
   background: transparent;
   color: var(--c-ink);
   text-align: left;
   cursor: pointer;
-  transition: background-color var(--dur) var(--ease);
 }
-
-.set-row:disabled { cursor: default; }
-
-.set-row:hover,
-.set-row:focus-visible { background: color-mix(in srgb, var(--c-ink) 5%, transparent); }
-
+.set-row:hover, .set-row:focus-visible { background: var(--c-bg-2); }
 .set-row.active {
-  background: color-mix(in srgb, var(--c-accent) 9%, transparent);
-  box-shadow: inset 2px 0 0 var(--c-accent);
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--c-accent) 14%, transparent);
+  border-color: transparent;
 }
-
-/* The number and the level meter share one cell; a playing row shows the meter. */
 .set-row__no {
   display: grid;
-  align-items: center;
-  justify-items: start;
-  font: 400 var(--t-m1)/1 var(--f-mono);
-  color: var(--c-ink-3);
-  font-variant-numeric: tabular-nums;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--c-control);
+  border-radius: 50%;
+  color: var(--c-ink-2);
 }
-
-.set-row__no > * { grid-area: 1 / 1; }
-.set-row.is-playing .set-row__num { visibility: hidden; }
-
+.set-row__icon { width: 15px; fill: currentColor; }
+.set-row.is-playing .set-row__icon { display: none; }
+.set-row.active .set-row__no, .set-row:hover .set-row__no {
+  color: var(--c-bg-0);
+  background: var(--c-accent);
+  border-color: var(--c-accent);
+}
+.set-row__no .vu { color: inherit; }
 .set-row__body { display: grid; gap: 2px; min-width: 0; }
-
 .set-row__title {
-  font: 500 16px/1.3 var(--f-body);
+  font: 500 17px/1.3 var(--f-body);
   letter-spacing: -.01em;
-  color: var(--c-ink);
+  overflow-wrap: anywhere;
 }
-
-.set-row__note {
-  font: 400 var(--t-s1)/1.35 var(--f-body);
-  color: var(--c-ink-3);
-}
-
-.set-row__year,
-.set-row__time {
-  font: 400 var(--t-m1)/1 var(--f-mono);
-  color: var(--c-ink-3);
-  font-variant-numeric: tabular-nums;
-}
-
+.set-row__note { font: 400 14px/1.35 var(--f-body); color: var(--c-ink-2); }
 .set-row__time { text-align: right; }
+.set-row__wave { width: 100%; height: auto; opacity: .43; }
+.set-row.active .set-row__wave, .set-row:hover .set-row__wave { opacity: .9; }
+.set-row.active .set-row__title, .set-row.active .set-row__time { color: var(--c-accent-hi); }
 
-.set-row.active .set-row__title,
-.set-row.active .set-row__num,
-.set-row.active .set-row__time { color: var(--c-accent); }
-
-@media (max-width: 1180px) {
-  .set-row { grid-template-columns: 30px minmax(0, 1fr) 40px; }
-  .set-row__year { display: none; }
+@media (min-width: 880px) and (max-width: 1130px), (max-width: 600px) {
+  .set-row { grid-template-columns: 32px minmax(0,1fr) 40px; }
+  .set-row__wave { display: none; }
+  .now__row { gap: 10px 12px; }
+  .now__film { font-size: 14px; }
+  .now__play { width: 50px; height: 50px; }
 }
-
-/* One column: the set list comes straight after the selected piece, so the
-   first rows sit above the pinned player bar on a phone. The analyser, unlit
-   until something plays, follows the list as a lower strip. */
-@media (max-width: 899.98px) {
-  .stage--bridge { min-height: 0; }
-
-  .stage--bridge .room {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: none;
-    grid-template-areas:
-      "copy"
-      "now"
-      "list"
-      "meter"
-      "films";
-    min-height: 0;
-    padding-block: 28px 44px;
-  }
-
-  .room__now { align-self: start; }
-  .now { padding: 34px 0 0; }
-  .room__list { margin-top: 36px; }
-  .room__meter { margin-top: 36px; }
-  .stage--bridge .stage__spectrum { height: 96px; }
-  .set-row { grid-template-columns: 30px minmax(0, 1fr) auto 40px; }
-  .set-row__year { display: block; }
+@media (max-width: 879.98px) {
+  .stage--bridge .room { grid-template-columns: minmax(0, 1fr); padding-block: 24px 36px; }
+  .room__copy { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px; }
+  .room__copy .room__lead { grid-area: 2 / 1 / 3 / -1; }
+  .room__lead, .now__note { font-size: 16px; }
+  .now__frame { aspect-ratio: 2.3; }
+  .now__row { margin-top: 18px; }
+  .now__note { margin-top: 14px; }
+  .set__title { font-size: 22px; }
+  .set__head { padding-bottom: 12px; }
+  .set-row { padding-inline: 8px; column-gap: 11px; }
 }
-
-@media (max-width: 620px) {
-  .room__title { font-size: 44px; }
-  .room__lead { font-size: 16px; }
-  .now__note { margin-top: 14px; font-size: 16px; }
-  .now__row { margin-top: 20px; column-gap: 14px; }
-  .now__play { width: 52px; height: 52px; }
-  .stage--bridge .stage__spectrum { height: 72px; }
-  .meter__scale > .meter__minor { display: none; }
-  .set-row { min-height: 58px; column-gap: 12px; }
+@media (max-width: 600px) {
+  .room__copy .room__lead { display: none; }
+  .room__jump { font-size: 15px; }
+  .now__frame { aspect-ratio: 2.1; }
+  .now__detail { font-size: 13px; }
+  .now__row:has(.is-long) .now__film { grid-column: 2 / -1; margin: 0; justify-self: start; }
+  .now__row:has(.is-long) > div { grid-column: 2 / -1; }
+  .now__row:has(.is-long) { row-gap: 0; }
 }
-
-@media (max-width: 480px) {
-  .set-row { grid-template-columns: 26px minmax(0, 1fr) 40px; }
-  .set-row__year { display: none; }
+@media (max-width: 365px) {
+  .now__row { grid-template-columns: auto minmax(0, 1fr); row-gap: 0; }
+  .now__film { grid-column: 2; justify-self: start; margin: 0; }
+  .set-row__title { font-size: 16px; }
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .set-row,
-  .now__play,
-  .room__films a { transition: none; }
+@media (max-width: 600px) and (max-height: 720px) {
+  .stage--bridge .room { gap: 16px; padding-top: 16px; }
+  .now__frame { aspect-ratio: 2.45; }
+  .now__row { margin-top: 14px; }
+  .now__note { margin-top: 10px; }
 }
-
 @media print {
-  .stage--bridge .meter { display: none; }
+  .stage--bridge .stage__spectrum { display: none; }
 }

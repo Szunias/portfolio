@@ -129,7 +129,7 @@ const PortfolioMusicLibrary = (function () {
 
   // ------------------------------------------------------ spines and notebook
   // The published page (#musicLibrary data-layout="spines") shows no cover
-  // art: finished pieces stand on a shelf spine out, sketches are a notebook
+  // art in the archive. Finished pieces use horizontal rows, sketches are a notebook
   // with one column per year. Nothing here reads artwork, so the archive
   // requests no images. Every row carries a three-bar level meter that
   // music-visualizer.js feeds while that row plays.
@@ -175,7 +175,7 @@ const PortfolioMusicLibrary = (function () {
     if (releases.length) {
       const shelf = document.createElement('section');
       shelf.className = 'library-group library-group--shelf';
-      const head = groupHead('h3', 'Finished');
+      const head = groupHead('h3', 'Finished tracks');
       // The page's Spotify link is about the finished pieces, so it moves
       // into their header; without JavaScript it stays under the index.
       const spotify = document.querySelector('.library__spotify');

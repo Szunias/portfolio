@@ -88,8 +88,7 @@
     return url;
   }
 
-  // Covers on the page itself exist only in the review layouts (music-alt,
-  // music-crate); music.html has no [data-player="cover"] image at all.
+  // Review layouts display the full catalogue artwork.
   function artFor(track) {
     if (!track) return PLACEHOLDER;
     if (track.dataset.art) return track.dataset.art;
@@ -98,6 +97,19 @@
   }
 
   function updateArtwork(track) {
+    // Prefer a widescreen still from the film. Only verified covers may
+    // replace the record graphic on the public page.
+    const still = role('still');
+    if (still) {
+      const tile = tiles.find(item => cardTitle(item) === track.dataset.title);
+      const src = (tile && tile.dataset.still) ||
+        (track.dataset.artKind === 'genuine' && track.dataset.art);
+      still.hidden = !src;
+      if (src) {
+        still.classList.toggle('is-cover', !track.dataset.page);
+        still.src = src;
+      }
+    }
     const size = (track.dataset.art && track.dataset.artSize || '1x1').split('x');
     roleAll('cover').forEach(img => {
       img.src = artFor(track);
@@ -404,6 +416,8 @@
       const selected = !!track && cardTrack === track;
       const cardPlaying = selected && playing;
       card.classList.toggle('active', selected);
+      if (selected) card.setAttribute('aria-current', 'true');
+      else card.removeAttribute('aria-current');
       card.classList.toggle('is-playing', cardPlaying);
       const action = cardPlaying ? 'Pause' : 'Play';
       const actionNode = card.querySelector('.music-action');
@@ -640,14 +654,25 @@
     return tiles.concat(libraryRows);
   }
 
-  function applyFilter(filter) {
-    activeFilter = filter;
+  const search = document.getElementById('track-search');
+  const count = document.getElementById('track-count');
+
+  function searchable(value) {
+    return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[’']/g, '');
+  }
+
+  // Finding a title should not change the active queue or interrupt playback.
+  function showLibrary(filter) {
+    const terms = search ? searchable(search.value.trim()).split(/\s+/) : [];
     let visible = 0;
     libraryRows.forEach(row => {
-      const match = filter === 'all' || row.dataset.kind === filter;
+      const rowTrack = byTitle.get(cardTitle(row));
+      const text = search && rowTrack ? searchable([displayName(rowTrack), displayNote(rowTrack),
+        trackYear(rowTrack), kindLabel(rowTrack)].join(' ')) : '';
+      const match = (filter === 'all' || row.dataset.kind === filter) &&
+        terms.every(term => text.includes(term));
       row.closest('li').hidden = !match;
       if (match) visible += 1;
-      const rowTrack = byTitle.get(cardTitle(row));
       const detail = row.querySelector('.library-row__detail');
       if (rowTrack && detail) detail.textContent = rowDetail(rowTrack, filter);
     });
@@ -658,6 +683,15 @@
         .some(row => !row.closest('li').hidden);
       group.hidden = !shown;
     });
+    if (count) count.textContent = visible ? visible + (visible === 1 ? ' track' : ' tracks') : 'No matches. Try another title or year.';
+    return visible;
+  }
+
+  if (search) search.addEventListener('input', () => showLibrary(activeFilter));
+
+  function applyFilter(filter) {
+    activeFilter = filter;
+    const visible = showLibrary(filter);
     document.querySelectorAll('[data-filter]').forEach(chip => {
       chip.setAttribute('aria-pressed', String(chip.dataset.filter === filter));
     });
