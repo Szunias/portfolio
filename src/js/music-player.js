@@ -97,8 +97,8 @@
   }
 
   function updateArtwork(track) {
-    // Prefer a widescreen still from the film. Only verified covers may
-    // replace the record graphic on the public page.
+    // The set can choose a specific record label, including film stills.
+    // Only verified covers are used as automatic fallbacks.
     const still = role('still');
     if (still) {
       const tile = tiles.find(item => cardTitle(item) === track.dataset.title);

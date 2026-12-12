@@ -123,12 +123,12 @@ module.exports = {
       // The sleeve, record and live analyser share one player and catalogue.
       css: ['music', 'music-stage', 'portfolio'],
       js: ['prefetch', 'colophon-clock', 'music-library', 'music-player', 'music-visualizer', 'page-motion'],
-      title: 'Film & Animation Music | Igor Szuniewicz',
+      title: 'Film Scores and Electronic Music | Igor Szuniewicz',
       // Keep the summary independent of track counts, which change with releases.
-      description: 'Listen to Igor Szuniewicz’s scores for short films and animations, plus covers, remixes and sketches: selected pieces and the full archive.',
+      description: 'Listen to Igor Szuniewicz’s music for Frankenstahl and other short films, electronic tracks including Breakbeat Inspiracja, covers and sketches.',
       canonical: `${SITE}/music.html`,
       ogImage: `${SITE}/assets/music/music-vinyl-1200x630.jpg`,
-      ogImageAlt: 'Walter by Igor Szuniewicz, shown on a turntable with a still from the animated film on the record label.',
+      ogImageAlt: 'The robot from Frankenstahl on the label of a vinyl record beside Igor Szuniewicz’s notes on the score.',
       ogImageWidth: 1200,
       ogImageHeight: 630,
       ogImageType: 'image/jpeg',

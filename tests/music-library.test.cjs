@@ -96,7 +96,23 @@ test('the published set, full archive and filtered archive each keep their own o
     .sort((a, b) => library.sortDate(b).localeCompare(library.sortDate(a)));
   const html = require('node:fs').readFileSync(require('node:path').join(__dirname, '../src/pages/music.html'), 'utf8');
   const set = Array.from(html.matchAll(/data-featured-track="([^"]+)"/g), match => match[1]);
-  assert.equal(set.length, 8);
+  const selections = [
+    'Frankenstahl',
+    'Breakbeat Inspiracja',
+    'Walter - IFMC Winter 2025 Rescore',
+    'When The Clapping Stops - IFMC Winter 2025 Rescore',
+    'Richter - Main Theme',
+    'Ray - Credits Theme',
+    'Inflow',
+    'Cage',
+    'Gnossienne No. 1 (Cover by Igor Szuniewicz)',
+    'Miss You (Rolling Stones cover)',
+  ];
+  assert.deepEqual(set.slice(0, 2), ['Frankenstahl', 'Breakbeat Inspiracja']);
+  assert.deepEqual(ordered.slice(0, 2).map(track => track.dataset.title), set.slice(0, 2));
+  assert.deepEqual(set.filter(title => selections.includes(title)), selections);
+  assert.equal(new Set(set).size, set.length);
+  assert.equal(ordered.find(track => track.dataset.kind === 'release').dataset.title, 'Frankenstahl');
   const indices = library.playbackPool(ordered, set);
   assert.deepEqual(Array.from(indices, i => ordered[i].dataset.title), set);
   for (const filter of ['all', 'release', 'sketch']) {

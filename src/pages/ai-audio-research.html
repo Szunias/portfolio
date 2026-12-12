@@ -7,7 +7,7 @@
     </div>
     <div class="ft-hero__text">
       <h1>AI Audio Research</h1>
-      <p class="ft-hero__who">For my thesis, I built an Unreal Engine demo and timed one half-second footstep. AudioGen took 2.4&nbsp;seconds on the first request. The cached step played in 45&nbsp;ms.</p>
+      <p class="ft-hero__who">For my thesis, I built an Unreal Engine demo and timed a single footstep. AudioGen took 2.4&nbsp;seconds to deliver half a second of sound. Replaying it from the cache took 45&nbsp;ms.</p>
       <p class="ft-hero__acts">
         <a class="ft-watch" href="UnrealEngineDemo.mp4" data-ft-play data-t="0">Watch the demo with sound</a>
         <a href="#ar-listen-title">Compare samples <span aria-hidden="true">&darr;</span></a>
@@ -17,22 +17,22 @@
   </header>
 
   <section class="ft-sec ft-band" aria-labelledby="ar-run-title">
-    <p class="ft-deck">I set a target of 100 to 150&nbsp;ms for footsteps, impacts and UI sounds. To meet it, I cached sounds or requested them before the player needed them.</p>
+    <p class="ft-deck">I set a latency target of 100 to 150&nbsp;ms for footsteps, impacts and UI sounds. To meet it, I cached sounds or requested them before the player needed them.</p>
     <p class="ft-facts">2025&ndash;2026. Solo researcher and developer, supervised by Roel De Meulemeester. Unreal Engine 5.4, C++ and Python. <a href="szuniewicz-ai-audio-thesis-2026.pdf" target="_blank" rel="noopener">Real-Time AI-Generated Sound Effects for Video Games</a>, 68&nbsp;pages.</p>
 
-    <h2 class="ft-head" id="ar-run-title">From the forest path into the chapel</h2>
+    <h2 class="ft-head" id="ar-run-title">From the forest to the chapel</h2>
     <ol class="ft-chapters ar-chapters">
-      <li><a class="ft-cue" href="UnrealEngineDemo.mp4" data-ft-play data-t="0"><b><span class="sr-only">Play from </span>0:00</b> <span>Footsteps</span></a><p>An AnimNotify on the run animation asks for each step (&ldquo;footstep crushing soft grass&rdquo;), a physics event for the landing. Only the first step on a surface waits for the model.</p></li>
-      <li><a class="ft-cue" href="UnrealEngineDemo.mp4#t=12" data-ft-play data-t="12"><b><span class="sr-only">Play from </span>0:12</b> <span>Forest ambience</span></a><p>Entering the forest&rsquo;s trigger volume prepares its ambience. It crossfades in, so it can arrive seconds late.</p></li>
-      <li><a class="ft-cue" href="UnrealEngineDemo.mp4#t=20" data-ft-play data-t="20"><b><span class="sr-only">Play from </span>0:20</b> <span>The chapel door</span></a><p>The opening and closing sounds are requested on the approach and are in the server log before the player reaches the door.</p></li>
-      <li><a class="ft-cue" href="UnrealEngineDemo.mp4#t=28" data-ft-play data-t="28"><b><span class="sr-only">Play from </span>0:28</b> <span>Inside the chapel</span></a><p>The chapel has its own ambience, requested as &ldquo;dark castle ambience&rdquo;.</p></li>
+      <li><a class="ft-cue" href="UnrealEngineDemo.mp4" data-ft-play data-t="0"><b><span class="sr-only">Play from </span>0:00</b> <span>Footsteps</span></a><p>An AnimNotify in the running animation requests each footstep with the prompt &ldquo;footstep crushing soft grass&rdquo;. Only the first step on a surface waits for the model. A physics event triggers the landing sound.</p></li>
+      <li><a class="ft-cue" href="UnrealEngineDemo.mp4#t=12" data-ft-play data-t="12"><b><span class="sr-only">Play from </span>0:12</b> <span>Forest ambience</span></a><p>When the player enters the forest trigger volume, Unreal requests the ambience. The crossfade gives the model a few seconds to generate it.</p></li>
+      <li><a class="ft-cue" href="UnrealEngineDemo.mp4#t=20" data-ft-play data-t="20"><b><span class="sr-only">Play from </span>0:20</b> <span>The chapel door</span></a><p>Unreal requests the opening and closing sounds as the player approaches. Both requests appear in the server log before the player reaches the door.</p></li>
+      <li><a class="ft-cue" href="UnrealEngineDemo.mp4#t=28" data-ft-play data-t="28"><b><span class="sr-only">Play from </span>0:28</b> <span>Inside the chapel</span></a><p>I used the prompt &ldquo;dark castle ambience&rdquo; for the chapel interior.</p></li>
     </ol>
   </section>
 
   <section class="ft-sec" aria-labelledby="ar-delay-title">
     <h2 class="ft-head ar-side-head" id="ar-delay-title">Measured latency</h2>
     <div class="ft-body ar-side-body">
-      <p>I measured the delay from each gameplay event in Unreal until the sound was audible. That includes generation, network transfer and decoding. Only procedural DSP met the target on the first request in these tests.</p>
+      <p>I timed each sound from the gameplay event in Unreal to audible playback, including generation, network transfer and decoding. Only procedural DSP met the target on the first request.</p>
     </div>
 
     <figure class="ar-ruler">
@@ -62,18 +62,18 @@
           <tr><th scope="row">ElevenLabs</th><td class="ar-lane"><span class="ar-bar" style="--a:1800;--b:3500"></span></td><td class="ar-val">1.8&ndash;3.5 s</td></tr>
         </tbody>
         <tbody class="ar-cache">
-          <tr class="ar-group"><th scope="colgroup" colspan="3">One AudioGen footstep and the cache</th></tr>
-          <tr><th scope="row">First request, cache miss</th><td class="ar-lane"><span class="ar-dot" style="--a:2400"></span></td><td class="ar-val">2400 ms</td></tr>
-          <tr><th scope="row">Same step again, cache hit</th><td class="ar-lane"><span class="ar-dot" style="--a:45"></span></td><td class="ar-val">45 ms</td></tr>
-          <tr><th scope="row">Predicted step, pregenerated</th><td class="ar-lane"><span class="ar-bar ar-bar--lt" style="--a:0;--b:10"></span></td><td class="ar-val">&lt;&thinsp;10 ms</td></tr>
+          <tr class="ar-group"><th scope="colgroup" colspan="3">Playback delay for one AudioGen footstep</th></tr>
+          <tr><th scope="row">First request (cache miss)</th><td class="ar-lane"><span class="ar-dot" style="--a:2400"></span></td><td class="ar-val">2400 ms</td></tr>
+          <tr><th scope="row">Replay (cache hit)</th><td class="ar-lane"><span class="ar-dot" style="--a:45"></span></td><td class="ar-val">45 ms</td></tr>
+          <tr><th scope="row">Generated in advance</th><td class="ar-lane"><span class="ar-bar ar-bar--lt" style="--a:0;--b:10"></span></td><td class="ar-val">&lt;&thinsp;10 ms</td></tr>
         </tbody>
       </table>
-      <figcaption class="ft-cap">Bars run from the 5th to the 95th percentile of clips of 0.5 to 2 seconds, five runs per method and prompt (<a href="szuniewicz-ai-audio-thesis-2026.pdf#page=39" target="_blank" rel="noopener">table 5.1</a>). Footstep rows: one 0.5-second AudioGen clip (<a href="szuniewicz-ai-audio-thesis-2026.pdf#page=41" target="_blank" rel="noopener">table 5.3</a>). Test machine: AMD Ryzen 9 7940HS, RTX 5070 Laptop GPU with 8&nbsp;GB VRAM, 64&nbsp;GB RAM, Windows 11, Unreal Engine 5.4.4, Python 3.11.7.</figcaption>
+      <figcaption class="ft-cap">The bars show the 5th to 95th percentile of playback delays for clips lasting 0.5 to 2 seconds. I ran each prompt five times per method (<a href="szuniewicz-ai-audio-thesis-2026.pdf#page=39" target="_blank" rel="noopener">table 5.1</a>). I used one 0.5-second AudioGen clip for the caching comparison (<a href="szuniewicz-ai-audio-thesis-2026.pdf#page=41" target="_blank" rel="noopener">table 5.3</a>). I ran the tests on an AMD Ryzen 9 7940HS with an RTX 5070 Laptop GPU (8&nbsp;GB VRAM) and 64&nbsp;GB RAM, using Windows 11, Unreal Engine 5.4.4 and Python 3.11.7.</figcaption>
     </figure>
   </section>
 
   <section class="ft-sec" aria-labelledby="ar-ready-title">
-    <h2 class="ft-head" id="ar-ready-title">Prepared, cached or procedural</h2>
+    <h2 class="ft-head" id="ar-ready-title">How Unreal handles late sounds</h2>
 
     <div class="ft-row ft-row--left ar-ready">
       <figure class="ft-media">
@@ -82,30 +82,31 @@
         <figcaption class="ft-cap">The player is still on the path, and the server log already lists request&nbsp;6, &ldquo;wooden door creaking open&rdquo;.</figcaption>
       </figure>
       <div class="ft-body">
-        <p>With AudioGen, a 3-second ambience preview took 3200&nbsp;ms on a first request, 120&nbsp;ms from the cache and under 20&nbsp;ms when it had been generated before the player reached the zone. So the client asks early, keeps every result, and plays a procedural sound when nothing else is ready.</p>
+        <p>AudioGen took 3.2&nbsp;seconds to deliver a 3-second ambience preview on the first request. The same sound took 120&nbsp;ms to play from the cache. When I generated it before the player reached the zone, the delay fell below 20&nbsp;ms. If the sound is still loading when the player arrives, Unreal plays a procedural sound.</p>
         <p>My C++ WebSocket client sends text prompts to a Python server running AudioGen, MMAudio or the ElevenLabs API. The PCM audio arrives on a network thread. I use Unreal’s task graph to create the <code>USoundWave</code> on the game thread.</p>
-        <p>The server stores each result under a <span class="ar-nw">SHA-256</span> hash of the prompt, model, length and sample rate, up to 500&nbsp;MB in RAM and the rest on disk. Unreal varies each cached copy with a pitch shift within 2&nbsp;semitones, a volume change within 3&nbsp;dB, a low-pass for occlusion and the reverb of its zone.</p>
+        <p>The server uses a <span class="ar-nw">SHA-256</span> hash of the prompt, model, length and sample rate as the cache key. It keeps up to 500&nbsp;MB in RAM and the rest on disk. Unreal varies the pitch by up to 2&nbsp;semitones and the level by up to 3&nbsp;dB on playback. It also applies a low-pass filter for occlusion and the reverb for the current zone.</p>
       </div>
     </div>
 
     <div class="ar-pair">
       <div class="ft-body">
-        <p>A generation counts as failed when it comes back silent, misses its length by more than 20%, takes over 10&nbsp;seconds or crashes the decoder. In a stress test of 500 generations per method, 24 (ElevenLabs) to 69 (MMAudio Large) failed and procedural DSP never did. After a failure the server goes down this list:</p>
+        <p>I counted silence, a duration more than 20% off target, a wait over 10&nbsp;seconds or a decoder crash as a failure. In 500 attempts per method, the AI models ranged from 24 failures for ElevenLabs to 69 for MMAudio Large. Procedural DSP had none.</p>
+        <p>After a failure, the server tries these steps in order.</p>
         <ol class="ar-fallback">
           <li>Retry once with a new seed</li>
           <li>Try another model</li>
-          <li>Hand over to the procedural sound</li>
+          <li>Play a procedural sound</li>
         </ol>
       </div>
       <div class="ft-body">
-        <p>The local models share the laptop&rsquo;s 8&nbsp;GB GPU with Unreal, which already holds 4 to 5&nbsp;GB, so the server loads and unloads them on demand, and the game plays a cached or procedural sound while one loads.</p>
-        <p>A fourth model, TangoFlux, never ran: the stable PyTorch 2.4 had no prebuilt kernels for the laptop&rsquo;s Blackwell GPU (sm_120).</p>
+        <p>Unreal already used 4 to 5&nbsp;GB of the laptop&rsquo;s GPU memory. To fit the local models in the remaining space, I made the server load and unload them on demand. The game can play a cached or procedural sound while a model loads.</p>
+        <p>I couldn’t run TangoFlux because the stable release of PyTorch 2.4 had no prebuilt kernels for the laptop&rsquo;s Blackwell GPU (sm_120).</p>
       </div>
     </div>
   </section>
 
   <section class="ft-sec ft-band ft-band--alt" aria-labelledby="ar-listen-title">
-    <h2 class="ft-head" id="ar-listen-title">Listening comparison</h2>
+    <h2 class="ft-head" id="ar-listen-title">Compare the same prompts across methods</h2>
     <p class="ft-cap">Start at low volume. These examples vary in level and length, and the MMAudio clips don’t identify the model size. For the thesis ratings below, I matched levels and tested both sizes separately.</p>
     <div role="status" aria-live="polite" data-ar-status></div>
 
@@ -153,7 +154,7 @@
     </table>
 
     <div class="ft-body ar-ratings">
-      <p>I was the only rater. I listened to 60 anonymised samples at &minus;18&nbsp;LUFS, 12 per method, and scored each from 1 (bad) to 5 (excellent).</p>
+      <p>I was the only rater. I scored 60 anonymised samples at &minus;18&nbsp;LUFS, 12 per method, on a scale from 1 (bad) to 5 (excellent).</p>
       <p>ElevenLabs averaged 4.3 with clear transients, but it sometimes answered a sound-effect prompt with music. MMAudio Large (3.9) and Small (3.5) had good textures and inconsistent lengths. AudioGen (3.6) was reliable but plain. Procedural DSP (2.4) sounded synthetic and &ldquo;video gamey&rdquo; but consistent.</p>
     </div>
 
@@ -164,7 +165,7 @@
         </video>
       </figure>
       <div class="ft-body">
-        <p>I built AI Audio Lab in Python to compare engines. I could enter a prompt, compare the generation time with the clip length, listen and rate the result. The prototype logged each generation and its score.</p>
+        <p>I built AI Audio Lab in Python to compare the engines. For each prompt, I could listen to the result and compare the clip’s duration with the time it took to generate. The prototype logged each result and my score.</p>
       </div>
     </div>
   </section>
@@ -172,9 +173,9 @@
   <nav class="cine-close" aria-label="Project links and navigation">
     <span>
       <a href="szuniewicz-ai-audio-thesis-2026.pdf" target="_blank" rel="noopener">Thesis (PDF) <span aria-hidden="true">&nearr;</span></a>
-      <a href="/#work">Back to selected work</a>
+      <a href="/#work">All projects</a>
     </span>
-    <a class="cine-close__next next-project-btn" href="autotrim.html">Next: AutoTrim Exporter <span aria-hidden="true">&rarr;</span></a>
+    <a class="cine-close__next next-project-btn" href="shadowframes.html">Next: Shadow Frames <span aria-hidden="true">&rarr;</span></a>
   </nav>
 
 </article>

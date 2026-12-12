@@ -65,26 +65,15 @@ async function assertTextFits(page, selector) {
 }
 
 async function recordEvidence(page, name) {
-  // Visit media before capture: full-page screenshots alone can omit decoded
-  // offscreen images, and capture a sticky header at the previous scroll offset.
-  const cards = page.locator('.wcard__media');
-  // The pointer rests where the last click left it. A card scrolled under it
-  // would be measured in its dimmed hover state, so park it on the header and
-  // settle the opacity transition before reading.
   await page.mouse.move(0, 0);
-  for (let i = 0; i < await cards.count(); i++) {
-    const card = cards.nth(i);
-    await card.scrollIntoViewIfNeeded();
-    const media = await card.locator('img').evaluate((img) => {
-      img.getAnimations().forEach((animation) => animation.finish());
-      const box = img.getBoundingClientRect();
-      const css = getComputedStyle(img);
-      return { width: box.width, height: box.height, opacity: css.opacity, visibility: css.visibility };
-    });
-    assert.ok(media.width > 100 && media.height > 100, 'Project image must fill a real frame');
-    assert.equal(media.opacity, '1');
-    assert.equal(media.visibility, 'visible');
-    await card.screenshot({ path: path.join(output, `${name}-project-${i + 1}.png`), animations: 'disabled' });
+  const frames = await page.locator('.wcard__media img').evaluateAll(images => images.map(img => {
+    const { width, height } = img.getBoundingClientRect();
+    return width >= 70 && height >= 40 && img.naturalWidth > 0;
+  }));
+  assert.ok(frames.every(Boolean), 'Every thumbnail has decoded and occupies a visible frame');
+  if (frames.length) {
+    await page.locator('#work').evaluate(el => el.scrollIntoView({ behavior: 'instant' }));
+    await page.screenshot({ path: path.join(output, name + '-projects.png'), animations: 'disabled' });
   }
   await page.evaluate(() => {
     document.activeElement?.blur();
@@ -119,48 +108,47 @@ async function main() {
       await loadImages(page);
       await assertTextFits(page, '.hero__editorial, #work, #about, #contact');
       assert.equal(await page.locator('a.prow--featured').count(), 8);
-      assert.equal(await page.locator('.wgrid > li:first-child a').getAttribute('href'), 'hushabye.html');
-      assert.equal(await page.getByRole('link', { name: 'Frankenstahl Watch the film' }).isVisible(), true);
-      assert.equal(await page.getByRole('link', { name: 'Dark Side Approaching View case study' }).isVisible(), true);
-      if (width >= 1000) {
-        const [hushabye, shadow, xr, film, transientica, dsa, notToday, research] = await page.locator('.wgrid > li').evaluateAll(
-          (items) => items.map((item) => { const { top, left, width } = item.getBoundingClientRect(); return { top, left, width }; }),
-        );
-        assert.equal(film.width, hushabye.width, 'The newest film fills a lead row');
-        assert.equal(shadow.width, hushabye.width);
-        assert.equal(xr.width, hushabye.width);
-        for (const [left, right] of [[transientica, dsa], [notToday, research]]) {
-          assert.equal(left.top, right.top, 'The supporting projects form complete rows');
-          assert.ok(left.left < right.left);
+      const rows = page.locator('.wgrid > li:not([hidden])');
+      assert.deepEqual(await rows.evaluateAll(items => items.slice(0,3).map(row => row.querySelector('a').getAttribute('href'))),
+        ['frankenstahl.html', 'dark-side-approaching.html', 'hushabye.html']);
+      assert.equal(await page.getByRole('link', { name: 'Frankenstahl Animation Workshop 2026', exact: true }).isVisible(), true);
+      assert.equal(await page.getByRole('link', { name: 'Dark Side Approaching Horror game', exact: true }).isVisible(), true);
+      assert.equal(await page.locator('.work-stage').isVisible(), width >= 900);
+      for (const [kind, size] of [['games', 11], ['film', 6], ['tools', 3], ['work', 20]]) {
+        const button = page.locator('[data-filter="' + kind + '"]');
+        await button.focus();
+        await page.keyboard.press('Enter');
+        assert.equal(await rows.count(), size);
+        assert.equal(await button.getAttribute('aria-pressed'), 'true');
+        assert.equal(await page.locator('[data-filter][aria-pressed="true"]').count(), 1);
+        assert.equal(await page.locator('.work-browser.is-cutting').count(), 0, 'Respect reduced motion');
+        await assertTextFits(page, '.work-browser');
+        if (width >= 900) {
+          const last = rows.last();
+          await last.locator('a').focus();
+          assert.equal(await page.locator('.stage-title').innerText(), await last.locator('.wcard__name').innerText());
         }
       }
+      assert.equal(await page.locator('.wcard video[src]').count(), 0);
       assert.equal(await page.locator('a.prow--tool').count(), 3);
-      // The music card shows no cover art, only the three scores to picture that open the set list.
+      // The music card shows no cover art, only the three tracks that open the set list.
       assert.equal(await page.locator('.music-cta img').count(), 0);
       assert.deepEqual(await page.locator('.music-cta__list li').evaluateAll((items) => items.map((item) => item.textContent.replace(/\s+/g, ' ').trim())),
-        ['Walter Wordless animation, IFMC Winter 2025', 'When The Clapping Stops Live-action short, IFMC Winter 2025', 'Richter Earthquake short, 2024']);
-      assert.equal(await page.locator('.earlier-work nav a').count(), 9);
-      assert.equal(await page.locator('.tool-feature a, .tool-feature button, .music-cta__link a, .music-cta__link button').count(), 0, 'Feature links must not contain interactive descendants');
+        ['Frankenstahl Animation Workshop 2026', 'Breakbeat Inspiracja Breakbeat at 160 BPM', 'Walter Wordless animation, IFMC Winter 2025']);
+      assert.equal(await page.locator('a.archive-project-link').count(), 9);
+      assert.equal(await page.locator('.wcard a a, .wcard a button, .music-cta__link a, .music-cta__link button').count(), 0, 'Feature links must not contain interactive descendants');
       const geometry = await page.evaluate(() => {
         const style = (s) => getComputedStyle(document.querySelector(s));
         const columns = (s) => style(s).gridTemplateColumns.split(' ').length;
         return {
-          toolColumns: columns('.plist__rows'), featureColumns: columns('.tool-feature'),
+          projectColumns: columns('.work-browser'),
           musicColumns: columns('.music-cta__link'),
           panelBottomPadding: style('.panel__inner').paddingBottom,
         };
       });
-      assert.equal(geometry.toolColumns, width >= 1000 ? 2 : 1);
-      assert.equal(geometry.featureColumns, width >= 900 ? 2 : 1);
+      assert.equal(geometry.projectColumns, width >= 900 ? 2 : 1);
       assert.equal(geometry.musicColumns, width >= 640 ? 2 : 1);
       assert.equal(geometry.panelBottomPadding, '0px');
-      const summary = page.locator('.earlier-work summary');
-      await summary.focus();
-      await page.keyboard.press('Enter');
-      assert.equal(await page.locator('.earlier-work').evaluate((el) => el.open), true);
-      await assertTextFits(page, '.earlier-work');
-      await page.keyboard.press('Enter');
-      assert.equal(await page.locator('.earlier-work').evaluate((el) => el.open), false);
       const copy = page.locator('[data-copy-mail]');
       await copy.click();
       const mail = await page.locator('[data-mail-link]').getAttribute('href');
@@ -182,6 +170,8 @@ async function main() {
         return location.hash === '#tools' && heading.top >= document.querySelector('.site-header').getBoundingClientRect().bottom - 1
           && heading.bottom < innerHeight;
       }, null, { timeout: 5000 });
+      assert.equal(await page.locator('.wcard:visible').count(), 3);
+      assert.equal(await page.locator('#tools').getAttribute('aria-pressed'), 'true');
       results.push({ check: 'keyboard shortcut to audio tools', width, passed: true });
     }
     if (process.env.PORTFOLIO_BROWSER === 'chrome') {
@@ -215,17 +205,48 @@ async function main() {
         results.push({ page: route, width, passed: true });
       }
     }
+    const interactive = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+    interactive.setDefaultTimeout(8000);
+    await interactive.goto(origin + '/#work');
+    for (const [kind, name] of [['games','Dark Side Approaching'], ['film','Frankenstahl'], ['tools','AutoTrim Exporter']]) {
+      await interactive.locator('[data-filter="' + kind + '"]').click();
+      assert.equal(await interactive.locator('.stage-title').textContent(), name);
+      await interactive.waitForFunction(() => !document.querySelector('.is-cutting'));
+      await interactive.reload();
+      assert.equal(await interactive.locator('[aria-pressed="true"][data-filter]').getAttribute('data-filter'), kind);
+      results.push({ check: 'shareable filter', kind, passed: true });
+    }
+    await interactive.locator('[data-filter="work"]').click();
+    const row = interactive.locator('.track-hushabye a');
+    await row.hover();
+    await interactive.waitForFunction(() => document.querySelector('.stage-title').textContent === 'HUSHABYE');
+    if (process.env.PORTFOLIO_BROWSER === 'chrome') {
+      await interactive.waitForFunction(() => document.querySelector('.work-stage video')?.currentTime > 0);
+      assert.equal(await interactive.locator('.work-stage video').evaluate(el => el.muted), true);
+    }
+    await interactive.emulateMedia({ reducedMotion: 'reduce' });
+    await interactive.waitForFunction(() => document.querySelector('.work-stage video')?.paused);
+    await interactive.close();
+    results.push({ check: 'hover and live motion preference', passed: true });
+    const touch = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+    await touch.goto(origin + '/#work');
+    await touch.locator('[data-filter="games"]').tap();
+    await touch.locator('.wcard:visible a').first().tap();
+    await touch.waitForURL('**/dark-side-approaching.html', { timeout: 8000 });
+    await touch.close();
+    results.push({ check: 'touch filter and single tap to project', passed: true });
     const noJS = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 375, height: 1000 } });
     const fallback = await noJS.newPage();
     await fallback.goto(origin);
     assert.equal(await fallback.locator('.hero-reel').isVisible(), false);
     assert.equal(await fallback.locator('.hero__film[controls]').isVisible(), true);
-    assert.equal(await fallback.locator('.tool-feature').isVisible(), true);
+    assert.equal(await fallback.locator('.wcard a:visible').count(), 20);
+    assert.equal(await fallback.locator('.work-filters').isVisible(), false);
     assert.equal(await fallback.locator('.music-cta__link').isVisible(), true);
     assert.equal(await fallback.locator('[data-mail-link]').isVisible(), true);
     assert.equal(await fallback.locator('[data-copy-mail]').isVisible(), false);
-    await fallback.locator('.earlier-work summary').click();
-    assert.equal(await fallback.locator('.earlier-work nav').isVisible(), true);
+    await fallback.locator('a[href="#tools"]').click();
+    assert.equal(await fallback.locator('#tools a').getAttribute('href'), 'autotrim.html');
     results.push({ check: 'no-JavaScript navigation and archive', passed: true });
     assert.deepEqual(errors, [], 'Browser scripts emitted runtime errors');
     results.push({ check: 'runtime errors', passed: true });

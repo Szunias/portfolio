@@ -95,12 +95,6 @@ a:focus-visible { outline: 2px solid var(--ice); outline-offset: 3px; }
 
 .content { position: relative; z-index: 10; display: block; }
 
-.wcard__meta,
-.prow__meta {
-  color: var(--c-ink-3);
-  font: 400 var(--t-s1)/1.6 var(--f-body);
-}
-
 /* Track colours, as in a DAW session: the frame stays neutral and colour
    appears only with a project. Each link carries the accent of the page it
    opens, copied from that page's own stylesheet; update both together. */
@@ -125,434 +119,200 @@ a:focus-visible { outline: 2px solid var(--ice); outline-offset: 3px; }
 .track-pausedeserve { --track: #992821; }
 .track-ifmc { --track: #2c5e65; }
 
-.sec-title,
-.plist__group,
-.music-cta__body h2 {
+.sec-title, .music-cta__body h2 {
   margin: 0;
   color: var(--ink);
   font: 400 clamp(44px, 7.8vw, 116px)/1 var(--home-serif);
   letter-spacing: -.06em;
 }
-#work-title,
-.plist__group {
-  border-bottom: 2px solid currentColor;
-  padding-bottom: clamp(20px, 3vw, 36px);
-}
 .closing-band .sec-title { font-size: clamp(44px, 5vw, 72px); }
 
-/* Selected work: preserve the lead project and previews; read role before stack. */
-.panel {
-  width: 100%;
-  margin-left: 0;
-  background: var(--c-bg-1);
-  border: 0;
+.panel__inner { padding-block: clamp(42px, 5vw, 72px) 0; }
+.work-head {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 20px;
+  padding-bottom: 24px;
+  border-bottom: 2px solid;
 }
-
-/* About owns the next gap. Do not add bottom padding here as well. */
-.panel__inner { padding-block: clamp(52px, 7vw, 100px) 0; }
-
-.wgrid {
-  display: grid;
-  grid-template-columns: minmax(0,1fr);
-  gap: clamp(48px, 6vw, 88px) 32px;
-  margin: clamp(28px, 4vw, 56px) 0 0;
-  list-style: none;
-  counter-reset: work;
+.work-filters:not([hidden]) {
+  display: flex;
+  gap: 4px;
+  margin: 0 6px 3px;
+  width: min(100%, 484px);
 }
-.wgrid > li { display: flex; min-width: 0; counter-increment: work; }
-.wgrid > li > .wcard { width: 100%; }
-/* Keep the summary readable outside the link. Its pseudo-element gives
-   the complete project card the same pointer target as the action. */
-.wcard .prow--featured { width: fit-content; }
-.wcard .prow--featured::after { content: ""; position: absolute; inset: 0; z-index: 2; }
-.wcard {
+.work-filters button {
+  position: relative;
+  isolation: isolate;
+  flex: 1;
+  cursor: pointer;
+  min-height: 48px;
+  padding: 6px;
+  color: var(--ink);
+  font: 600 clamp(14px, 1.4vw, 19px)/1.2 var(--body);
+  background: none;
+  border: none;
+}
+.work-filters button::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  transform: skew(-13deg);
+  background: var(--tab, #e1dbcc);
+  transition: transform .18s ease;
+}
+[data-filter="film"], [data-section="film"] { --tab: #f7c5aa; --tone: #fceddf; --spot: #953319; }
+[data-filter="games"], [data-section="games"] { --tab: #afdfc4; --tone: #e3f2e8; --spot: #15533e; }
+[data-filter="tools"], [data-section="tools"] { --tab: #b6d5f8; --tone: #e2edfa; --spot: #104c89; }
+.work-filters button:hover::before { transform: skew(-13deg) translateY(-4px); }
+.work-filters button[aria-pressed="true"] { color: var(--tab, #fff8e9); }
+.work-filters button[aria-pressed="true"]::before { background: var(--ink); }
+.work-filters button:focus-visible { z-index: 1; }
+
+.work-browser {
   position: relative;
   isolation: isolate;
   display: grid;
-  grid-template-columns: minmax(0,1fr);
-  align-content: start;
-  gap: 24px;
-  color: var(--ink);
+  align-items: start;
+  gap: 0 clamp(32px, 4vw, 64px);
+  background: var(--tone, var(--c-bg-1));
+  box-shadow: 0 0 0 100vmax var(--tone, var(--c-bg-1));
+  clip-path: inset(0 -100vmax);
+  padding-block: clamp(12px, 2.4vw, 36px);
+}
+.wgrid { list-style: none; min-width: 0; }
+.wcard { position: relative; }
+.wcard:not([hidden]) ~ .wcard { border-top: 1px solid var(--rule); }
+.wcard a {
+  display: grid;
+  grid-template-columns: clamp(78px, 22vw, 142px) 1fr;
+  gap: 4px clamp(14px, 2vw, 26px);
+  align-items: center;
+  padding: 16px 0;
+}
+.wcard a:focus-visible { outline-offset: -2px; }
+.wcard__name {
+  font: 500 clamp(20px, 3.3vw, 36px)/1.08 var(--display);
+  letter-spacing: -.04em;
+  align-self: end;
+  overflow-wrap: anywhere;
+  transition: transform .28s var(--ease), color .2s;
+}
+.wcard__kind {
+  color: var(--muted);
+  font-size: clamp(13px, 1.15vw, 16px);
+  line-height: 1.45;
+  align-self: start;
 }
 .wcard__media {
+  grid-row: span 2;
   position: relative;
-  aspect-ratio: 16 / 9;
-  overflow: hidden;
-  background: #10100f;
-}
-.wcard__media img {
   display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+  aspect-ratio: 16 / 10;
+  background: var(--panel);
+  overflow: hidden;
 }
-.wcard__media [data-card-preview] {
+.wcard__media :is(img,video) {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity .45s ease;
 }
-.wcard.is-previewing [data-card-preview] { opacity: 1; }
-.wcard__body {
-  display: grid;
-  align-content: start;
-  gap: 10px;
-  min-width: 0;
-}
-.wcard__title {
-  font: 500 clamp(28px, 3vw, 44px)/1.1 var(--display);
-  letter-spacing: -.045em;
-  text-wrap: balance;
-  transition: color var(--dur) var(--ease);
-}
-.wcard__frame::before {
-  content: counter(work, decimal-leading-zero);
-  content: counter(work, decimal-leading-zero) / "";
+.wcard__media video { opacity: 0; transition: opacity .24s; }
+.is-previewing .wcard__media video { opacity: 1; }
+.wcard a:is(:hover,:focus-visible) .wcard__name { color: var(--spot,var(--track)); }
+.wcard__desc {
   position: absolute;
-  z-index: 1;
-  top: 0;
-  left: 0;
-  color: var(--c-bg-3);
-  background: var(--track);
-  padding: .5em .8em;
-  font: 500 clamp(13px, 1.15vw, 16px)/1 var(--mono);
-  font-variant-numeric: tabular-nums;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
-.wcard__body small,
-.tool-feature__go,
+.work-stage, .work-cut { display: none; }
+
+/* Pointer previews share one sticky surface. Touch keeps each still beside its title. */
+@media (min-width: 900px) and (hover: hover) and (pointer: fine) {
+  .work-browser.is-wide { grid-template-columns: minmax(0,.92fr) minmax(0,1.08fr); }
+  .work-stage:not(:empty) {
+    display: block;
+    grid-column: 2;
+    grid-row: 1;
+    position: sticky;
+    top: calc(var(--site-header-height) + 32px);
+  }
+  .work-stage .wcard__media { aspect-ratio: 16 / 9; }
+  .work-stage a { display: block; }
+  .work-stage a:hover .stage-title { color: var(--spot,var(--ice)); }
+  .stage-title {
+    display: block;
+    margin: 22px 0 12px;
+    font: 400 clamp(34px,4vw,62px)/1 var(--home-serif);
+    letter-spacing: -.055em;
+  }
+  .work-stage p { max-width: 52ch; color: var(--muted); font-size: clamp(16px,1.36vw,20px); line-height: 1.5; text-wrap: pretty; }
+  .is-wide .wcard a { grid-template-columns: clamp(76px,7vw,106px) 1fr; gap: 5px 20px; }
+  .is-wide .wcard__name { font-size: clamp(23px,2.1vw,34px); }
+  .is-wide .wcard.is-active .wcard__name { color: var(--spot,var(--track)); transform: translateX(7px); }
+  .is-wide .wcard.is-active .wcard__media { box-shadow: -5px 0 var(--spot,var(--track)); }
+  .is-wide .wcard.is-active .wcard__kind { transform: translateX(7px); }
+  .is-wide .wcard__kind { transition: transform .28s var(--ease); }
+  .is-wide .wcard:nth-child(1 of :not([hidden])) a { padding-top: 0; }
+  .work-stage img { animation: still-in .38s var(--ease); }
+}
+@keyframes still-in { from { transform: scale(1.055); } }
+
+/* The ink stroke is painted over the fold for a single category change. */
+@media (prefers-reduced-motion: no-preference) {
+  .is-cutting .work-cut {
+    display: block;
+    pointer-events: none;
+    z-index: 3;
+    position: absolute;
+    top: 0;
+    height: min(100%, 84svh);
+    width: 100%;
+    background: #161614;
+    clip-path: polygon(60% 0,48% 41%,57% 35%,37% 100%,50% 46%,40% 54%);
+    animation: ink-cut .46s ease-out both;
+  }
+  .is-cutting .wgrid, .is-cutting .work-stage { animation: slide-in .5s var(--ease) both; }
+  .is-cutting .work-stage { --side: -1; }
+}
+@keyframes ink-cut {
+  0% { transform: scaleY(0); transform-origin: 60% 0; }
+  36%, 45% { opacity: 1; transform: scaleY(1); transform-origin: 60% 0; }
+  100% { transform: scaleX(.05) skew(-16deg); opacity: 0; }
+}
+@keyframes slide-in {
+  0%, 12% { transform: translateX(calc(var(--side,1) * var(--direction,1) * 55%)); opacity: 0; }
+  65% { opacity: 1; }
+  100% { transform: none; }
+}
+@media (max-width: 639.98px) {
+  .work-head { padding-bottom: 16px; }
+  .work-filters:not([hidden]) { max-width: none; }
+  .wcard__media { aspect-ratio: 1.24; }
+}
+@media (forced-colors: active) {
+  .work-filters button[aria-pressed="true"] { outline: 2px solid; text-decoration: underline; }
+}
 .music-cta__go {
   display: inline-flex;
   width: fit-content;
   align-items: center;
   gap: 10px;
   min-height: 44px;
+  margin-top: 16px;
   font: 500 16px/1.5 var(--body);
 }
-.wcard__body small span,
-.tool-feature__go span,
-.music-cta__go span,
-.closing__actions a span {
-  color: var(--c-accent);
-  font-size: 20px;
-}
-.wcard__desc {
-  max-width: 46ch;
-  color: var(--muted);
-  font-size: 16px;
-  line-height: 1.65;
-  text-wrap: pretty;
-}
-.wcard:is(:hover, :focus-within) .wcard__body small {
-  color: var(--track);
-  text-decoration: underline;
-  text-underline-offset: .3em;
-}
-.wcard--lead .wcard__title { font-size: clamp(32px, 4.4vw, 68px); }
-.wcard--lead .wcard__body { align-self: center; gap: 16px; }
-.wcard--lead .wcard__desc {
-  max-width: 34ch;
-  color: var(--c-ink);
-  font: 400 clamp(18px,1.55vw,22px)/1.45 var(--f-body);
-  letter-spacing: -.012em;
-}
-.wcard--lead .wcard__built {
-  max-width: 44ch;
-  color: var(--muted);
-  font-size: 16px;
-  line-height: 1.65;
-  text-wrap: pretty;
-}
+.music-cta__go span, .closing__actions a span { color: var(--c-accent); font-size: 20px; }
+.music-cta__link:is(:hover,:focus-visible) .music-cta__go { color: var(--ice); text-decoration: underline; }
 
-.track-frankenstahl .film-latest {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  color: var(--track);
-  font: 500 15px/1.3 var(--display);
-}
-.track-frankenstahl .film-latest::before {
-  content: "";
-  width: 32px;
-  height: 2px;
-  background: currentColor;
-}
-.track-frankenstahl .wcard__title img {
-  display: block;
-  width: min(100%, 450px);
-  height: auto;
-  filter: brightness(.55) saturate(1.5);
-}
-.track-frankenstahl .wcard__desc { max-width: 33ch; }
-.track-frankenstahl .film-time {
-  position: absolute;
-  bottom: 14px;
-  right: 16px;
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  color: #fff;
-  padding: 6px 9px;
-  background: #171615;
-  font: 600 14px/1 var(--mono);
-}
-.track-frankenstahl .film-time::before {
-  content: "";
-  border-block: 5px solid transparent;
-  border-left: 8px solid #ffb16b;
-}
-
-.wcard__frame { position: relative; min-width: 0; }
-.wcard__media img { transition: opacity var(--dur) var(--ease); }
-.wcard:hover .wcard__media img,
-.wcard:focus-within .wcard__media img { opacity: .88; }
-
-/* Transientica: the three lane colours in its description. */
-.lane-kick { color: #b9243b; }
-.lane-snare { color: #3449ac; }
-.lane-hat { color: #157343; }
-
-/* Not Today, Darling!: the name spelled in the game's letter tiles. */
-.tile-title { display: flex; align-items: center; min-height: 1.1em; }
-.tile-title__tiles { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 13px; }
-.tile-title__word { display: inline-flex; align-items: flex-end; gap: 3px; }
-.tile-title__word i {
-  display: inline-grid;
-  place-items: center;
-  width: 27px;
-  height: 30px;
-  border-radius: 3px;
-  background: linear-gradient(180deg,#f4ead0,#e6d9b8);
-  color: #1f1a14;
-  font: 700 16px/1 var(--f-display);
-  font-style: normal;
-  letter-spacing: 0;
-  box-shadow: 0 2px 0 #b3a47f,0 4px 8px rgba(59,43,12,.18);
-  transform: rotate(var(--r,0deg));
-  transition: box-shadow var(--dur) var(--ease);
-}
-.tile-title__word i:nth-child(4n + 1) { --r: -2.6deg; }
-.tile-title__word i:nth-child(4n + 2) { --r: 2.2deg; }
-.tile-title__word i:nth-child(4n + 3) { --r: -1.2deg; }
-.tile-title__word i:nth-child(4n + 4) { --r: 3deg; }
-.tile-title__word b { margin-left: 1px; color: var(--track); font: 700 26px/1 var(--f-display); }
-.wcard:hover .tile-title__word i,
-.wcard:focus-within .tile-title__word i { box-shadow: 0 2px 0 var(--track),0 4px 8px rgba(59,43,12,.18); }
-
-@media (min-width: 640px) and (max-width: 999.98px) {
-  .wcard {
-    grid-template-columns: minmax(0,1.2fr) minmax(0,1fr);
-    align-items: center;
-  }
-  .wcard__body { align-content: center; }
-}
-@media (min-width: 1000px) {
-  .wgrid { grid-template-columns: repeat(2,minmax(0,1fr)); }
-  /* Each lead project takes a full row; the others pair up below. */
-  .wgrid > li:has(> .wcard--lead) { grid-column: 1 / -1; }
-  .wcard--lead {
-    grid-template-columns: minmax(0,1.38fr) minmax(0,1fr);
-    align-items: center;
-    gap: 56px;
-  }
-  .wgrid > li:nth-child(even) .wcard--lead { grid-template-columns: minmax(0,1fr) minmax(0,1.38fr); }
-  .wgrid > li:nth-child(even) .wcard--lead .wcard__frame { order: 1; }
-  /* A card left alone at the end of the pairs takes the row, with its frame in
-     the left column at the size of the cards above and its text in the right.
-     Count only the paired cards; a full-width lead does not use either slot. */
-  .wgrid > li:last-child:nth-child(odd of :not(:has(> .wcard--lead))) { grid-column: 1 / -1; }
-  .wgrid > li:last-child:nth-child(odd of :not(:has(> .wcard--lead))) > .wcard {
-    grid-template-columns: repeat(2,minmax(0,1fr));
-    align-items: center;
-    gap: 32px;
-  }
-}
-
-/* One full-width software feature, followed by two compact supporting tools. */
-.plist { margin-top: 112px; }
-.plist__rows {
-  display: grid;
-  grid-template-columns: minmax(0,1fr);
-  gap: 32px;
-  margin: 0;
-  padding: clamp(28px, 4vw, 56px) 0 0;
-  list-style: none;
-}
-.plist__rows > li { min-width: 0; }
-.plist__featured { grid-column: 1 / -1; margin-bottom: 12px; }
-.tool-feature {
-  display: grid;
-  grid-template-columns: minmax(0,1fr);
-  align-items: center;
-  gap: 28px;
-}
-.tool-feature__body,
-.tool-feature__media { min-width: 0; }
-/* Set like a project card title, a rung below the section name. */
-.tool-feature__body h3 {
-  margin: 0 0 16px;
-  font: 500 clamp(32px, 3.9vw, 58px)/1.06 var(--display);
-  letter-spacing: -.04em;
-  transition: color var(--dur) var(--ease);
-}
-.tool-feature__body p {
-  max-width: 50ch;
-  margin-bottom: 16px;
-  color: var(--muted);
-  font-size: 16px;
-  line-height: 1.7;
-  text-wrap: pretty;
-}
-.tool-feature__body .prow__meta { display: block; }
-.tool-feature__go,
-.music-cta__go { margin-top: 16px; }
-.tool-feature:hover h3,
-.tool-feature:focus-visible h3 { color: var(--track,var(--ice)); }
-.tool-feature:hover .tool-feature__go,
-.tool-feature:focus-visible .tool-feature__go {
-  color: var(--track,var(--ice));
-  text-decoration-color: currentColor;
-}
-.music-cta__link:hover .music-cta__go,
-.music-cta__link:focus-visible .music-cta__go {
-  color: var(--ice);
-  text-decoration-color: currentColor;
-}
-.tool-feature__media { order: -1; }
-.tool-feature__media img {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 1680 / 1140;
-  object-fit: contain;
-  border: 1px solid var(--rule);
-  background: #0f1116;
-  transition: border-color var(--dur) var(--ease);
-}
-.track-autotrim .tool-feature__media img {
-  box-shadow: 0 16px 36px -18px #3a28154a;
-}
-.tool-feature:hover .tool-feature__media img,
-.tool-feature:focus-visible .tool-feature__media img { border-color: var(--track); }
-/* Supporting tools: a track-colour strip on top instead of a thumbnail. */
-.prow {
-  display: grid;
-  grid-template-columns: minmax(0,1fr);
-  align-content: start;
-  align-items: start;
-  gap: 10px 24px;
-  padding-top: 20px;
-  border-top: 2px solid var(--track,var(--rule));
-}
-.prow > div { grid-column: 1; grid-row: 1; min-width: 0; }
-.prow > .prow__meta { grid-column: 1; grid-row: 2; }
-.prow h3 {
-  display: flex;
-  align-items: center;
-  font: 500 clamp(24px, 2.45vw, 36px)/1.2 var(--display);
-  letter-spacing: -.035em;
-  transition: color var(--dur) var(--ease);
-}
-.prow p {
-  max-width: 52ch;
-  margin-top: 8px;
-  color: var(--muted);
-  font-size: 15px;
-  line-height: 1.6;
-  text-wrap: pretty;
-}
-.prow:hover h3,
-.prow:focus-visible h3 { color: var(--track,var(--ice)); }
-
-@media (min-width: 900px) {
-  .tool-feature { grid-template-columns: minmax(0,1fr) minmax(0,1.2fr); gap: 64px; }
-  .tool-feature__media { order: 0; }
-}
-/* The two supporting tools sit on the same two columns as the project cards
-   and share both text rows, so wrapped descriptions and metadata keep common
-   baselines. */
-@media (min-width: 1000px) {
-  .plist__rows { grid-template-columns: repeat(2,minmax(0,1fr)); }
-  .plist__rows > li:not(.plist__featured) {
-    display: grid;
-    grid-row: span 2;
-    grid-template-rows: subgrid;
-  }
-  .prow {
-    grid-column: 1;
-    grid-row: span 2;
-    grid-template-rows: subgrid;
-    gap: 10px 18px;
-  }
-}
-
-/* The archive remains a native disclosure, with no extra filtering interface. */
-.earlier-work {
-  margin-top: 36px;
-  border-block: 1px solid var(--rule);
-}
-.earlier-work summary {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 24px;
-  padding: 28px 0;
-  cursor: pointer;
-  list-style: none;
-  font: 500 20px/1.3 var(--display);
-  transition: color var(--dur) var(--ease);
-}
-.earlier-work summary:hover,
-.earlier-work summary:focus-visible { color: var(--ice); }
-.earlier-work summary::-webkit-details-marker { display: none; }
-.earlier-work summary::after {
-  content: '+';
-  margin-left: auto;
-  color: var(--ice);
-  font-family: var(--mono);
-}
-.earlier-work[open] summary::after { content: '-'; }
-.earlier-work nav {
-  display: grid;
-  grid-template-columns: repeat(2,minmax(0,1fr));
-  column-gap: 32px;
-  padding: 0 var(--s-1) 22px;
-}
-.earlier-work nav a {
-  display: grid;
-  gap: 3px;
-  align-content: start;
-  min-height: 68px;
-  padding: 11px 0;
-  border-top: 1px solid var(--rule);
-  color: var(--muted);
-}
-.archive-project-link__name {
-  color: var(--ink);
-  font-family: var(--display);
-  font-size: var(--t-b0);
-  font-weight: 500;
-  line-height: 1.35;
-  transition: color var(--dur) var(--ease);
-}
-.archive-project-link__desc {
-  max-width: 44ch;
-  color: var(--faint);
-  font-size: var(--t-s1);
-  line-height: 1.45;
-  text-wrap: pretty;
-  transition: color var(--dur) var(--ease);
-}
-.archive-project-link:hover .archive-project-link__name,
-.archive-project-link:focus-visible .archive-project-link__name { color: var(--track,var(--ice)); }
-.archive-project-link:hover .archive-project-link__desc,
-.archive-project-link:focus-visible .archive-project-link__desc { color: var(--muted); }
-
-/* The collection introduced by three scores to picture and the film each was
-   written for. A link, not a player: no cover art, numbers or durations. */
+/* The three opening tracks introduce the collection. A link, not a player: no cover art, numbers or durations. */
 .music-cta { margin-top: 104px; }
 .music-cta__link {
   display: grid;
@@ -722,55 +482,18 @@ a:focus-visible { outline: 2px solid var(--ice); outline-offset: 3px; }
   .error-page h1 { font-size: clamp(32px, 5.4vw, 80px); }
 }
 
-/* From 1000px the project cards split the page into two equal columns. The
-   AutoTrim feature, music stage and closing band share that split, so each
-   right-hand column starts on the edge of the second card instead of at
-   several slightly different offsets. */
 @media (min-width: 1000px) {
-  .tool-feature,
   .closing-band { grid-template-columns: repeat(2,minmax(0,1fr)); column-gap: 32px; }
 }
-
-/* Narrow layouts are defined once, after the section defaults. */
 @media (max-width: 999.98px) {
-  /* About and Contact stack below 1000px, so About drops the bottom space
-     that only the two-column band needs. */
   #about { padding-block: 48px 8px; }
 }
 @media (min-width: 640px) and (max-width: 999.98px) {
-  /* A wider list column for the film titles; the column split only has to
-     match the project cards from 1000px. */
   .music-cta__link { grid-template-columns: minmax(0,.85fr) minmax(0,1.15fr); }
 }
-@media (max-width: 820px) {
-  .earlier-work nav { grid-template-columns: minmax(0,1fr); padding-inline: 0; }
-  .earlier-work summary { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 3px 14px; }
-  .earlier-work summary::after { grid-column: 2; grid-row: 1 / span 2; align-self: center; margin-left: 0; font-size: var(--t-t3); }
-}
 @media (max-width: 639.98px) {
-  .panel__inner { padding-block: 64px 0; }
-  .wgrid { margin-top: 40px; gap: 56px; }
-  .wcard { gap: 18px; }
-  .wcard__title { font-size: var(--t-sv-t2); line-height: 1.08; }
-  .wcard__desc { line-height: 1.55; }
-  .wcard--lead .wcard__desc { font-size: 19px; }
-  .wcard--lead .wcard__built { font-size: 15px; line-height: 1.6; }
-  .tile-title__tiles { gap: 8px 10px; }
-  .tile-title__word i { width: 24px; height: 27px; font-size: 14px; }
-  .tile-title__word b { font-size: 22px; }
-  .plist { margin-top: 72px; }
-  .plist__rows { gap: 28px; }
-  .prow { gap: 8px 16px; }
-  .prow p { font-size: 14px; }
-  .earlier-work summary { font-size: 18px; padding-block: 24px; }
-  .earlier-work nav a { min-height: 62px; padding-block: 13px; }
   .music-cta { margin-top: 64px; }
   .music-cta__link { grid-template-columns: minmax(0,1fr); gap: 26px; padding-top: 28px; }
   .closing-band { margin-top: 72px; }
   #contact { padding-block: 48px 64px; }
-}
-@media (max-width: 360px) {
-  .tile-title__word i { width: 21px; height: 24px; font-size: 13px; }
-  .tile-title__word { gap: 2px; }
-  .tile-title__tiles { gap: 6px 8px; }
 }

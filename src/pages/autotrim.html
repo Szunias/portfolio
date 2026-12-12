@@ -3,7 +3,7 @@
   <header class="ft-hero">
     <div class="ft-hero__text">
       <h1>AutoTrim Exporter</h1>
-      <p class="ft-hero__who">I built AutoTrim for REAPER. Click the main hit and press <kbd>V</kbd> to select the layers of an impact. The background ambience stays out of the export.</p>
+      <p class="ft-hero__who">I wrote a REAPER script to trim and export sound effects. For a layered impact, I click the main hit and press <kbd>V</kbd> to select the other layers without including the background ambience.</p>
       <p class="ft-hero__acts">
         <a class="ft-watch" href="assets/autotrim/autotrim-tour.mp4" data-ft-play data-t="0">Watch the tour (v3.4.3)</a>
         <a href="https://github.com/Szunias/autotrim-exporter-releases/releases/latest" target="_blank" rel="noopener noreferrer">Download the current release <span aria-hidden="true">&nearr;</span></a>
@@ -19,7 +19,7 @@
   <section class="ft-sec" aria-labelledby="at-flow-title">
     <h2 class="ft-head at-side" id="at-flow-title">One impact across three tracks</h2>
     <div class="ft-body at-beside">
-      <p>I designed the selection around a single item. For an impact, I start with the hit. <em>Select overlapping</em> picks up the debris and sub layer on neighbouring tracks. REAPER frames the selection in the arrange view without moving any items.</p>
+      <p>In this session the hit, debris and sub layer sit on separate tracks. With the hit selected, <em>Select overlapping</em> picks up the other two layers. REAPER frames all three items in the arrange view without moving them.</p>
     </div>
   </section>
 
@@ -30,14 +30,15 @@
         <figcaption class="ft-cap">Trim &amp; fades. <a class="ft-cue" href="assets/autotrim/autotrim-tour.mp4#t=2" data-ft-play data-t="2" aria-label="Play from 0:02, Trim and fades">Play from 0:02</a></figcaption>
       </figure>
       <div class="ft-body">
-        <h2 class="ft-head" id="at-trim-title">Trims that keep the attack and the tail</h2>
-        <p>In v3.11.0, Smart mode sets the gates from each recording’s level and background noise. To set them yourself, choose Manual thresholds. The v3.4.3 screenshot calls this mode Adaptive silence. Here I used &minus;56&nbsp;dB for the attack and &minus;72&nbsp;dB for the tail. A third pass can follow a ringing tail for up to 30 seconds.</p>
+        <h2 class="ft-head" id="at-trim-title">Attack and tail thresholds</h2>
+        <p>In the v3.4.3 screenshot, I used Adaptive silence with separate thresholds for the attack (&minus;56&nbsp;dB) and tail (&minus;72&nbsp;dB). A third pass can follow a ringing tail for up to 30 seconds.</p>
+        <p>In v3.11.0, Smart mode sets the thresholds from the level and background noise of each recording. Choose Manual thresholds to set them yourself.</p>
       </div>
     </div>
   </section>
 
   <section class="ft-sec" aria-labelledby="at-level-title">
-    <h2 class="ft-head" id="at-level-title">Levels and file formats for games</h2>
+    <h2 class="ft-head" id="at-level-title">Loudness and file formats</h2>
     <div class="at-two">
       <div>
         <figure class="ft-media">
@@ -45,7 +46,7 @@
           <figcaption class="ft-cap">Loudness. <a class="ft-cue" href="assets/autotrim/autotrim-tour.mp4#t=4" data-ft-play data-t="4" aria-label="Play from 0:04, Loudness">Play from 0:04</a></figcaption>
         </figure>
         <div class="ft-body">
-          <p>In v3.11.0, the Game SFX preset keeps the original level. It replaces the &minus;16&nbsp;LUFS mobile game target in this screenshot. For other deliveries I can set a LUFS&#8209;I, RMS, Peak or True Peak target and a true-peak ceiling.</p>
+          <p>In v3.11.0, the Game SFX preset keeps the original level. It replaces the &minus;16&nbsp;LUFS mobile game target in this screenshot. I can also set a LUFS&#8209;I, RMS, Peak or True Peak target and a true-peak ceiling.</p>
           <p>AutoTrim records peak and RMS after each verified export. With the optional SWS extension it also records LUFS&#8209;I.</p>
         </div>
       </div>
@@ -55,7 +56,7 @@
           <figcaption class="ft-cap">Format &amp; delivery. <a class="ft-cue" href="assets/autotrim/autotrim-tour.mp4#t=5.5" data-ft-play data-t="5.5" aria-label="Play from 0:05, Format and delivery">Play from 0:05</a></figcaption>
         </figure>
         <div class="ft-body">
-          <p>The Game / Wwise profile renders 48&nbsp;kHz, 24&#8209;bit WAV and leaves the level untouched for the middleware to set. Positional sounds usually go out mono, and the channel policy is set per batch.</p>
+          <p>The Game / Wwise profile exports 48&nbsp;kHz, 24&#8209;bit WAV files. It leaves the level unchanged so I can set it in Wwise. I choose the channel layout for each batch in AutoTrim. I usually export positional sounds in mono.</p>
           <p>A saved profile keeps format, loudness, destination, naming and metadata together.</p>
         </div>
       </div>
@@ -69,8 +70,8 @@
         <figcaption class="ft-cap">Preflight. <a class="ft-cue" href="assets/autotrim/autotrim-tour.mp4#t=7" data-ft-play data-t="7" aria-label="Play from 0:07, Preflight">Play from 0:07</a></figcaption>
       </figure>
       <div class="ft-body">
-        <h2 class="ft-head" id="at-preflight-title">Checking which effects reach the file</h2>
-        <p>A per-item render bypasses track, folder and master processing. Preflight lists the processing the render will skip, so I can see where the file will differ from the session. It blocks the export if a setting would produce the wrong file.</p>
+        <h2 class="ft-head" id="at-preflight-title">Effects the render skips</h2>
+        <p>When I render individual items, REAPER bypasses track, folder and master effects. Preflight shows me which effects I’ll lose. It blocks the export if a setting would produce the wrong file.</p>
       </div>
     </div>
   </section>
@@ -79,13 +80,14 @@
     <div class="at-two at-two--text">
       <div class="ft-body">
         <h2 class="at-sub" id="at-release-title">Changes in v3.11.0</h2>
-        <p>Published 23 September 2026, v3.11.0 is the first public release since v3.4.4 and rolls up the unpublished builds v3.4.5 to v3.10.0. An export stays bound to the REAPER project tab it started from, and a failed or interrupted export cannot silently change another project or overwrite source media.</p>
-        <p>Each batch writes a CSV and HTML delivery report with edge QC, and a manifest that groups the files into asset families for Wwise, FMOD or Unity. Names can follow UCS&nbsp;8.2.1, and iXML, BWF and ASWG metadata are embedded at render time.</p>
+        <p>I released v3.11.0 on 23 September 2026. It was the first public release since v3.4.4 and included the changes from builds v3.4.5 to v3.10.0.</p>
+        <p>Each export now stays tied to the REAPER tab where it started. If the export fails or stops halfway through, it can’t silently change another project or overwrite source media.</p>
+        <p>For each batch, AutoTrim checks the start and end of the files and reports the results in CSV and HTML. A manifest groups the files into asset families for Wwise, FMOD or Unity. AutoTrim supports UCS&nbsp;8.2.1 file names and embeds iXML, BWF and ASWG metadata during rendering.</p>
         <p class="ft-links"><a href="https://github.com/Szunias/autotrim-exporter-releases/releases/tag/v3.11.0" target="_blank" rel="noopener noreferrer">Release notes <span aria-hidden="true">&nearr;</span></a> <a href="https://github.com/Szunias/autotrim-exporter-releases/releases/latest" target="_blank" rel="noopener noreferrer">Download the current release <span aria-hidden="true">&nearr;</span></a></p>
       </div>
       <div class="ft-body">
-        <h2 class="at-sub">Queue mode for batches</h2>
-        <p>Queue joins Per item and Combined render as a third mode. I select each sound’s layers and press <kbd>Q</kbd>. One export gives me <code>Name_01</code>, <code>Name_02</code> and <code>Name_03</code>.</p>
+        <h2 class="at-sub">Queueing layered sounds</h2>
+        <p>I added Queue as a third render mode alongside Per item and Combined. I select the layers for each sound and press <kbd>Q</kbd>. If I queue three sounds, one export gives me <code>Name_01</code>, <code>Name_02</code> and <code>Name_03</code>.</p>
         <p>The Groups page lists each sound’s layers and file name. I can save the queue with the project, then select just the revised groups for export without renumbering the rest.</p>
       </div>
     </div>
@@ -93,10 +95,10 @@
 
   <nav class="cine-close" aria-label="Project links and navigation">
     <span>
-      <a href="https://github.com/Szunias/autotrim-exporter-releases" target="_blank" rel="noopener noreferrer">Release hub <span aria-hidden="true">&nearr;</span></a>
-      <a href="/#work">Back to selected work</a>
+      <a href="https://github.com/Szunias/autotrim-exporter-releases" target="_blank" rel="noopener noreferrer">Releases on GitHub <span aria-hidden="true">&nearr;</span></a>
+      <a href="/#work">All projects</a>
     </span>
-    <a class="cine-close__next next-project-btn" href="audioq.html">Next: AudioQ <span aria-hidden="true">&rarr;</span></a>
+    <a class="cine-close__next next-project-btn" href="mowik.html">Next: Mówik <span aria-hidden="true">&rarr;</span></a>
   </nav>
 
 </article>

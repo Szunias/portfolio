@@ -251,13 +251,19 @@ async function playerCheck(context, slug, check) {
 
 async function musicArchive(page, url) {
   await page.route('**/*.{m4a,mp3}', route => route.fulfill({ contentType: 'audio/wav', body: testTone() }));
-  await page.goto(url);
   // Other music routes in this context can leave a different saved selection.
+  await page.addInitScript(() => localStorage.removeItem('music-player-v2'));
+  await page.goto(url);
+  const film = page.locator('.now__film');
+  assert.ok(await film.isVisible(), 'The film link is available before playback');
+  assert.equal(await film.getAttribute('href'), 'frankenstahl.html');
+  assert.equal(await page.locator('.now__name').innerText(), 'Frankenstahl');
   await page.locator('[data-featured-track]').first().click();
   const search = page.locator('#track-search');
   const results = page.locator('[data-catalog-track]:visible');
   const total = await results.count();
-  assert.equal(total, 44);
+  assert.equal(total, require('../src/data/music-tracks.json').tracks.length);
+  assert.equal(await results.first().getAttribute('data-catalog-track'), 'Frankenstahl');
   await page.locator('.room__jump').press('Enter');
   await page.keyboard.press('Tab');
   assert.ok(await search.evaluate(el => el === document.activeElement));
@@ -276,6 +282,12 @@ async function musicArchive(page, url) {
   const next = page.locator('#playerBar [data-player="next"]');
   await next.click();
   const active = page.locator('[data-featured-track][aria-current="true"]');
+  assert.match(await active.innerText(), /Breakbeat Inspiracja/);
+  assert.equal(await film.isVisible(), false);
+  await next.click();
+  assert.match(await active.innerText(), /Walter/);
+  assert.equal(await film.getAttribute('href'), 'ifmc.html');
+  await next.click();
   assert.match(await active.innerText(), /Clapping/);
   await search.fill('Ray');
   await next.click();
@@ -346,9 +358,15 @@ async function projectFailure(page, url) {
 
 async function realMusic(page, url) {
   await page.goto(url);
-  await page.locator('[data-featured-track]').first().click();
-  await page.waitForFunction(() => document.querySelector('[data-music-audio]').currentTime > 0);
-  return { file: await page.locator('[data-music-audio]').evaluate(audio => audio.currentSrc.split('/').pop()) };
+  const files = ['assets/frankenstahl/music.mp3', 'assets/music/breakbeat-inspiracja.mp3', 'old/public/assets/audio/tracks-normalized/IFMC-Walter.normalized.m4a'];
+  for (const [index, file] of files.entries()) {
+    await page.locator('[data-featured-track]').nth(index).click();
+    await page.waitForFunction(src => {
+      const audio = document.querySelector('[data-music-audio]');
+      return audio.currentSrc.endsWith(src) && audio.currentTime > 0 && !audio.paused;
+    }, file);
+  }
+  return { files };
 }
 
 async function mixSwitch(page, url) {

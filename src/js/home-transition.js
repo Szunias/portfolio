@@ -5,6 +5,7 @@
   var opening = scene && scene.querySelector('.home-scene__opening');
   var hero = opening && opening.querySelector('.hero');
   if (!hero) return;
+  var cinema = hero.querySelector('.hero__cinema');
   var controls = hero.querySelector('.hero__base');
   // Each control is disabled on its own, when the work panel reaches it.
   var controlItems = controls ? [].slice.call(controls.querySelectorAll('button')).concat([].slice.call(controls.querySelectorAll('a'))) : [];
@@ -58,7 +59,8 @@
     for (var i = 0; i < controlItems.length; i++) {
       controlItems[i].inert = !reduced.matches && (progress > 0.65 || travel > coverLimits[i]);
     }
-    opening.inert = progress >= 0.98;
+    // Leave the heading in the accessibility tree when the panel covers it.
+    if (cinema) cinema.inert = progress >= 0.98;
     // The player only needs coverage changes, not an event on every frame.
     var playbackState = progress >= 0.98 ? 2 : progress > 0.12 ? 1 : 0;
     if (playbackState !== lastPlaybackState) {
@@ -109,6 +111,8 @@
     window.scrollTo({ top:origin, behavior:'instant' });
     render();
   });
+  hero.addEventListener('hero:playback', requestMeasure);
+  function requestMeasure() { requestAnimationFrame(measure); }
   reduced.addEventListener('change', configure);
   if ('ResizeObserver' in window) {
     var observer = new ResizeObserver(measure);

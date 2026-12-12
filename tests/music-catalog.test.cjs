@@ -135,6 +135,22 @@ test('the opening Music description matches the catalog and film links follow th
   assert.ok(html.indexOf('room__films') > html.lastIndexOf('data-featured-track='));
 });
 
+test('the public set opens on the isolated Frankenstahl score and has matching native audio controls', () => {
+  const html = fs.readFileSync(path.join(__dirname, '../src/pages/music.html'), 'utf8');
+  const titles = Array.from(html.matchAll(/data-featured-track="([^"]+)"/g), match => match[1]);
+  const set = titles.map(title => catalog.tracks.find(track => track.title === title));
+  const sources = Array.from(html.matchAll(/<audio controls preload="none" src="([^"]+)"/g), match => match[1]);
+  assert.equal(titles[0], 'Frankenstahl');
+  assert.equal(sources[0], 'assets/frankenstahl/music.mp3');
+  assert.equal(set[0].page, 'frankenstahl.html');
+  assert.equal(set[0].year, '2026');
+  assert.equal(set[0]['art-kind'], 'genuine');
+  assert.equal(html.match(/data-player="still" src="([^"]+)"/)[1], set[0].art);
+  assert.equal(html.match(/data-player="page" href="([^"]+)"/)[1], set[0].page);
+  assert.equal(html.match(/All (\d+) tracks/)[1], String(catalog.tracks.length));
+  assert.deepEqual(sources, set.map(track => atob(track['src-e'])));
+});
+
 test('each IFMC track opens its own film in the shared player catalog', () => {
   const links = new Map(catalog.tracks.map(track => [track.name, track.page]));
   assert.equal(links.get('Walter'), 'ifmc.html');

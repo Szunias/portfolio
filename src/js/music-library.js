@@ -6,7 +6,10 @@ const PortfolioMusicLibrary = (function () {
 
   function sortDate(track) {
     const value = track.dataset.year || '';
-    if (/^\d{4}(-\d{2}-\d{2})?$/.test(value)) return value;
+    // Year-only releases lead their year in catalogue order. Don't invent
+    // a release day to place a new score above older dated releases.
+    if (/^\d{4}$/.test(value)) return value + '-year';
+    if (/^\d{4}-\d{2}-\d{2}$/.test(value)) return value;
     return '0000';
   }
 

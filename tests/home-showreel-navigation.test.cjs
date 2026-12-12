@@ -53,21 +53,32 @@ test('homepage chapter controls match the delivered edit and precede the work li
   assert.deepEqual(cues.map(match => Number(match[1])), [0, at('transientica'), at('akantilado-sequence')]);
 });
 
-test('each featured card has a concise name using its own visible title and action', () => {
-  const cards = [...page.matchAll(/<li><div class="wcard [^"]*">([\s\S]*?)<\/div><\/li>/g)].map(([, body]) => {
-    const link = body.match(/<a class="prow--featured" href="([a-z0-9-]+)\.html"([^>]*)>([\s\S]*?)<\/a>/);
-    assert.ok(link);
-    assert.doesNotMatch(link[3], /<p\b/, 'Keep project descriptions outside the action label');
-    return [link[0], link[1], link[2], body];
+const rows = [...page.matchAll(/<li class="wcard [^"]+" data-kind="(\w+)"[^>]*>([\s\S]*?)<\/li>/g)]
+  .map(([, group, body]) => ({ group, body, slug: body.match(/href="([a-z0-9-]+)\.html"/)[1] }));
+
+test('the first three projects lead the portfolio and the complete Next sequence', () => {
+  assert.deepEqual(rows.slice(0, 3).map(row => row.slug), ['frankenstahl', 'dark-side-approaching', 'hushabye']);
+  assert.equal(new Set(rows.map(row => row.slug)).size, 20);
+  rows.forEach(({slug}, i) => {
+    const source = fs.readFileSync(path.join(__dirname, '../src/pages', slug + '.html'), 'utf8');
+    assert.equal(source.match(/next-project-btn" href="([^"]+)\.html"/)[1], rows[(i+1) % rows.length].slug);
   });
-  assert.deepEqual(cards.map(([, slug]) => slug), [
-    'hushabye', 'shadowframes', 'xrlabs', 'frankenstahl', 'transientica', 'dark-side-approaching', 'nottoday', 'ai-audio-research',
-  ]);
-  assert.doesNotMatch(page.match(/<details class="earlier-work">[\s\S]*?<\/details>/)[0], /dark-side-approaching\.html/);
-  for (const [, slug, attrs, body] of cards) {
-    assert.ok(attrs.includes(`aria-labelledby="card-${slug}-name card-${slug}-action"`), slug);
-    assert.ok(body.includes(`id="card-${slug}-name"`), slug);
-    const action = slug === 'frankenstahl' ? 'Watch the film' : 'View case study';
-    assert.ok(body.includes(`id="card-${slug}-action">${action}`), slug);
+});
+
+test('each project has a native title and category label and a separate description', () => {
+  for (const { body, slug } of rows) {
+    const action = body.match(/<a [^>]+>[\s\S]*?<\/a>/)[0];
+    assert.match(action, /class="wcard__name">[^<]+</);
+    assert.match(action, /class="wcard__kind">[^<]+</);
+    assert.doesNotMatch(action, /aria-label|<p\b/);
+    assert.ok(action.includes('aria-describedby="note-' + slug + '"'));
+    assert.ok(body.includes('<p id="note-' + slug + '"'));
   }
 });
+
+for (const [group, count] of [['games',11],['film',6],['tools',3]]) {
+  test(group + ' filter has an independent set of projects', () => {
+    assert.equal(rows.filter(row => row.group === group).length, count);
+    assert.ok(page.includes('data-filter="' + group + '"'));
+  });
+}

@@ -22,7 +22,8 @@ follow the page from top to bottom: name and role, contact, the featured frames
 (each frame's title, meta and caption together), experience, projects, then tools,
 education and languages. Two layout choices exist for text extraction: link cues are
 borders rather than `text-decoration`, and the lines of a frame share one line pitch.
-Keep all text at 8.5pt or larger.
+Keep all text at 8.5pt or larger. Keep dates in normal reading order within
+their headings. Floats can move dates ahead of the name in extracted PDF text.
 
 Facts on the CV must match the project pages. Dates are explicit and must be reviewed,
 not advanced automatically.
@@ -32,11 +33,14 @@ Assets:
 - `fonts/` holds static Inter 400 and 600, generated from the site's
   `src/assets/fonts/inter-latin.woff2` with FontTools' variable-font instancer.
   Inter is licensed under the [SIL Open Font License](../assets/fonts/OFL-Inter.txt).
-  IBM Plex Mono comes from `src/assets/fonts/`. The italic serif is the system
-  Times New Roman Italic.
+  Georgia is the system serif for the name and section titles, with Times New
+  Roman as the fallback.
 - `img/` holds the frames at the size they print (700 x 312 JPEG): HUSHABYE's
   nursery from `src/assets/hushabye/hushabye-film-1280.webp`, Shadow Frames and the
-  XR Labs still, and a 300 px grayscale crop of `portrait.png`.
+  older XR Labs still, and a 300 px grayscale crop of `portrait.png`.
+- The first two project rows reference the original site images directly,
+  `src/assets/frankenstahl/poster-small.webp` and
+  `src/assets/dark-side-approaching/airlock-card-640.webp`.
 - `portrait.png` and `portfolio-qr.png` were extracted unchanged from the earlier
   public CV. The QR links to the portfolio.
 

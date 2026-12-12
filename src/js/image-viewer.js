@@ -26,6 +26,7 @@
   var caption = dialog.querySelector('.image-viewer__caption');
   var surface = dialog.querySelector('.image-viewer__surface');
   var original = dialog.querySelector('[data-original]');
+  original.href = links[0].href;
   var zoom = dialog.querySelector('[data-zoom-toggle]');
   var close = dialog.querySelector('[data-close]');
   var steps = [].slice.call(dialog.querySelectorAll('[data-step]'));

@@ -11,15 +11,15 @@
       </p>
     </div>
     <div class="ft-hero__stage">
-      <button class="mw-key" type="button" data-key-demo disabled aria-label="F8 — play the start and stop cues">
+      <button class="mw-key" type="button" data-key-demo disabled aria-label="F8, play the start and stop cues">
         <span>F8</span>
       </button>
-      <p class="mw-key-hint">Press the key to hear both cues.</p>
+      <p class="mw-key-hint">Click the F8 key above to hear the start and stop cues.</p>
     </div>
   </header>
 
   <section class="ft-sec ft-band" aria-labelledby="mw-cues-title">
-    <p class="ft-deck">Hold <kbd>F8</kbd> to speak. Release it and the text appears where you were typing.</p>
+    <p class="ft-deck">In M&oacute;wik, hold <kbd>F8</kbd> while you speak. When you release it, the text appears where you were typing.</p>
     <p class="ft-facts">2026 &middot; Windows 10/11 x64 &middot; MIT licence. I wrote the Python app around <span class="mw-nw">faster-whisper</span>, including the microphone buffer, sound cues, voice commands and settings in Polish and English. The name comes from <span lang="pl">m&oacute;wi&cacute;</span>, Polish for &ldquo;to speak&rdquo;.</p>
 
     <figure class="ft-media mw-settings">
@@ -30,7 +30,7 @@
     <div class="mw-pair mw-pair--code">
       <div class="ft-body">
         <h2 class="ft-head" id="mw-cues-title">Four cues for dictation</h2>
-        <p>Select a line of code to hear its cue. Pressing the key plays C5 and releasing it plays G4, a fourth lower. A rising major third (C5 to E5) signals that the text arrived. A falling minor third (E4 to C&sharp;4) signals an error.</p>
+        <p>Select a line of code to hear the cue. Pressing F8 plays C5. Releasing it plays G4, a fourth lower. When the text arrives, you hear a rising major third (C5 to E5). A falling minor third (E4 to C&sharp;4) signals an error.</p>
         <p>I synthesised each note in Python with a sine wave and a quiet second harmonic. An 8&nbsp;ms fade-in and a 32&nbsp;ms fade-out prevent clicks. You can replace any cue with a WAV file.</p>
       </div>
       <figure class="mw-code mw-notes" data-mw-notes>
@@ -44,7 +44,7 @@
           <button type="button" class="ln ln--in ln--cue" data-cue="error"><span class="sr-only">Play the error cue: E4 then C sharp 4. </span>"error": ((329.63, 75, 8), (277.18, 95, 0)),</button>
           <span class="ln">}</span>
         </div>
-        <p class="mw-notes__gloss">Each note gives the frequency in Hz, duration in ms and silence after the tone in ms. Your browser uses the same values and envelope as <span class="mw-nw">mowik.py</span>.</p>
+        <p class="mw-notes__gloss">The three numbers for each note give its frequency (Hz), duration (ms) and the pause that follows (ms). Your browser uses the same values and envelope as <span class="mw-nw">mowik.py</span>.</p>
       </figure>
     </div>
   </section>
@@ -52,10 +52,11 @@
   <section class="ft-sec" aria-labelledby="mw-dictate-title">
     <div class="mw-pair mw-pair--shot">
       <div class="ft-body">
-        <h2 class="ft-head" id="mw-dictate-title">From key press to pasted text</h2>
-        <p>M&oacute;wik keeps the microphone open. Each recording starts with the buffered audio and continues for 120&nbsp;ms after release to catch the last syllable. In settings, <em>Detect&hellip;</em> lets you replace F8 with another key or any mouse button, including the side buttons.</p>
-        <p><span class="mw-nw">faster-whisper</span> runs locally in float16 on an NVIDIA GPU or int8 on the CPU if CUDA fails to start. Three profiles span <code>small</code> to <code>large-v3</code>. The default, Recommended, uses <code>large-v3-turbo</code>.</p>
-        <p>M&oacute;wik can paste the text, copy it to the clipboard or do both. It discards the audio after transcription and keeps speech out of the logs. A private vocabulary covers names and specialist terms. An optional local Ollama model tidies punctuation. If it changes a number or a negation, or rewrites too much, M&oacute;wik keeps the original.</p>
+        <h2 class="ft-head" id="mw-dictate-title">Local speech recognition</h2>
+        <p>M&oacute;wik keeps the microphone open. It includes the buffered audio at the start of each recording and keeps recording for 120&nbsp;ms after you release the key to catch the last syllable. In settings, choose <em>Detect&hellip;</em> to replace F8 with another key or any mouse button, including a side button.</p>
+        <p><span class="mw-nw">faster-whisper</span> runs locally in float16 on an NVIDIA GPU. If CUDA fails to start, it switches to int8 on the CPU. The three quality profiles range from <code>small</code> to <code>large-v3</code>. The default profile, Recommended, uses <code>large-v3-turbo</code>.</p>
+        <p>M&oacute;wik can paste the text, copy it to the clipboard or do both. It discards the audio after transcription and keeps speech out of the logs.</p>
+        <p>You can add names and specialist terms to a private vocabulary. An optional local Ollama model corrects punctuation. M&oacute;wik keeps the original transcript if the model changes a number or a negation, or rewrites too much.</p>
       </div>
       <figure class="ft-media">
         <a class="image-zoom" data-image-zoom href="old/public/assets/images/projects-mowik/mowik-home-pl.png" aria-label="Enlarge image: M&oacute;wik Center in Polish"><img src="assets/mowik/mowik-home-pl-1680.webp" srcset="assets/mowik/mowik-home-pl-960.webp 960w, assets/mowik/mowik-home-pl-1680.webp 1680w" sizes="(min-width: 1100px) 50vw, 100vw" width="1680" height="1170" alt="M&oacute;wik Center in Polish: the home page with the F8 dictation shortcut, command mode, microphone and quality profile" loading="lazy" decoding="async"></a>
@@ -72,9 +73,9 @@
       </div>
     </div>
     <dl class="mw-actions">
-      <div><dt>Insert text</dt><dd>Pastes a saved block exactly as written. A block of several lines asks first, because pasted into a terminal it could run.</dd></div>
-      <div><dt>Open an app, file or website</dt><dd>Opens existing local paths and HTTPS addresses only, always after a confirmation. Scripts, shortcuts and network paths are blocked.</dd></div>
-      <div><dt>Open a terminal</dt><dd>Opens in the folder of the active File Explorer window. Words spoken after the phrase can become a one-line draft that M&oacute;wik checks and copies to the clipboard. It never types into the terminal or presses Enter.</dd></div>
+      <div><dt>Insert text</dt><dd>M&oacute;wik pastes saved text exactly as written. It asks for confirmation before pasting multiple lines because a terminal could execute them.</dd></div>
+      <div><dt>Open an app, file or website</dt><dd>M&oacute;wik asks for confirmation and opens only existing local paths or HTTPS addresses. It blocks scripts, shortcuts and network paths.</dd></div>
+      <div><dt>Open a terminal</dt><dd>The terminal opens in the folder of the active File Explorer window. If you dictate a command after the saved phrase, M&oacute;wik can check it and copy it to the clipboard as a single line. It never types into the terminal or presses Enter.</dd></div>
     </dl>
   </section>
 
@@ -83,12 +84,12 @@
       <div class="ft-body">
         <h2 class="ft-head" id="mw-release-title">Installer and releases</h2>
         <p>You can install M&oacute;wik without administrator rights. The speech model downloads on first launch, then transcription works offline. I left nearly a gigabyte of NVIDIA CUDA libraries out of the installer. M&oacute;wik downloads them on first GPU use and verifies them against the release checksums.</p>
-        <p>GitHub Actions builds every release from pinned, hash-checked dependencies, then installs, repairs, launches and uninstalls it in English and Polish on a fresh Windows image. Upgrades and the Windows&nbsp;10 1809 minimum still need a manual run in a virtual machine, and hosted CI has no microphone.</p>
+        <p>GitHub Actions builds every release from pinned, hash-checked dependencies, then installs, repairs, launches and uninstalls it in English and Polish on a fresh Windows image. I still need to test upgrades and the oldest supported system, Windows&nbsp;10 version 1809, in a virtual machine. The GitHub runner has no microphone for dictation tests.</p>
       </div>
       <div class="ft-body">
-        <p>The installer is not code-signed, so Windows may show <em>Unknown publisher</em> or a SmartScreen warning. Each release carries SHA-256 checksums and a provenance attestation, which two commands check before the file runs.</p>
+        <p>The installer is not code-signed, so Windows may show <em>Unknown publisher</em> or a SmartScreen warning. Before running the installer, you can compare its SHA-256 checksum with the one in the release and verify the build attestation.</p>
         <details class="mw-verify">
-        <summary>The two PowerShell commands</summary>
+        <summary>Verify the installer in PowerShell</summary>
         <figure class="mw-code mw-code--ps">
           <figcaption>PowerShell</figcaption>
           <pre><code><span class="c"># compare the hash with SHA256SUMS.txt from the same release</span>
@@ -105,9 +106,9 @@ gh attestation verify .\Mowik-x.y.z-Setup-UNSIGNED.exe --repo Szunias/Mowik</cod
     <span>
       <a href="https://github.com/Szunias/Mowik/releases" target="_blank" rel="noopener noreferrer">Get M&oacute;wik (unsigned installer) <span aria-hidden="true">&nearr;</span></a>
       <a href="https://github.com/Szunias/Mowik" target="_blank" rel="noopener noreferrer">Source on GitHub <span aria-hidden="true">&nearr;</span></a>
-      <a href="/#work">Back to selected work</a>
+      <a href="/#work">All projects</a>
     </span>
-    <a class="cine-close__next next-project-btn" href="sidar.html">Next: SIDAR NULL <span aria-hidden="true">&rarr;</span></a>
+    <a class="cine-close__next next-project-btn" href="audioq.html">Next: AudioQ <span aria-hidden="true">&rarr;</span></a>
   </nav>
 
 </article>

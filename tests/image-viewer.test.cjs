@@ -26,6 +26,11 @@ function imageViewer() {
   return { ...fixture, link, dialog, surface, close };
 }
 
+test('the original image link has a crawlable target before the first interaction', () => {
+  const { dialog, link } = imageViewer();
+  assert.equal(dialog.querySelector('[data-original]').href, link.href);
+});
+
 test('image dialog padding stays open while a complete backdrop click closes it', async () => {
   const f = imageViewer();
   await f.link.emit('click', { button: 0 });

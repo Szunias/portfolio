@@ -57,8 +57,7 @@ The files in the page's `css` array follow in exactly that order.
 - `portfolio.css` applies the current public theme and shared motion styles.
   Review variants keep their own configured styles. An override belongs to the
   component's owner unless it is intentionally part of the shared theme.
-- `home.css` owns work (with the tools desk and project track colours), tools
-  and research, music, the about and contact closing band, plus the 404
+- `home.css` owns the filterable project list, its preview stage and category transitions, music, the about and contact closing band, plus the 404
   content. `home-hero.css` owns the opening: the role
   statement, the showreel loop that launches the film, its cue list and the full player. The header uses `_chrome.css`.
   Homepage order is `home`, `portfolio`, `home-hero`.
@@ -95,7 +94,7 @@ an intermediate width and desktop, including long titles and player controls.
 | `home-showreel.js` | Silent showreel loop, full showreel, cues that open it at a project's start, close and focus restoration. |
 | `home-transition.js` | Scroll-driven hero exit, whole-wave transforms and showreel coverage state. |
 | `image-viewer.js` | Original-image dialog, zoom and focus restoration on project screenshots; inside a `[data-image-group]` (the HUSHABYE house gallery) it adds Previous/Next buttons and the arrow keys, wrapping at the ends. |
-| `project-previews.js` | Lazy, silent previews on project-card hover or keyboard focus. |
+| `project-previews.js` | Project categories, shareable filter links and lazy, silent previews on hover or keyboard focus. |
 | `copy-email.js` | Copies the visible address on the homepage and contact pages and marks the clicked button and the status with `data-copy-state` for 4 s. |
 | `page-motion.js` | Header state on scroll. |
 | `music-library.js` | Track dates, display names and labels; the published list of finished tracks and sketch notebook (`data-layout="spines"`), and the cover shelf and sketch ledger of the review pages. |
@@ -152,7 +151,7 @@ A record's `title` is its key: selection, saved state and the lock screen use
 it unchanged. The optional `name`, `note`, `about` (the stage sentence) and
 `page` (the film page behind "Watch it with the film") are what the page,
 player bar and sheet show. `art-kind` classifies the cover art as `genuine`,
-`genuine?`, `ai?` or `ai`; music.html uses film stills or verified `genuine` covers on the record label. Other tracks keep a printed stripe. The lock screen shows
+`genuine?`, `ai?` or `ai`; music.html uses explicitly selected artwork (`data-still`) or verified `genuine` covers on the record label. The tram image for Breakbeat Inspiracja is generated artwork. Other tracks keep a printed stripe. The lock screen shows
 one only when its kind starts with `genuine`, otherwise the track's gradient. Use
 `npm run inspect -- --file src/data/music-tracks.json` to find all consumers.
 

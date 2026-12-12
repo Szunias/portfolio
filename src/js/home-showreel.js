@@ -8,6 +8,10 @@
   var preview = scope.querySelector('[data-preview-video]');
   var launch = scope.querySelector('[data-showreel-play]');
   var close = scope.querySelector('[data-showreel-close]');
+  var cinema = scope.querySelector('[data-showreel]');
+  var chapters = scope.querySelector('.hero-reel__chapters');
+  var previewFrame = chapters && chapters.parentNode;
+  var cues = [].slice.call(scope.querySelectorAll('[data-showreel-cue]'));
   var previewToggle = scope.querySelector('[data-preview-toggle]');
   var header = document.querySelector('.site-header');
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -45,10 +49,23 @@
       updatePreview();
     });
   }
+  function showChapter() {
+    if (!playing || !chapters) return;
+    var active = cues[0];
+    cues.forEach(function (cue) {
+      if (video.currentTime >= Number(cue.getAttribute('data-showreel-cue'))) active = cue;
+    });
+    if (active && !active.hasAttribute('aria-current')) {
+      cues.forEach(function (cue) { cue.removeAttribute('aria-current'); });
+      active.setAttribute('aria-current', 'true');
+    }
+  }
   function revealPlayer() {
     if (playing) return;
     playing = true;
     scope.classList.add('is-started','is-playing');
+    // Keep the same buttons, timestamps and opener when the film expands.
+    if (chapters) cinema.appendChild(chapters);
     video.controls = true;
     if (close) close.hidden = false;
     updatePreview();
@@ -66,8 +83,13 @@
   }
   function restoreCover(returnFocus) {
     playing = false;
+    if (returnFocus) scope.dispatchEvent(new CustomEvent('hero:reveal'));
     video.pause();
     video.controls = false;
+    if (chapters) {
+      previewFrame.appendChild(chapters);
+      cues.forEach(function (cue) { cue.removeAttribute('aria-current'); });
+    }
     scope.classList.remove('is-started','is-playing');
     if (close) close.hidden = true;
     updatePreview();
@@ -84,11 +106,14 @@
     if (video.readyState < 1) video.addEventListener('loadedmetadata', apply, { once:true });
   }
   function open(control, at) {
-    opener = control;
-    scope.dispatchEvent(new CustomEvent('hero:reveal'));
-    revealPlayer();
-    if (close) focusVisible(close);
+    if (!playing) {
+      opener = control;
+      scope.dispatchEvent(new CustomEvent('hero:reveal'));
+      revealPlayer();
+      if (close) focusVisible(close);
+    }
     if (typeof at === 'number' && isFinite(at)) seek(at);
+    showChapter();
     var attempt = video.play();
     if (attempt) attempt.catch(function () { if (playing) video.controls = true; });
   }
@@ -97,9 +122,10 @@
     previewHeld = !previewHeld;
     updatePreview();
   });
-  [].forEach.call(scope.querySelectorAll('[data-showreel-cue]'), function (cue) {
+  cues.forEach(function (cue) {
     cue.addEventListener('click', function () { open(cue, parseFloat(cue.getAttribute('data-showreel-cue'))); });
   });
+  video.addEventListener('timeupdate', showChapter);
   video.addEventListener('play', function () {
     // A queued play event may arrive after Close has already paused the video.
     if (!video.paused) revealPlayer();

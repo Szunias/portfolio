@@ -11,7 +11,8 @@ function transitionFixture({ height = 568, openingHeight = 662, reduced = false,
   const header = new Element('header');
   scene.append(opening);
   opening.append(hero);
-  hero.append(controls);
+  const cinema = new Element('div', { class: 'hero__cinema' });
+  hero.append(controls, cinema);
   controls.append(launch);
   // An optional second control higher up the opening, given as its box.
   const upper = high ? new Element('button') : null;
@@ -42,7 +43,7 @@ function transitionFixture({ height = 568, openingHeight = 662, reduced = false,
     fixture.document.activeElement = launch;
     await controls.emit('focusin', { target: launch });
   }
-  return { ...fixture, scene, opening, hero, controls, launch, upper, header, media, scrolls, focus };
+  return { ...fixture, scene, opening, hero, cinema, controls, launch, upper, header, media, scrolls, focus };
 }
 
 test('keyboard entry into a short hero cancels native focus scrolling before it covers the control', async () => {
@@ -57,7 +58,7 @@ test('keyboard entry into a short hero cancels native focus scrolling before it 
   assert.equal(fixture.scrolls[0].behavior, 'instant');
   assert.equal(fixture.window.scrollY, 164);
   assert.equal(fixture.launch.inert, false);
-  assert.equal(fixture.opening.inert, false);
+  assert.equal(fixture.cinema.inert, false);
   assert.equal(fixture.document.activeElement, fixture.launch);
   assert.equal(fixture.hero.style.opacity, '1.0000');
 });
@@ -101,7 +102,8 @@ test('manual scrolling after keyboard entry still covers and disables the hero',
   fixture.flushTimers();
   assert.equal(fixture.scrolls.length, 1);
   assert.equal(fixture.launch.inert, true);
-  assert.equal(fixture.opening.inert, true);
+  assert.equal(fixture.cinema.inert, true);
+  assert.ok(!fixture.opening.inert, 'The page heading remains available');
 });
 
 test('reduced motion keeps native focus scrolling and ordinary document flow', async () => {
