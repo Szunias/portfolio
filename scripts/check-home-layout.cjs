@@ -118,12 +118,15 @@ async function main() {
       await page.goto(origin, { waitUntil: 'load' });
       await loadImages(page);
       await assertTextFits(page, '#work, #about, #contact');
-      assert.equal(await page.locator('a.prow--featured').count(), 7);
+      assert.equal(await page.locator('a.prow--featured').count(), 8);
+      assert.equal(await page.locator('.wgrid > li:first-child a').getAttribute('href'), 'frankenstahl.html');
+      assert.equal(await page.getByRole('link', { name: 'Frankenstahl Watch the film' }).isVisible(), true);
       assert.equal(await page.getByRole('link', { name: 'Dark Side Approaching View case study' }).isVisible(), true);
       if (width >= 1000) {
-        const [hushabye, , dsa, notToday, transientica, research, xr] = await page.locator('.wgrid > li').evaluateAll(
+        const [film, hushabye, , dsa, notToday, transientica, research, xr] = await page.locator('.wgrid > li').evaluateAll(
           (items) => items.map((item) => { const { top, left, width } = item.getBoundingClientRect(); return { top, left, width }; }),
         );
+        assert.equal(film.width, hushabye.width, 'The newest film fills a lead row');
         assert.equal(dsa.width, hushabye.width, 'The DSA feature fills a lead row');
         for (const [left, right] of [[notToday, transientica], [research, xr]]) {
           assert.equal(left.top, right.top, 'The supporting projects form complete rows');

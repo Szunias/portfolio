@@ -53,12 +53,13 @@ test('homepage follows the player launcher with the work link and lists no reel 
 test('each featured card has a concise name using its own visible title and action', () => {
   const cards = [...page.matchAll(/<li><a class="wcard [^"]*prow--featured[^"]*" href="([a-z0-9-]+)\.html"([^>]*)>([\s\S]*?)<\/a><\/li>/g)];
   assert.deepEqual(cards.map(([, slug]) => slug), [
-    'hushabye', 'shadowframes', 'dark-side-approaching', 'nottoday', 'transientica', 'ai-audio-research', 'xrlabs',
+    'frankenstahl', 'hushabye', 'shadowframes', 'dark-side-approaching', 'nottoday', 'transientica', 'ai-audio-research', 'xrlabs',
   ]);
   assert.doesNotMatch(page.match(/<details class="earlier-work">[\s\S]*?<\/details>/)[0], /dark-side-approaching\.html/);
   for (const [, slug, attrs, body] of cards) {
     assert.ok(attrs.includes(`aria-labelledby="card-${slug}-name card-${slug}-action"`), slug);
     assert.ok(body.includes(`id="card-${slug}-name"`), slug);
-    assert.ok(body.includes(`id="card-${slug}-action">View case study`), slug);
+    const action = slug === 'frankenstahl' ? 'Watch the film' : 'View case study';
+    assert.ok(body.includes(`id="card-${slug}-action">${action}`), slug);
   }
 });

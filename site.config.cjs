@@ -330,6 +330,22 @@ module.exports = {
     },
 
     {
+      slug: 'frankenstahl',
+      layout: 'project',
+      css: ['cine', 'portfolio', 'feature', 'image-viewer', 'frankenstahl'],
+      js: ['prefetch', 'colophon-clock', 'poster-loop', 'image-viewer', 'frankenstahl', 'session-views', 'page-motion'],
+      schemaType: 'Movie',
+      schemaRole: 'contributor',
+      title: 'Frankenstahl | Music and Sound Design by Igor Szuniewicz',
+      description: 'Watch Frankenstahl, an animated short made in seven days. Hear Igor Szuniewicz’s music and sound effects separately and see how he timed them in REAPER.',
+      canonical: `${SITE}/frankenstahl.html`,
+      ogImage: `${SITE}/assets/frankenstahl/og.jpg`,
+      ogImageAlt: 'The robot in Frankenstahl turns to face the camera under a factory lamp.',
+      ogImageWidth: 1200,
+      ogImageHeight: 630,
+      ogImageType: 'image/jpeg',
+    },
+    {
       slug: 'hushabye',
       layout: 'project',
       css: ['cine', 'portfolio', 'feature', 'image-viewer', 'hushabye'],
