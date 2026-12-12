@@ -1,8 +1,8 @@
 /* Mówik: the four sound cues are rendered here sample for sample from
    mowik.py's BUILTIN_SOUND_NOTES and builtin_sound_wav(): sine plus a 0.14
    second harmonic at +0.35 rad, an 8 ms sin^2 attack, a 32 ms cos^2 release,
-   amplitude 0.075, 44.1 kHz 16-bit. Sound plays only when a cue-table line is
-   selected, never on load. */
+   amplitude 0.075, 44.1 kHz 16-bit. The keycap plays the start and stop cues. Each
+   row in the cue table also plays its own sound. */
 (function () {
   /* ---------- Cue synthesis ---------- */
   var NOTES = {
@@ -69,6 +69,24 @@
     src.connect(ctx.destination);
     src.start();
     return buffers[kind].duration;
+  }
+
+  // A fixed two-note preview works the same with a tap, Enter or Space.
+  // This demo does not listen for system hotkeys or access the microphone.
+  var key = document.querySelector('[data-key-demo]');
+  if (key && AC) {
+    key.disabled = false;
+    var release;
+    key.addEventListener('click', function () {
+      if (!ensureAudio()) return;
+      clearTimeout(release);
+      key.classList.add('is-playing');
+      play('start');
+      release = setTimeout(function () {
+        key.classList.remove('is-playing');
+        play('stop');
+      }, 540);
+    });
   }
 
   /* ---------- The cue table ---------- */

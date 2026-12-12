@@ -1,29 +1,23 @@
-/* Richter: page-owned styles, loaded only on richter.html after feature.css.
-   The palette is sampled from the film: the cold slate behind the craft for the page,
-   the storm cloud over the collapse for the cue band, the dust of the plain for the
-   theme band, and the pale haze of the sky for heads, cues and the one filled button. */
 :root {
-  --ft-bg: #0e1214;
-  --ft-band: #1a2024;
-  --ft-band-2: #221f1c;
-  --ft-ink: #eef1f2;
-  --ft-ink-2: #cfd6d9;
-  --ft-ink-3: #a5aeb3;
-  --ft-head: #e4ecf0;
-  --ft-accent: #b9cbd4;
-  --ft-accent-ink: #0e1214;
+  --ft-bg: #f5f1e7;
+  --ft-band: #e3e6e6;
+  --ft-band-2: #e8e1d6;
+  --ft-ink: #1b1b19;
+  --ft-ink-2: #3d3c37;
+  --ft-ink-3: #54524b;
+  --ft-head: var(--ft-ink);
+  --ft-accent: #374d5a;
+  --ft-accent-ink: #fffcf4;
 }
 
-/* The film is cut 2.35:1. From tablet width up the hero keeps that shape, so the
-   still of the collapse is shown whole instead of cropped and blown up; a phone crops it. */
-@media (min-width: 700px) {
-  .ri .ft-hero:not(.is-film) .ft-hero__stage {
-    height: min(calc(100svh - var(--site-header-height)), max(440px, calc(100vw * 544 / 1280)));
-  }
-}
-.ri .ft-hero__stage > img { object-position: 62% 50%; }
+/* The print is cropped to the picture. The film file includes the letterbox. */
+.ri .ft-hero:not(.is-film) .ft-hero__stage { aspect-ratio: 1280 / 544; }
 .ri .ft-media video { --shot-ar: 1280 / 544; }
-.ri .ri-logo { width: clamp(200px, 26vw, 380px); }
+.ri .ft-hero h1 { margin-bottom: 0; }
+.ri .ri-logo { width: clamp(240px, 26vw, 380px); filter: brightness(.13); }
+.ri .ri-tremor { width: min(100%, 470px); color: #a13622; margin-block: 14px; }
+.ri .ri-cues .ft-cue b, .ri .ri-cues .ft-cue::before { color: #93301d; }
+
 /* A plugin name keeps its hyphen on one line. */
 .ri .ri-nw { white-space: nowrap; }
 
@@ -106,9 +100,6 @@
   .ri .ri-cues li { grid-template-columns: 240px minmax(0, 1fr); }
 }
 @media (max-width: 699px) {
-  /* A shorter phone hero crops less of the wide frame, so it stays sharp; the crop keeps the burst ridge and the craft. */
-  .ri .ft-hero:not(.is-film) .ft-hero__stage { height: clamp(440px, 122vw, 560px); }
-  .ri .ft-hero__stage > img { object-position: 80% 50%; }
   .ri .ri-player__btn { width: 52px; height: 52px; }
   .ri-player__name { font-size: 19px; }
   /* The track name gets the full row; the time sits at the end of the bar. */

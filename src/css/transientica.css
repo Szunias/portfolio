@@ -1,38 +1,49 @@
-/* Transientica: page-owned styles, loaded only on transientica.html after feature.css.
-   The palette is sampled from the gameplay: the stage black behind the lanes, the navy
-   of the snare lane for the opening band, the dark green of the hi-hat lane for the
-   prototype, and the cyan of the hit line for controls and rules. */
+/* Blue and green bands follow the lanes on the playfield. */
 :root {
-  --ft-bg: #07080c;
-  --ft-band: #0a1828;
-  --ft-band-2: #0a1f17;
-  --ft-ink: #eef1f4;
-  --ft-ink-2: #c6ccd4;
-  --ft-ink-3: #a3acb6;
-  --ft-head: #e4faf6;
-  --ft-accent: #3fe0cc;
-  --ft-accent-ink: #04120f;
+  --ft-bg: #f5f1e7;
+  --ft-band: #dee8e7;
+  --ft-band-2: #e0e8da;
+  --ft-head: #191915;
+  --ft-ink: #23221f;
+  --ft-ink-2: #3e3d38;
+  --ft-ink-3: #54534c;
+  --ft-accent: #00645f;
+  --ft-accent-ink: #fffaf1;
 }
 
-/* The playfield sits in the middle of the frame, so on a wide screen the line stays in the dark band beside it. */
-.tr .ft-hero__who { max-width: 30ch; }
-
-/* The hero shows the lanes and the hit line. The loop is anchored to its bottom edge and the
-   stage is kept to at most 43vw, so the classifier readout at the top of the frame (shown whole in
-   the readout loop further down) always falls outside the stage instead of being cut mid-word. */
-@media (min-width: 900px) {
-  .tr .ft-hero:not(.is-film) .ft-hero__stage { height: max(300px, min(calc(82svh - var(--site-header-height)), 43vw)); }
-  .tr .ft-hero:not(.is-film) .ft-hero__stage > video { object-position: 50% 100%; }
+/* The three lanes end in the individual keys of a drum pad. */
+.tr .ft-hero h1 { font-size: clamp(58px, 7vw, 104px); }
+.tr .ft-hero:not(.is-film) .ft-hero__stage {
+  aspect-ratio: 1.51;
+  padding: 2.8% 2.8% 10.4%;
+  border-radius: 2.2% / 3.4%;
+  background: linear-gradient(132deg, #313234, #151517);
+  box-shadow: inset 0 2px 2px #ffffff42, 0 4px #0e0e0f, 0 15px 20px -8px #2c241d63;
 }
-/* Below 900px the title would sit on the playfield and its PERFECT readout: the frame first, the title under it. */
+.tr .ft-hero__stage > [data-poster-loop] {
+  border-radius: 1%;
+  box-shadow: 0 0 0 2px #070708, 0 2px 2px 2px #ffffff21;
+}
+.tr .ft-hero__stage .ft-toggle { right: 5%; bottom: 20%; }
+.tr-keys {
+  position: absolute;
+  bottom: 4.3%;
+  left: 30%;
+  right: 30%;
+  height: 7.6%;
+  display: flex;
+  gap: 4%;
+}
+.tr-keys i {
+  flex: 1;
+  background: linear-gradient(#ffffff22, transparent 40%), #df5951;
+  border-radius: 8% / 18%;
+  box-shadow: inset 0 2px 1px #ffffff55, 0 2px 1px #000b, 0 -1px 2px #0009;
+}
+.tr-keys i:nth-child(2) { background-color: #4283eb; }
+.tr-keys i:last-child { background-color: #4ebe89; }
 @media (max-width: 899px) {
-  .tr .ft-hero:not(.is-film) .ft-hero__stage { height: clamp(160px, 100svh - 350px, 75vw); aspect-ratio: auto; }
-  .tr .ft-hero:not(.is-film) .ft-hero__stage > video { object-position: 50% 100%; }
-  .tr .ft-hero:not(.is-film) .ft-hero__stage::after { background: linear-gradient(0deg, var(--ft-fade) 0%, transparent 18%); }
-  .tr .ft-hero__text { position: static; padding-top: 28px; }
-}
-@media (min-width: 700px) and (max-width: 899px) {
-  .tr .ft-hero:not(.is-film) .ft-hero__stage { height: auto; aspect-ratio: 16 / 9; }
+  .tr .ft-hero h1 { font-size: clamp(44px, 16vw, 94px); }
 }
 
 /* Text beside media gets five columns on both sides, about 60 characters a line. */

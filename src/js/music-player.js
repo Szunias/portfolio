@@ -106,7 +106,6 @@
         (track.dataset.artKind === 'genuine' && track.dataset.art);
       still.hidden = !src;
       if (src) {
-        still.classList.toggle('is-cover', !track.dataset.page);
         still.src = src;
       }
     }
@@ -401,6 +400,7 @@
     const action = playing ? 'Pause' : (hasPlaybackError ? 'Retry' : 'Play');
 
     bar.classList.toggle('is-playing', playing);
+    setText('action', action);
     roleAll('play-icon').forEach(icon => {
       icon.innerHTML = playing
         ? '<rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect>'
@@ -431,12 +431,15 @@
     renderQueue();
   }
 
+  // The arm pivots toward the run-out groove as playback advances.
+  const arm = role('arm');
   function updateProgress() {
     const duration = audio.duration;
     const hasDuration = Number.isFinite(duration) && duration > 0;
     // Catalog lengths use the nearest second; elapsed time counts completed seconds.
     const total = format(Math.round(duration));
     const percent = hasDuration ? clamp(audio.currentTime / duration * 100, 0, 100) : 0;
+    if (arm) arm.style.setProperty('--travel', (percent * 0.19) + 'deg');
     setStyle('progress-fill', 'width', percent + '%');
     setText('current-time', format(audio.currentTime));
     if (hasDuration) setText('total-time', total);
@@ -506,6 +509,7 @@
   }
 
   function resetTimeline() {
+    if (arm) arm.style.removeProperty('--travel');
     setStyle('progress-fill', 'width', '0%');
     setStyle('progress-buffer', 'width', '0%');
     setText('current-time', '0:00');
@@ -585,6 +589,7 @@
     roleAll('name').forEach(el => {
       el.textContent = name;
       el.classList.toggle('is-long', name.length > 12);
+      el.classList.toggle('is-medium', name.length > 8 && name.length <= 12);
     });
     showText('note', displayNote(track));
     showText('about', track.dataset.about || displayNote(track));
@@ -741,14 +746,16 @@
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'now-playing__queue-row';
-      button.setAttribute('aria-label', ['Play', displayName(track), track.dataset.duration].filter(Boolean).join(' '));
+      const action = document.createElement('span');
+      action.className = 'music-action';
+      action.textContent = 'Play';
       const name = document.createElement('span');
       name.className = 'now-playing__queue-name';
       name.textContent = displayName(track);
       const time = document.createElement('span');
       time.className = 'now-playing__queue-time';
       time.textContent = track.dataset.duration || '';
-      button.append(name, time);
+      button.append(name, time, action);
       button.addEventListener('click', () => playOrderPos(orderPos + 1 + offset, true));
       item.append(button);
       list.append(item);

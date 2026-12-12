@@ -120,21 +120,18 @@ module.exports = {
       slug: 'music',
       layout: 'music',
       musicCatalog: 'default',
-      // The meter bridge stage with no cover art: music-library builds the
-      // spines and the sketch notebook; music-player owns the shared audio
-      // element and writes the selection; music-visualizer reads that
-      // element after the player is initialized.
+      // The sleeve, record and live analyser share one player and catalogue.
       css: ['music', 'music-stage', 'portfolio'],
       js: ['prefetch', 'colophon-clock', 'music-library', 'music-player', 'music-visualizer', 'page-motion'],
       title: 'Film & Animation Music | Igor Szuniewicz',
       // Keep the summary independent of track counts, which change with releases.
       description: 'Listen to Igor Szuniewicz’s scores for short films and animations, plus covers, remixes and sketches: selected pieces and the full archive.',
       canonical: `${SITE}/music.html`,
-      ogImage: `${SITE}/assets/music/music-og-1200x630.webp`,
-      ogImageAlt: 'The Music page of Igor Szuniewicz: the set list and the meter bridge lit by a playing piece',
+      ogImage: `${SITE}/assets/music/music-vinyl-1200x630.jpg`,
+      ogImageAlt: 'Walter by Igor Szuniewicz, shown on a turntable with a still from the animated film on the record label.',
       ogImageWidth: 1200,
       ogImageHeight: 630,
-      ogImageType: 'image/webp',
+      ogImageType: 'image/jpeg',
       // Cover thumbs and full-size artwork are discovered from the data-thumb
       // and data-art attributes in the page, so they need no manual list here.
     },

@@ -1,17 +1,48 @@
-/* Two sound redesigns: page-owned styles, loaded only on sounddesign.html after feature.css.
-   The palette is sampled from the two clips: the Baldur's Gate 3 tavern shadow for the page,
-   the God of War rock in shade for the fight's band, the blue night of the spells for theirs,
-   and the Ice Storm highlight for cues and the filled buttons. */
 :root {
-  --ft-bg: #0b0f15;
-  --ft-band: #1d1917;
-  --ft-band-2: #101a26;
-  --ft-ink: #eef1f4;
-  --ft-ink-2: #cdd3d9;
-  --ft-ink-3: #a6afb8;
-  --ft-head: #eef1f4;
-  --ft-accent: #8fc3ec;
-  --ft-accent-ink: #07090c;
+  --ft-bg: #f5f1e7;
+  --ft-band: #ece0d6;
+  --ft-band-2: #dce5eb;
+  --ft-ink: #1b1b19;
+  --ft-ink-2: #3d3c37;
+  --ft-ink-3: #54524b;
+  --ft-head: var(--ft-ink);
+  --ft-accent: #813723;
+  --ft-accent-ink: #fffcf4;
+}
+
+.sd .ft-hero h1 { font-size: clamp(58px, 6.6vw, 96px); text-wrap: balance; }
+/* The moving fight is on the left. Keep its pause switch on the same side. */
+.sd .ft-hero__stage .ft-toggle { left: 14px; right: auto; }
+.sd .ft-hero__stage .sd-spells {
+  position: absolute;
+  inset: 0 0 auto auto;
+  width: 63%;
+  height: 159%;
+  object-position: 32% 0%;
+  clip-path: polygon(43% 0, 100% 0, 100% 63%, 0 63%);
+}
+.sd .ft-hero:not(.is-film) .ft-hero__stage::after {
+  content: "";
+  background: var(--ft-bg);
+  clip-path: polygon(63% 0, 65% 0, 38% 100%, 36% 100%);
+}
+.sd .ft-hero:not(.is-film) video { width: 65%; object-position: 53% 50%; }
+.sd .ft-band--alt { --ft-accent: #225270; }
+.sd .ft-head::before {
+  content: "";
+  display: inline-block;
+  vertical-align: -.04em;
+  margin-inline: .16em .44em;
+  height: .7em;
+  width: .12em;
+  transform: skewX(-25deg);
+  background: var(--ft-accent);
+}
+.sd .ft-band--alt .ft-head::before { box-shadow: .2em 0 var(--ft-accent); margin-right: .64em; }
+.sd .sd-chapters .ft-cue::before,
+.sd .sd-chapters .ft-cue b { color: var(--ft-accent); }
+@media (max-width: 899px) {
+  .sd .ft-hero h1 { font-size: clamp(46px, 12.5vw, 78px); }
 }
 
 /* Each game is one row: its picture on one side, the words and the cues beside it. */
@@ -57,7 +88,6 @@
 @media (max-width: 699px) {
   /* The clip is shot from above with the game's interface at its edges; the loop shows its middle. */
   .sd .sd-stage:not(.is-film) { aspect-ratio: 4 / 3; }
-  .ft-hero .ft-hero__stage > video { object-position: 62% 50%; }
 }
 
 /* The two clips meet edge to edge: the band's colour changes with the game. */

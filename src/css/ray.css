@@ -1,22 +1,28 @@
-/* Ray: page-owned styles, loaded only on ray.html after feature.css.
-   The palette is sampled from the film: the blue-black of the cave (#151821 at 0:09)
-   for the page and the opening band, the warm dark of the lit scenes (#5b5048 at 1:26,
-   darkened) for the credits, and the white of the light beams for heads and the button. */
 :root {
-  --ft-bg: #0c0d12;
-  --ft-band: #141925;
-  --ft-band-2: #221d1a;
-  --ft-ink: #eef0f5;
-  --ft-ink-2: #cdd1dc;
-  --ft-ink-3: #a5abbc;
-  --ft-head: #efeae3;
-  --ft-accent: #e8e3dc;
-  --ft-accent-ink: #0c0d12;
+  --ft-bg: #f5f1e7;
+  --ft-band: #f3e5ca;
+  --ft-band-2: #ebe6dc;
+  --ft-ink: #1b1b19;
+  --ft-ink-2: #3d3c37;
+  --ft-ink-3: #54524b;
+  --ft-head: var(--ft-ink);
+  --ft-accent: #94382c;
+  --ft-accent-ink: #fffcf4;
 }
-.ray .ft-band--alt { --ft-ink-2: #d8d0c8; --ft-ink-3: #b3aaa1; }
 
-/* "Ray" is one short word: it can stand a little larger than the shared title. */
-.ray .ft-hero h1 { font-size: clamp(64px, 8.4vw, 124px); line-height: .88; }
+/* Staggered ink plates echo the slant of the lettering in the credits. */
+.ray .ft-hero h1 {
+  font: italic 700 clamp(120px, 12vw, 180px)/.86 Georgia, 'Times New Roman', serif;
+  letter-spacing: -.075em;
+  margin: 0 .1em .33em 0;
+  text-shadow: .018em .024em #f4b545, .035em .05em #d96933, .05em .076em var(--ft-accent);
+}
+.ray .ft-hero:not(.is-film) .ft-hero__stage {
+  box-shadow: 0 4px #f4b545, 0 8px #d96933, 0 12px var(--ft-accent);
+}
+@media (max-width: 899px) {
+  .ray .ft-hero h1 { font-size: clamp(90px, 25vw, 120px); margin-top: 10px; }
+}
 
 /* ---------- The scenes: one row under the deck, each still plays the film from where it appears ---------- */
 .ray-scenes {
@@ -49,8 +55,8 @@
   letter-spacing: -.012em;
   white-space: normal;
 }
-.ray-scene .ft-cue::before { align-self: center; color: var(--ft-head); }
-.ray-scene .ft-cue b { color: var(--ft-head); font: 600 14px/1.4 var(--f-mono); letter-spacing: 0; }
+.ray-scene .ft-cue::before { align-self: center; color: var(--ft-accent); }
+.ray-scene .ft-cue b { color: var(--ft-accent); font: 600 14px/1.4 var(--f-mono); letter-spacing: 0; }
 .ray-scene:hover .ft-cue { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .18em; text-decoration-color: var(--ft-accent); }
 
 /* ---------- Media beside text: the picture takes half the page, the text the other half (from 900px, where the shared rows still stack) ---------- */
@@ -75,7 +81,7 @@
   min-height: 46px;
   padding: 0 18px 0 16px;
   border: 0;
-  border-radius: 6px;
+  border-radius: 48px;
   background: var(--ft-accent);
   color: var(--ft-accent-ink);
   font: 600 16px/1 var(--f-display);

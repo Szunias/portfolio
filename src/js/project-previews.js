@@ -4,6 +4,7 @@
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   const fine = window.matchMedia('(hover: hover) and (pointer: fine)');
   const cards = Array.from(document.querySelectorAll('.wcard')).filter(card => card.querySelector('[data-card-preview]'));
+  const cardLink = card => card.querySelector('.prow--featured') || card;
   const connection = navigator.connection;
   let current = null;
   let pending = 0;
@@ -52,17 +53,17 @@
       if (fine.matches && event.pointerType !== 'touch') queue(card);
     });
     card.addEventListener('pointerleave', () => {
-      if (current === card && !card.matches(':focus-visible')) stop();
+      if (current === card && !cardLink(card).matches(':focus-visible')) stop();
     });
-    card.addEventListener('focus', () => { if (card.matches(':focus-visible')) queue(card); });
-    card.addEventListener('blur', () => { if (current === card) stop(); });
+    cardLink(card).addEventListener('focus', () => { if (cardLink(card).matches(':focus-visible')) queue(card); });
+    cardLink(card).addEventListener('blur', () => { if (current === card) stop(); });
   });
 
   if ('IntersectionObserver' in window) {
     const observer = new IntersectionObserver(entries => {
       entries.forEach(entry => {
         if (!entry.isIntersecting && entry.target === current) stop();
-        else if (entry.isIntersecting && !current && entry.target.matches(':focus-visible')) queue(entry.target);
+        else if (entry.isIntersecting && !current && cardLink(entry.target).matches(':focus-visible')) queue(entry.target);
       });
     });
     cards.forEach(card => observer.observe(card));

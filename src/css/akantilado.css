@@ -1,19 +1,26 @@
-/* Akantilado: page-owned styles, loaded only on akantilado.html after feature.css.
-   The palette is sampled from the film's frames: the near-black of the jungle's
-   shadows for the page, the dark moss of the canopy for the first band, the plum of
-   the fur shadows for the cats, and the magenta of the pink cat's fur, lifted, for
-   heads, rules and the one filled button. The gold of the fur and of the filigree
-   ball stays in the pictures. */
 :root {
-  --ft-bg: #110e0b;
-  --ft-band: #1b1c10;
-  --ft-band-2: #26131b;
-  --ft-ink: #f5efe9;
-  --ft-ink-2: #dad1c9;
-  --ft-ink-3: #b4aaa1;
-  --ft-head: #f6dfee;
-  --ft-accent: #e29acf;
-  --ft-accent-ink: #1a0d16;
+  --ft-bg: #f5f1e7;
+  --ft-band: #e8ead9;
+  --ft-band-2: #efe3dc;
+  --ft-ink: #1b1b19;
+  --ft-ink-2: #3d3c37;
+  --ft-ink-3: #54524b;
+  --ft-head: var(--ft-ink);
+  --ft-accent: #842957;
+  --ft-accent-ink: #fffcf4;
+}
+
+.ak .ak-ball { width: clamp(150px, 14vw, 210px); margin-bottom: 16px; }
+.ak .ft-hero h1 { font-size: clamp(58px, 7.5vw, 110px); }
+.ak .ft-hero:not(.is-film) .ft-hero__stage { border-radius: 49% / 50%; }
+.ak .ft-hero + .ft-sec { padding-top: 0; }
+.ak .ak-jungle { margin-top: var(--ft-space); padding-bottom: var(--ft-space); background: var(--ft-band); }
+.ak .ak-cats { margin-top: 0; }
+.ak-cats figure .ft-cap { border-left: 3px solid #b85612; padding-left: 12px; }
+.ak-cats figure + figure .ft-cap { border-color: #ad4375; }
+@media (max-width: 899px) {
+  .ak .ft-hero h1 { font-size: clamp(48px, 16vw, 90px); }
+  .ak .ak-ball { margin-bottom: 12px; }
 }
 
 /* The wide shot is the darkest frame; lifted so both cats read at phone width. */
@@ -50,8 +57,4 @@
 /* "Watch the film (1:11)" stays on one line on the narrowest phones. */
 @media (max-width: 359px) {
   .ak .ft-watch { gap: 10px; padding-inline: 14px 12px; font-size: 16px; }
-}
-/* On a tablet the role line crosses the bright sky, so the left fade is wider. */
-@media (min-width: 700px) and (max-width: 1099px) {
-  .ak .ft-hero__stage::after { background: linear-gradient(90deg, color-mix(in srgb, var(--ft-fade) 88%, transparent) 0%, color-mix(in srgb, var(--ft-fade) 60%, transparent) 55%, transparent 85%), linear-gradient(0deg, var(--ft-fade) 0%, transparent 25%); }
 }

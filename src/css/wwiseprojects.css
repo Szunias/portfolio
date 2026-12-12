@@ -1,29 +1,61 @@
-/* Three Wwise exercises: page-owned styles, loaded only on wwiseprojects.html after feature.css.
-   The palette is sampled from the three games: the plum of the hills in Boney Boogaloo for
-   the page, its magenta night sky for the opening band, the red stomach wall of Stomach Aches
-   for the last band, and the pale green of Boney's moon for the one filled button. Each
-   section's heads and rules take that game's object colour from the Ellen exercise's Wwise
-   capture (old/public/wwiseprojectsinfo/ellen/interactivemusichierrarchy.png): purple,
-   green and red, lifted for contrast on the dark grounds. */
+/* Wwise object colours carry through to each exercise and its place on the cover. */
 :root {
-  --ft-bg: #110c11;
-  --ft-band: #2a0f26;
-  --ft-band-2: #2a0d0f;
-  --ft-ink: #f4eef2;
-  --ft-ink-2: #dbd1d8;
-  --ft-ink-3: #b8acb4;
-  --ft-head: #f4eef2;
-  --ft-accent: #c6dccd;
-  --ft-accent-ink: #10130f;
+  --ft-bg: #f5f1e7;
+  --ft-band: #eee2e9;
+  --ft-band-2: #efdfdb;
+  --ft-head: #191915;
+  --ft-ink: #23221f;
+  --ft-ink-2: #3e3d38;
+  --ft-ink-3: #54534c;
+  --ft-accent: #623963;
+  --ft-accent-ink: #fffaf1;
   --ww-wire: color-mix(in srgb, var(--ft-ink) 24%, transparent);
-  --w-purple: #6a4ac6;  /* object colours as captured, one step lighter */
-  --w-green: #26902d;
-  --w-red: #ad3033;
+  --w-purple: #623963;
+  --w-green: #31602e;
+  --w-red: #942a30;
 }
 
-.ww-boney { --ft-head: #f1d6ee; --ft-accent: #cf9be8; }
-.ww-ellen { --ft-head: #e2e9c8; --ft-accent: #9ad694; }
-.ww-stomach { --ft-head: #f8d4d0; --ft-accent: #f0909c; }
+.ww-boney { --ft-accent: var(--w-purple); }
+.ww-ellen { --ft-accent: var(--w-green); }
+.ww-stomach { --ft-accent: var(--w-red); }
+.ww .ft-head { color: var(--ft-accent); }
+
+/* Three sheets in the object colours, the first exercise on top. */
+.ww .ft-hero:not(.is-film) .ft-hero__stage {
+  width: 92%;
+  justify-self: center;
+  aspect-ratio: 1.65;
+  overflow: visible;
+  isolation: isolate;
+  transform: rotate(-2.2deg);
+  background: transparent;
+}
+.ww .ft-hero:not(.is-film) .ft-hero__stage::before,
+.ww .ft-hero:not(.is-film) .ft-hero__stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--w-green);
+  box-shadow: 2px 5px 12px #362b2140;
+  transform: rotate(4deg);
+}
+.ww .ft-hero:not(.is-film) .ft-hero__stage::after {
+  z-index: -2;
+  background: var(--w-red);
+  transform: rotate(8deg);
+}
+.ww .ft-hero__stage [data-poster-loop] {
+  padding: 1.7% 1.7% 4.4%;
+  background: var(--w-purple);
+  box-shadow: 1px 3px 4px #2a101953;
+}
+.ww .ft-hero__stage .ft-toggle { right: 5%; bottom: 12%; }
+.ww .ft-hero h1 { font-size: clamp(58px, 6.7vw, 100px); }
+@media (max-width: 899px) {
+  .ww .ft-hero:not(.is-film) { padding-top: 44px; gap: 44px; }
+  .ww .ft-hero h1 { font-size: clamp(42px, 14vw, 76px); text-wrap: balance; }
+}
 
 /* ---------- The exercise's music hierarchy, retyped from the capture ---------- */
 .ww-tree > .ww-wtree {
@@ -78,7 +110,7 @@
   color: var(--ft-ink-2);
   font-size: 15px;
   line-height: 1.5;
-  text-shadow: 0 1px 14px rgba(0, 0, 0, .6);
+  text-wrap: balance;
 }
 
 /* Bands close at the section spacing, not at poster depth. */
@@ -113,11 +145,6 @@
   .ww-tree > .ww-wtree { font-size: 13px; padding-inline: 20px; }
 }
 @media (max-width: 699px) {
-  /* Let the full recording link fit below the still on short phones. */
-  .ww .ft-hero:not(.is-film) .ft-hero__stage { height: clamp(150px, 100svh - 414px, 75vw); aspect-ratio: auto; }
-  .ww .ft-hero:not(.is-film) .ft-hero__stage::after { background: linear-gradient(0deg, var(--ft-fade) 0%, transparent 26%); }
-  .ww .ft-hero__stage > video { object-position: 55% 50%; }
-  .ww .ft-hero:not(.is-film) .ft-hero__text { position: static; padding-top: 6px; padding-bottom: 12px; }
   .ww-ellen__text { grid-column: content; }
   /* Edge to edge like the other pictures, so the longest names stay on one line. */
   .ww-ellen__shot,

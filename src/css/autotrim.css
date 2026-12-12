@@ -1,25 +1,14 @@
-/* AutoTrim Exporter: page-owned styles, loaded only on autotrim.html after feature.css.
-   The palette is the tool's own window, sampled from the v3.4.3 captures: the slate
-   chrome #101319 as the page, so the window sits on its own colour; the panel slate
-   for the opening band; the indigo of a selected button for the release band; and
-   the periwinkle of selected text (WAV, 48 kHz) for controls. The captures' amber
-   warning text is not used.
-
-   The hero is the tool, not footage: the title and links on the left, the Export
-   window beside them. Watch turns the window into the interface tour in place, at
-   the same size and shape. Every capture sits beside its text, so each section is
-   about one screen; on a phone everything stacks and the hero window shows whole
-   at the page width, and opens full size on a tap. */
+/* The screenshot sits above the three edit lanes of a single hit. */
 :root {
-  --ft-bg: #101319;
-  --ft-band: #1b1f26;
-  --ft-band-2: #292f49;
-  --ft-ink: #eceef2;
-  --ft-ink-2: #c3c8d4;
-  --ft-ink-3: #a3a9b8;
-  --ft-head: #eceef2;
-  --ft-accent: #96a2ff;
-  --ft-accent-ink: #101319;
+  --ft-bg: #f5f1e7;
+  --ft-band: #eae8ef;
+  --ft-band-2: #e4e6f0;
+  --ft-ink: #1b1b19;
+  --ft-ink-2: #393933;
+  --ft-ink-3: #53534d;
+  --ft-head: #1b1b19;
+  --ft-accent: #443f93;
+  --ft-accent-ink: #fffcf4;
 }
 
 /* Section heads sit beside the captures, so they are set a step below the shared scale. */
@@ -34,9 +23,9 @@
 .at .ft-hero {
   --ft-fade: var(--ft-bg);
   display: grid;
-  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
   align-items: center;
-  gap: 32px var(--ft-gap);
+  gap: 32px 5%;
   padding: clamp(32px, 4vw, 56px) max(var(--page-gutter), calc((100% - var(--page-max)) / 2)) clamp(40px, 4.4vw, 64px);
 }
 .at .ft-hero__text {
@@ -46,11 +35,11 @@
 }
 .at .ft-hero h1 {
   margin-bottom: 20px;
-  font-size: clamp(40px, 4.4vw, 64px);
+  font-size: clamp(56px, 7.3vw, 116px);
   line-height: .98;
   text-shadow: none;
 }
-.at .ft-hero__who { margin: 0 0 28px; text-shadow: none; }
+.at .ft-hero__who { margin: 0 0 28px; font: 400 clamp(17px, 1.33vw, 20px)/1.52 var(--f-body); text-shadow: none; }
 .at .ft-hero__acts { flex-direction: column; align-items: flex-start; gap: 6px; }
 .at .ft-hero__acts .ft-watch { margin-bottom: 10px; }
 .at-facts {
@@ -157,8 +146,43 @@
   .at .ft-hero { padding-top: 28px; gap: 28px; }
   .at .ft-hero__acts .ft-watch { margin-bottom: 8px; }
   /* The whole window edge to edge: a crop cut off the file names and looked like a fault. It opens full size on a tap. */
-  .at .ft-hero__stage { margin-inline: calc(-1 * var(--page-gutter)); }
+  .at .ft-hero__stage { margin-inline: 0; }
   .at .ft-hero.is-film .ft-hero__stage { justify-self: stretch; width: auto; height: auto; margin-inline: calc(-1 * var(--page-gutter)); }
   .at .ft-row--left > .ft-media,
   .at .ft-row--right > .ft-media { grid-column: content; }
 }
+
+/* Three layers of an impact, trimmed at the same edit points. */
+.at .ft-hero:not(.is-film) .at-window { box-shadow: 0 5px 9px #241d1233, 0 14px 28px #221f241f; }
+.at .ft-hero:not(.is-film) .ft-hero__stage::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 100%;
+  display: block;
+  width: 100%;
+  height: 22px;
+  margin-top: 20px;
+  background: repeating-linear-gradient(90deg, var(--ft-ink-3) 0 1px, transparent 1px 2%) 0 100% / 100% 6px no-repeat,
+              repeating-linear-gradient(90deg, var(--ft-ink-3) 0 1px, transparent 1px 10%) 0 100% / 100% 11px no-repeat;
+  border-bottom: 1px solid var(--ft-ink-3);
+}
+.at-edits { position: relative; display: grid; gap: 5px; background: var(--ft-band); }
+.at-edits::after {
+  content: "";
+  position: absolute;
+  inset: -14px 11% -6px 20%;
+  border-inline: 2px solid #aa3010;
+  background: #e5601b16;
+}
+.at-edits span {
+  display: block;
+  background: var(--ft-accent);
+  width: 69%;
+  height: clamp(12px, 1.3vw, 21px);
+  margin-left: 20%;
+  clip-path: polygon(0 40%, 1% 0, 2% 26%, 4% 5%, 6% 27%, 7% 3%, 10% 27%, 14% 20%, 18% 36%, 21% 15%, 26% 32%, 30% 20%, 38% 36%, 43% 27%, 49% 35%, 55% 21%, 61% 40%, 74% 33%, 82% 43%, 100% 48%, 100% 52%, 72% 58%, 60% 70%, 55% 63%, 50% 77%, 43% 63%, 39% 78%, 34% 72%, 29% 92%, 23% 64%, 18% 84%, 16% 75%, 10% 98%, 7% 70%, 5% 88%, 2% 73%, 1% 100%, 0 62%);
+}
+.at-edits span:nth-child(2) { width: 44%; background: #225b57; }
+.at-edits span:nth-child(3) { width: 54%; margin-left: 30%; background: #833919; }
+.at .is-film .at-edits { display: none; }
+@media (max-width: 899px) { .at .ft-hero h1 { font-size: clamp(40px, 11vw, 76px); } }

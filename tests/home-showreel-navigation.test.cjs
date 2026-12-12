@@ -54,7 +54,12 @@ test('homepage chapter controls match the delivered edit and precede the work li
 });
 
 test('each featured card has a concise name using its own visible title and action', () => {
-  const cards = [...page.matchAll(/<li><a class="wcard [^"]*prow--featured[^"]*" href="([a-z0-9-]+)\.html"([^>]*)>([\s\S]*?)<\/a><\/li>/g)];
+  const cards = [...page.matchAll(/<li><div class="wcard [^"]*">([\s\S]*?)<\/div><\/li>/g)].map(([, body]) => {
+    const link = body.match(/<a class="prow--featured" href="([a-z0-9-]+)\.html"([^>]*)>([\s\S]*?)<\/a>/);
+    assert.ok(link);
+    assert.doesNotMatch(link[3], /<p\b/, 'Keep project descriptions outside the action label');
+    return [link[0], link[1], link[2], body];
+  });
   assert.deepEqual(cards.map(([, slug]) => slug), [
     'hushabye', 'shadowframes', 'xrlabs', 'frankenstahl', 'transientica', 'dark-side-approaching', 'nottoday', 'ai-audio-research',
   ]);

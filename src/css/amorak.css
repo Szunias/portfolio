@@ -1,19 +1,33 @@
-/* Amorak: page-owned styles, loaded only on amorak.html after feature.css.
-   The palette is sampled from the film: the near-black of the basement, the
-   creature's gums (#250c0b) darkened for the voice band, the cold teal of the
-   basement walls (#11202b) for the second band, the bone grey of the title
-   card's letters for heads, and the moonlight on the floor for the controls. */
 :root {
+  --ft-bg: #f5f1e7;
+  --ft-band: #e2e6e3;
+  --ft-band-2: #e2ded7;
+  --ft-ink: #1b1b19;
+  --ft-ink-2: #3d3c37;
+  --ft-ink-3: #54524b;
+  --ft-head: var(--ft-ink);
+  --ft-accent: #365660;
+  --ft-accent-ink: #fffcf4;
+}
+
+/* Preserve the title's original transparency over the basement scene. */
+.am .ft-hero {
+  color: var(--ft-ink);
   --ft-bg: #07090b;
-  --ft-band: #1c0c0c;
-  --ft-band-2: #0c171c;
-  --ft-ink: #e8ecec;
-  --ft-ink-2: #c2ccce;
-  --ft-ink-3: #98a8ad;
-  --ft-head: #dfe3df;
-  --ft-accent: #8ec3d5;
-  --ft-accent-ink: #061014;
-  --am-trace: #8ec3d5;
+  --ft-band: #07090b;
+  --ft-ink: #f4f4ed;
+  --ft-accent: #b7d7de;
+  --ft-accent-ink: #091317;
+}
+.am .ft-hero__stage > video { object-position: 62% 50%; }
+.am .ft-hero.is-film .ft-hero__text { padding-bottom: 32px; }
+@media (min-width: 900px) {
+  .am .ft-hero:not(.is-film) {
+    margin: clamp(32px, 4vw, 64px) max(var(--page-gutter), calc((100% - var(--page-max)) / 2));
+  }
+  .am .ft-hero:not(.is-film) .ft-hero__stage { height: clamp(480px, 41vw, 610px); }
+  .am .ft-hero:not(.is-film) .ft-hero__text { padding-inline: 5%; }
+  .am .ft-hero__stage .ft-toggle { right: 24px; }
 }
 
 /* ---------- The film's title card as the heading ---------- */
@@ -30,9 +44,8 @@
   width: 100%;
   max-width: none;
   height: auto;
+  filter: brightness(1.35);
 }
-/* The roar sits right of centre; keep its jaws in the frame on narrow screens. */
-.am .ft-hero__stage > video { object-position: 62% 50%; }
 /* The creature's close-up is the darkest frame of the film; lifted so the teeth read. */
 .am .am-jaws { filter: brightness(1.3); }
 /* The cue keeps its full stop on the same line. */
@@ -56,8 +69,8 @@
   grid-template-columns: 32px minmax(0, 1fr);
   grid-template-areas: "head track" ". ticks";
   padding: 24px 24px 16px 0;
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--ft-ink) 4%, var(--ft-bg));
+  border-block: 1px solid var(--ft-ink);
+  background: var(--ft-bg);
 }
 .am .am-ears__head {
   grid-area: head;
@@ -69,6 +82,14 @@
   color: var(--ft-ink-2);
   font: 600 13px/1 var(--f-mono);
 }
+.am .am-ears__head span {
+  display: grid;
+  place-items: center;
+  width: 21px;
+  height: 21px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+}
 .am .am-ears__track { grid-area: track; position: relative; height: 150px; }
 .am .am-ears__svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .am .am-ears__tail { fill: color-mix(in srgb, var(--ft-ink) 4%, transparent); }
@@ -76,13 +97,13 @@
 .am .am-ears__mid { stroke: color-mix(in srgb, var(--ft-ink) 22%, transparent); stroke-width: 1; vector-effect: non-scaling-stroke; }
 .am .am-ears__line {
   fill: none;
-  stroke: var(--am-trace);
+  stroke: var(--ft-accent);
   stroke-width: 2;
   stroke-linejoin: round;
   stroke-linecap: round;
   vector-effect: non-scaling-stroke;
 }
-.am .am-ears__line--tail { stroke: var(--ft-ink-3); opacity: .55; }
+.am .am-ears__line--tail { stroke: var(--ft-ink-3); opacity: .78; }
 
 /* Labels sit on the panel's own colour so the line doesn't strike through them. */
 .am .am-ears__tail-label,
@@ -92,7 +113,7 @@
   padding: 2px 4px;
   margin-left: -4px;
   border-radius: 2px;
-  background: color-mix(in srgb, var(--ft-ink) 4%, var(--ft-bg));
+  background: var(--ft-bg);
   color: var(--ft-ink-2);
   font: 500 14px/1.2 var(--f-body);
   white-space: nowrap;
@@ -141,7 +162,15 @@
   .am .am-long { display: none; }
   .am .am-ears__panel { grid-template-columns: 24px minmax(0, 1fr); padding: 16px 14px 12px 0; }
   .am .am-ears__head,
-  .am .am-ears__track { height: 110px; }
+  .am .am-ears__head span {
+  display: grid;
+  place-items: center;
+  width: 21px;
+  height: 21px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+}
+.am .am-ears__track { height: 110px; }
   .am .am-ears__tail-label,
   .am .am-mark > span { font-size: 12.5px; }
   .am .am-ears__ticks span { font-size: 12px; }

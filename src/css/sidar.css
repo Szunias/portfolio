@@ -1,22 +1,35 @@
-/* SIDAR NULL: page-owned styles, loaded only on sidar.html after feature.css.
-   The palette is sampled from the Annex04 teaser: the near-black green of the scanned
-   corridor for the page, its dark green walls for the opening band, the olive of the
-   terminal desks for the Null band, and the pale green of the CRT text for heads,
-   cues and the one filled button. The red stays in the game's own logo. */
+/* The Annex04 terminals supply the green for the scan marks and controls. */
 :root {
-  --ft-bg: #070e0a;
-  --ft-band: #0f1c16;
-  --ft-band-2: #191b10;
-  --ft-ink: #ecefe5;
-  --ft-ink-2: #cbd3c6;
-  --ft-ink-3: #a3ad9e;
-  --ft-head: #e4eedb;
-  --ft-accent: #b4dcc0;
-  --ft-accent-ink: #07100b;
+  --ft-bg: #f5f1e7;
+  --ft-band: #e0e6da;
+  --ft-band-2: #e6e5d4;
+  --ft-head: #191915;
+  --ft-ink: #23221f;
+  --ft-ink-2: #3e3d38;
+  --ft-ink-3: #54534c;
+  --ft-accent: #23543e;
+  --ft-accent-ink: #fffaf1;
 }
 
-/* The logo is taller than it is wide, so it is set smaller than a wordmark would be. */
-.sd .ft-hero__logo { width: clamp(180px, 20vw, 300px); }
+/* The dots follow the scan pattern that appears on Annex04 surfaces. */
+.sd .ft-hero__logo { width: clamp(166px, 18vw, 255px); filter: brightness(.7); }
+.sd .ft-hero:not(.is-film) .ft-hero__stage {
+  aspect-ratio: 1.55;
+  padding-block: 11.3%;
+  overflow: visible;
+  background: radial-gradient(circle, var(--ft-accent) 1.2px, transparent 1.5px) center / 12px 12px;
+}
+.sd .ft-hero:not(.is-film) .ft-hero__stage::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  background: linear-gradient(var(--ft-bg), transparent 19% 81%, var(--ft-bg));
+}
+.sd .ft-hero__stage > [data-poster-loop] { position: relative; }
+.sd .ft-hero__stage .ft-toggle { right: 3%; bottom: 20%; }
+@media (max-width: 899px) {
+  .sd .ft-hero:not(.is-film) { gap: 14px; padding-top: 20px; }
+}
 
 /* ---------- Text beside media: five columns of text, the picture on the other six ---------- */
 @media (min-width: 1100px) {
@@ -60,10 +73,10 @@
   z-index: 1;
 }
 .sd .sd-film .yt-facade__launch:hover .ft-watch { opacity: .88; }
-.sd .sd-film .yt-facade__launch:focus-visible { outline: 2px solid var(--ft-accent); outline-offset: -4px; }
+.sd .sd-film .yt-facade__launch:focus-visible { outline: 2px solid var(--ft-accent-ink); outline-offset: -4px; }
 
 @media (max-width: 699px) {
-  .sd .ft-hero__logo { width: clamp(170px, 50vw, 220px); }
+  .sd .ft-hero__logo { width: clamp(128px, 37vw, 166px); }
   .sd .sd-steps { grid-template-columns: minmax(0, 1fr); gap: 24px; }
   .sd .sd-film .ft-watch { left: var(--page-gutter); bottom: 12px; min-height: 44px; padding: 0 16px 0 14px; font-size: 15px; }
 }

@@ -1,6 +1,4 @@
-/* Home sections and the 404 page. Hero styles live only in home-hero.css.
-   Shared public theme: portfolio.css. Keep section rules below scoped so the
-   opening waveform, typography and showreel retain their existing layout. */
+/* Shared page frame for home and 404. The opening monitor lives in home-hero.css. */
 
 *,
 *::before,
@@ -11,6 +9,7 @@
 }
 
 :root {
+  --home-serif: Georgia, "Times New Roman", serif;
   --bg: var(--c-bg-1);
   --ink: var(--c-ink);
   --muted: var(--c-ink-2);
@@ -96,56 +95,50 @@ a:focus-visible { outline: 2px solid var(--ice); outline-offset: 3px; }
 
 .content { position: relative; z-index: 10; display: block; }
 
-/* Card and tool facts: kind, when, tools. One quiet line in the body face,
-   so the page keeps mono capitals for timecodes and the 404 code only. */
 .wcard__meta,
 .prow__meta {
   color: var(--c-ink-3);
   font: 400 var(--t-s1)/1.6 var(--f-body);
 }
-.error-page__code {
-  font-family: var(--micro-data-font);
-  font-size: var(--micro-data-size);
-  letter-spacing: var(--micro-data-tr);
-  text-transform: uppercase;
-  color: var(--micro-data-ink);
-}
 
 /* Track colours, as in a DAW session: the frame stays neutral and colour
    appears only with a project. Each link carries the accent of the page it
    opens, copied from that page's own stylesheet; update both together. */
-.track-dark-side { --track: #9fd3b4; }
-.track-frankenstahl { --track: #ffb16b; }
-.track-hushabye { --track: #d6e8dc; }
-.track-shadowframes { --track: #d7d8db; }
-.track-sidar { --track: #b4dcc0; }
-.track-xrlabs { --track: #5ec8b6; }
-.track-transientica { --track: #3fe0cc; }
-.track-nottoday { --track: #f1e6c8; }
-.track-autotrim { --track: #96a2ff; --track-line: rgba(150,162,255,.45); }
-.track-audioq { --track: #f6ae48; }
-.track-mowik { --track: #60a5fa; }
-.track-ai-audio-research { --track: #c6d7a0; }
-.track-wwiseprojects { --track: #c6dccd; }
-.track-sounddesign { --track: #8fc3ec; }
-.track-amorak { --track: #8ec3d5; }
-.track-akantilado { --track: #e29acf; }
-.track-ray { --track: #e8e3dc; }
-.track-richter { --track: #b9cbd4; }
-.track-pausedeserve { --track: #fbe3de; }
-.track-ifmc { --track: #e6d9b8; }
+.track-dark-side { --track: #904020; }
+.track-frankenstahl { --track: #a33819; }
+.track-hushabye { --track: #345548; }
+.track-shadowframes { --track: #993622; }
+.track-sidar { --track: #23543e; }
+.track-xrlabs { --track: #155969; }
+.track-transientica { --track: #00645f; }
+.track-nottoday { --track: #213965; }
+.track-autotrim { --track: #443f93; }
+.track-audioq { --track: #92400e; }
+.track-mowik { --track: #1c5191; }
+.track-ai-audio-research { --track: #40542a; }
+.track-wwiseprojects { --track: #623963; }
+.track-sounddesign { --track: #813723; }
+.track-amorak { --track: #365660; }
+.track-akantilado { --track: #842957; }
+.track-ray { --track: #94382c; }
+.track-richter { --track: #374d5a; }
+.track-pausedeserve { --track: #992821; }
+.track-ifmc { --track: #2c5e65; }
 
-/* Section names sit on the section rung of the ladder, above every project
-   title, so the sections order the page. About and Contact step down one rung
-   so the address stays the largest line of the closing band. */
 .sec-title,
-.plist__group {
+.plist__group,
+.music-cta__body h2 {
   margin: 0;
   color: var(--ink);
-  font: 500 var(--t-t1)/var(--lh-t1) var(--f-display);
-  letter-spacing: -.035em;
+  font: 400 clamp(44px, 7.8vw, 116px)/1 var(--home-serif);
+  letter-spacing: -.06em;
 }
-.closing-band .sec-title { font-size: var(--t-t2); line-height: var(--lh-t2); letter-spacing: -.03em; }
+#work-title,
+.plist__group {
+  border-bottom: 2px solid currentColor;
+  padding-bottom: clamp(20px, 3vw, 36px);
+}
+.closing-band .sec-title { font-size: clamp(44px, 5vw, 72px); }
 
 /* Selected work: preserve the lead project and previews; read role before stack. */
 .panel {
@@ -156,19 +149,25 @@ a:focus-visible { outline: 2px solid var(--ice); outline-offset: 3px; }
 }
 
 /* About owns the next gap. Do not add bottom padding here as well. */
-.panel__inner { padding-block: 104px 0; }
+.panel__inner { padding-block: clamp(52px, 7vw, 100px) 0; }
 
 .wgrid {
   display: grid;
   grid-template-columns: minmax(0,1fr);
-  gap: 76px 32px;
-  margin: 56px 0 0;
-  padding: 0;
+  gap: clamp(48px, 6vw, 88px) 32px;
+  margin: clamp(28px, 4vw, 56px) 0 0;
   list-style: none;
+  counter-reset: work;
 }
-.wgrid > li { display: flex; min-width: 0; }
+.wgrid > li { display: flex; min-width: 0; counter-increment: work; }
 .wgrid > li > .wcard { width: 100%; }
+/* Keep the summary readable outside the link. Its pseudo-element gives
+   the complete project card the same pointer target as the action. */
+.wcard .prow--featured { width: fit-content; }
+.wcard .prow--featured::after { content: ""; position: absolute; inset: 0; z-index: 2; }
 .wcard {
+  position: relative;
+  isolation: isolate;
   display: grid;
   grid-template-columns: minmax(0,1fr);
   align-content: start;
@@ -179,21 +178,13 @@ a:focus-visible { outline: 2px solid var(--ice); outline-offset: 3px; }
   position: relative;
   aspect-ratio: 16 / 9;
   overflow: hidden;
-  background: var(--c-bg-0);
+  background: #10100f;
 }
 .wcard__media img {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
-}
-.wcard__media::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  border-radius: inherit;
-  box-shadow: var(--e-1),inset 0 -70px 70px -58px rgba(11,11,13,.92);
 }
 .wcard__media [data-card-preview] {
   position: absolute;
@@ -213,12 +204,40 @@ a:focus-visible { outline: 2px solid var(--ice); outline-offset: 3px; }
   min-width: 0;
 }
 .wcard__title {
-  font-family: var(--display);
-  font-size: var(--t-t2);
-  font-weight: 500;
-  line-height: var(--lh-t2);
-  letter-spacing: -.04em;
+  font: 500 clamp(28px, 3vw, 44px)/1.1 var(--display);
+  letter-spacing: -.045em;
+  text-wrap: balance;
   transition: color var(--dur) var(--ease);
+}
+.wcard__frame::before {
+  content: counter(work, decimal-leading-zero);
+  content: counter(work, decimal-leading-zero) / "";
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 0;
+  color: var(--c-bg-3);
+  background: var(--track);
+  padding: .5em .8em;
+  font: 500 clamp(13px, 1.15vw, 16px)/1 var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+.wcard__body small,
+.tool-feature__go,
+.music-cta__go {
+  display: inline-flex;
+  width: fit-content;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font: 500 16px/1.5 var(--body);
+}
+.wcard__body small span,
+.tool-feature__go span,
+.music-cta__go span,
+.closing__actions a span {
+  color: var(--c-accent);
+  font-size: 20px;
 }
 .wcard__desc {
   max-width: 46ch;
@@ -227,23 +246,17 @@ a:focus-visible { outline: 2px solid var(--ice); outline-offset: 3px; }
   line-height: 1.65;
   text-wrap: pretty;
 }
-.wcard:hover .wcard__title,
-.wcard:focus-visible .wcard__title {
+.wcard:is(:hover, :focus-within) .wcard__body small {
+  color: var(--track);
   text-decoration: underline;
-  text-decoration-color: var(--track,var(--ice));
-  text-decoration-thickness: 1px;
-  text-underline-offset: 6px;
+  text-underline-offset: .3em;
 }
-.wcard:active .wcard__title { color: var(--track,var(--ice)); }
-
-/* The lead's title sits on its frame, so the sentence becomes the caption,
-   and one line of what I made for the game fills the column beside it. The
-   column is centred on the picture in each lead card. */
+.wcard--lead .wcard__title { font-size: clamp(32px, 4.4vw, 68px); }
 .wcard--lead .wcard__body { align-self: center; gap: 16px; }
 .wcard--lead .wcard__desc {
-  max-width: 26ch;
+  max-width: 34ch;
   color: var(--c-ink);
-  font: 400 clamp(20px,1.75vw,25px)/1.45 var(--f-display);
+  font: 400 clamp(18px,1.55vw,22px)/1.45 var(--f-body);
   letter-spacing: -.012em;
 }
 .wcard--lead .wcard__built {
@@ -271,7 +284,7 @@ a:focus-visible { outline: 2px solid var(--ice); outline-offset: 3px; }
   display: block;
   width: min(100%, 450px);
   height: auto;
-  filter: brightness(1.38);
+  filter: brightness(.55) saturate(1.5);
 }
 .track-frankenstahl .wcard__desc { max-width: 33ch; }
 .track-frankenstahl .film-time {
@@ -282,62 +295,28 @@ a:focus-visible { outline: 2px solid var(--ice); outline-offset: 3px; }
   align-items: center;
   gap: 9px;
   color: #fff;
-  text-shadow: 0 1px 5px #000;
+  padding: 6px 9px;
+  background: #171615;
   font: 600 14px/1 var(--mono);
 }
 .track-frankenstahl .film-time::before {
   content: "";
   border-block: 5px solid transparent;
-  border-left: 8px solid var(--track);
+  border-left: 8px solid #ffb16b;
 }
 
-/* A card's picture has no mat or border: the frame of the footage is the
-   edge. Shadow Frames is the one exception, because a Polaroid is its motif. */
 .wcard__frame { position: relative; min-width: 0; }
 .wcard__media img { transition: opacity var(--dur) var(--ease); }
 .wcard:hover .wcard__media img,
-.wcard:focus-visible .wcard__media img { opacity: .88; }
-
-/* HUSHABYE: the nursery frame from the alpha film; the name sits on the dark door at its top left. */
-.wcard__frame--still .wcard__media::after { box-shadow: inset 0 150px 110px -70px rgba(8,9,9,.75); }
-.wcard__frame--still .wcard__title {
-  position: absolute;
-  top: 22px;
-  left: 24px;
-  z-index: 1;
-  color: #eef1ee;
-  font-size: clamp(30px,2.8vw,40px);
-  line-height: 1;
-  letter-spacing: .01em;
-}
-
-/* Shadow Frames: the name written under the picture, as on a Polaroid. */
-.wcard__frame--polaroid {
-  padding: 12px 12px 0;
-  border: 1px solid color-mix(in srgb,var(--track,var(--c-ink)) 22%,transparent);
-  background: var(--c-bg-2);
-  transition: border-color var(--dur) var(--ease);
-}
-.wcard:hover .wcard__frame--polaroid,
-.wcard:focus-visible .wcard__frame--polaroid { border-color: color-mix(in srgb,var(--track,var(--c-ink)) 50%,transparent); }
-.wcard__frame--polaroid .wcard__media { background: #0a0b0c; }
-.wcard__frame--polaroid .wcard__title {
-  padding: 20px 6px 24px;
-  color: #d3d5d8;
-  font-size: clamp(30px,2.8vw,40px);
-  line-height: 1;
-  letter-spacing: -.045em;
-}
+.wcard:focus-within .wcard__media img { opacity: .88; }
 
 /* Transientica: the three lane colours in its description. */
-.lane-kick { color: #ff5566; }
-.lane-snare { color: #7f9aff; }
-.lane-hat { color: #52e08f; }
+.lane-kick { color: #b9243b; }
+.lane-snare { color: #3449ac; }
+.lane-hat { color: #157343; }
 
 /* Not Today, Darling!: the name spelled in the game's letter tiles. */
 .tile-title { display: flex; align-items: center; min-height: 1.1em; }
-.wcard:hover .wcard__title.tile-title,
-.wcard:focus-visible .wcard__title.tile-title { text-decoration: none; }
 .tile-title__tiles { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 13px; }
 .tile-title__word { display: inline-flex; align-items: flex-end; gap: 3px; }
 .tile-title__word i {
@@ -351,7 +330,7 @@ a:focus-visible { outline: 2px solid var(--ice); outline-offset: 3px; }
   font: 700 16px/1 var(--f-display);
   font-style: normal;
   letter-spacing: 0;
-  box-shadow: 0 2px 0 #b3a47f,0 5px 10px rgba(0,0,0,.4);
+  box-shadow: 0 2px 0 #b3a47f,0 4px 8px rgba(59,43,12,.18);
   transform: rotate(var(--r,0deg));
   transition: box-shadow var(--dur) var(--ease);
 }
@@ -361,7 +340,7 @@ a:focus-visible { outline: 2px solid var(--ice); outline-offset: 3px; }
 .tile-title__word i:nth-child(4n + 4) { --r: 3deg; }
 .tile-title__word b { margin-left: 1px; color: var(--track); font: 700 26px/1 var(--f-display); }
 .wcard:hover .tile-title__word i,
-.wcard:focus-visible .tile-title__word i { box-shadow: 0 2px 0 var(--track),0 5px 10px rgba(0,0,0,.4); }
+.wcard:focus-within .tile-title__word i { box-shadow: 0 2px 0 var(--track),0 4px 8px rgba(59,43,12,.18); }
 
 @media (min-width: 640px) and (max-width: 999.98px) {
   .wcard {
@@ -379,6 +358,8 @@ a:focus-visible { outline: 2px solid var(--ice); outline-offset: 3px; }
     align-items: center;
     gap: 56px;
   }
+  .wgrid > li:nth-child(even) .wcard--lead { grid-template-columns: minmax(0,1fr) minmax(0,1.38fr); }
+  .wgrid > li:nth-child(even) .wcard--lead .wcard__frame { order: 1; }
   /* A card left alone at the end of the pairs takes the row, with its frame in
      the left column at the size of the cards above and its text in the right.
      Count only the paired cards; a full-width lead does not use either slot. */
@@ -397,7 +378,7 @@ a:focus-visible { outline: 2px solid var(--ice); outline-offset: 3px; }
   grid-template-columns: minmax(0,1fr);
   gap: 32px;
   margin: 0;
-  padding: 28px 0 0;
+  padding: clamp(28px, 4vw, 56px) 0 0;
   list-style: none;
 }
 .plist__rows > li { min-width: 0; }
@@ -413,7 +394,7 @@ a:focus-visible { outline: 2px solid var(--ice); outline-offset: 3px; }
 /* Set like a project card title, a rung below the section name. */
 .tool-feature__body h3 {
   margin: 0 0 16px;
-  font: 500 var(--t-t2)/var(--lh-t2) var(--display);
+  font: 500 clamp(32px, 3.9vw, 58px)/1.06 var(--display);
   letter-spacing: -.04em;
   transition: color var(--dur) var(--ease);
 }
@@ -427,19 +408,7 @@ a:focus-visible { outline: 2px solid var(--ice); outline-offset: 3px; }
 }
 .tool-feature__body .prow__meta { display: block; }
 .tool-feature__go,
-.music-cta__go {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 44px;
-  margin-top: 16px;
-  font: 500 14px/1.5 var(--body);
-  text-decoration: underline;
-  text-decoration-color: var(--c-line-3);
-  text-decoration-thickness: 1px;
-  text-underline-offset: 5px;
-  transition: color var(--dur) var(--ease),text-decoration-color var(--dur) var(--ease);
-}
+.music-cta__go { margin-top: 16px; }
 .tool-feature:hover h3,
 .tool-feature:focus-visible h3 { color: var(--track,var(--ice)); }
 .tool-feature:hover .tool-feature__go,
@@ -460,17 +429,14 @@ a:focus-visible { outline: 2px solid var(--ice); outline-offset: 3px; }
   aspect-ratio: 1680 / 1140;
   object-fit: contain;
   border: 1px solid var(--rule);
-  border-radius: var(--r-s);
-  background: var(--c-bg-0);
+  background: #0f1116;
   transition: border-color var(--dur) var(--ease);
 }
 .track-autotrim .tool-feature__media img {
-  border-color: rgba(150,162,255,.3);
-  background: #0f1116;
-  box-shadow: 0 30px 70px -40px rgba(0,0,0,.9);
+  box-shadow: 0 16px 36px -18px #3a28154a;
 }
 .tool-feature:hover .tool-feature__media img,
-.tool-feature:focus-visible .tool-feature__media img { border-color: var(--track-line,var(--rule-h)); }
+.tool-feature:focus-visible .tool-feature__media img { border-color: var(--track); }
 /* Supporting tools: a track-colour strip on top instead of a thumbnail. */
 .prow {
   display: grid;
@@ -486,7 +452,7 @@ a:focus-visible { outline: 2px solid var(--ice); outline-offset: 3px; }
 .prow h3 {
   display: flex;
   align-items: center;
-  font: 500 24px/1.2 var(--display);
+  font: 500 clamp(24px, 2.45vw, 36px)/1.2 var(--display);
   letter-spacing: -.035em;
   transition: color var(--dur) var(--ease);
 }
@@ -521,7 +487,6 @@ a:focus-visible { outline: 2px solid var(--ice); outline-offset: 3px; }
     grid-template-rows: subgrid;
     gap: 10px 18px;
   }
-  .prow h3 { font-size: 23px; }
 }
 
 /* The archive remains a native disclosure, with no extra filtering interface. */
@@ -594,15 +559,31 @@ a:focus-visible { outline: 2px solid var(--ice); outline-offset: 3px; }
   grid-template-columns: repeat(2,minmax(0,1fr));
   align-items: center;
   gap: 32px;
-  padding-top: 40px;
-  border-top: 1px solid var(--rule);
+  padding-top: clamp(32px, 5vw, 64px);
+  border-top: 2px solid var(--ink);
   color: var(--ink);
 }
 .music-cta__body { min-width: 0; }
 .music-cta__body h2 {
-  margin: 0 0 16px;
-  font: 500 var(--t-t1)/var(--lh-t1) var(--display);
-  letter-spacing: -.035em;
+  display: flex;
+  align-items: center;
+  gap: .22em;
+  margin-bottom: 20px;
+}
+/* The record is the Music mark here and replaces the zero on the 404. */
+.music-cta__body h2::before,
+.error-page__code span {
+  content: "";
+  display: inline-block;
+  flex: none;
+  width: .84em;
+  height: .84em;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, var(--c-bg-1) 3%, var(--press) 4% 24%, #121212 25% 26%, transparent 27%),
+    conic-gradient(from 25deg, transparent, #fff4 25deg, transparent 62deg 180deg, #fff4 205deg, transparent 242deg),
+    repeating-radial-gradient(circle, #151515 0 1px, #2c2b2b 1px 2px);
+  box-shadow: inset 0 0 0 1px #151515, 0 3px 4px #37220940;
 }
 .music-cta__body p {
   max-width: 38ch;
@@ -631,14 +612,14 @@ a:focus-visible { outline: 2px solid var(--ice); outline-offset: 3px; }
   line-height: 1.4;
 }
 .music-cta__name {
-  font: 500 16px/1.3 var(--body);
+  font: 500 clamp(18px, 2vw, 28px)/1.3 var(--display);
   letter-spacing: -.01em;
   color: var(--ink);
 }
 
 /* About and contact share one closing band. */
 .closing-band { display: grid; margin-top: 112px; }
-.closing-band::before { content: ""; grid-column: 1 / -1; border-top: 1px solid var(--rule); }
+.closing-band::before { content: ""; grid-column: 1 / -1; border-top: 2px solid var(--ink); }
 #about,
 #contact { padding-block: 64px 96px; }
 #about .sec-title { margin-bottom: 22px; }
@@ -680,58 +661,65 @@ a:focus-visible { outline: 2px solid var(--ice); outline-offset: 3px; }
   color: var(--muted);
   font: 500 14px/1.3 var(--f-body);
 }
-.closing__copy { padding: 0; border: 0; background: transparent; cursor: pointer; }
-.closing__actions a:hover,
-.closing__copy:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
+.closing__copy { padding: 0 20px; border: 0; border-radius: var(--r-pill); background: var(--c-ink); color: var(--c-bg-1); cursor: pointer; }
+.closing__actions a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
+.closing__copy:hover { background: var(--c-accent); }
 .closing__copy svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.5; }
 .closing__copy[hidden] { display: none; }
 .closing__status { min-height: 24px; margin-top: 12px; color: var(--ice); font-size: 13px; }
 
-/* The 404 shell shares the base typography, not the home composition. */
+/* The 404 puts the four routes within reach of the title. */
 .error-page {
-  min-height: calc(100svh - 150px);
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: flex-start;
-  padding-block: clamp(var(--s-8),18vh,210px) var(--s-7);
+  display: grid;
+  align-items: center;
+  gap: clamp(32px, 6vw, 100px);
+  padding-block: clamp(44px, 10vh, 132px);
 }
 .error-page__code {
-  margin: 0 0 18px;
-  font-family: var(--micro-data-font);
-  font-size: var(--micro-data-size);
-  letter-spacing: var(--micro-data-tr);
-  color: var(--micro-data-ink);
+  display: flex;
+  align-items: center;
+  gap: .04em;
+  margin-bottom: .14em;
+  color: var(--c-ink);
+  font: 500 clamp(112px, 32vw, 260px)/1 var(--display);
+  letter-spacing: -.025em;
 }
+.error-page__code span { color: transparent; font-size: .92em; }
 .error-page h1 {
-  margin: 0;
-  font-family: var(--display);
-  font-weight: 500;
-  font-size: var(--t-d2);
-  letter-spacing: -.035em;
-  line-height: var(--lh-d2);
+  font: 400 clamp(40px, 8vw, 80px)/1.04 var(--home-serif);
+  letter-spacing: -.06em;
 }
-.error-page > p:not(.error-page__code) { max-width: 54ch; margin: 28px 0 0; color: var(--muted); font-size: var(--t-b1); line-height: var(--lh-b1); }
-.error-routes { display: grid; margin-top: 40px; border-top: 1px solid var(--rule); }
+.error-page h1 + p {
+  margin-top: 16px;
+  color: var(--muted);
+  font-size: clamp(16px, 1.5vw, 20px);
+}
+.error-routes { display: grid; border-top: 2px solid var(--ink); }
 .error-routes a {
   display: grid;
-  gap: 3px;
-  align-content: center;
-  min-height: 44px;
-  padding: 18px var(--s-1) 20px;
+  grid-template-columns: 1fr auto;
+  gap: 4px 16px;
+  padding: 18px 0 20px;
   border-bottom: 1px solid var(--rule);
-  transition: background-color var(--dur) var(--ease);
 }
-.error-routes a:hover,
-.error-routes a:focus-visible { background-color: rgba(236,238,240,0.022); }
-.error-routes__name { color: var(--ink); font-family: var(--display); font-weight: 500; font-size: var(--t-t3); line-height: 1.3; letter-spacing: var(--tr-t3); transition: color var(--dur) var(--ease); }
-.error-routes a:hover .error-routes__name,
-.error-routes a:focus-visible .error-routes__name { color: var(--ice); }
-.error-routes__desc { max-width: 52ch; color: var(--faint); font-size: var(--t-s1); line-height: 1.5; transition: color var(--dur) var(--ease); }
-.error-routes a:hover .error-routes__desc,
-.error-routes a:focus-visible .error-routes__desc { color: var(--muted); }
-@media (min-width: 760px) {
-  .error-routes a { grid-template-columns: minmax(180px,.3fr) minmax(0,1fr); gap: 0 var(--s-5); align-items: baseline; }
+.error-routes a::after {
+  content: "→" / "";
+  grid-column: 2;
+  grid-row: 1 / 3;
+  align-self: center;
+  color: var(--c-accent);
+  font-size: 24px;
+}
+.error-routes__name {
+  font: 500 clamp(22px, 2vw, 30px)/1.2 var(--display);
+  letter-spacing: -.035em;
+}
+.error-routes a:is(:hover, :focus-visible) .error-routes__name { color: var(--ice); }
+.error-routes__desc { color: var(--muted); font-size: 15px; line-height: 1.5; text-wrap: pretty; }
+@media (min-width: 900px) {
+  .error-page { min-height: calc(100svh - 200px); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .error-page__code { font-size: clamp(56px, 18vw, 260px); }
+  .error-page h1 { font-size: clamp(32px, 5.4vw, 80px); }
 }
 
 /* From 1000px the project cards split the page into two equal columns. The
@@ -767,20 +755,12 @@ a:focus-visible { outline: 2px solid var(--ice); outline-offset: 3px; }
   .wcard__desc { line-height: 1.55; }
   .wcard--lead .wcard__desc { font-size: 19px; }
   .wcard--lead .wcard__built { font-size: 15px; line-height: 1.6; }
-  .sec-title,
-  .plist__group,
-  .music-cta__body h2 { font-size: var(--t-sv-t1); }
-  .closing-band .sec-title { font-size: var(--t-sv-t2); }
-  .wcard__frame--polaroid { padding: 9px 9px 0; }
-  .wcard__frame--polaroid .wcard__title { padding: 15px 4px 18px; font-size: var(--t-sv-t2); line-height: 1; }
-  .wcard__frame--still .wcard__title { top: 16px; left: 16px; font-size: var(--t-sv-t2); }
   .tile-title__tiles { gap: 8px 10px; }
   .tile-title__word i { width: 24px; height: 27px; font-size: 14px; }
   .tile-title__word b { font-size: 22px; }
   .plist { margin-top: 72px; }
   .plist__rows { gap: 28px; }
   .prow { gap: 8px 16px; }
-  .prow h3 { font-size: 23px; }
   .prow p { font-size: 14px; }
   .earlier-work summary { font-size: 18px; padding-block: 24px; }
   .earlier-work nav a { min-height: 62px; padding-block: 13px; }

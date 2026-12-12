@@ -1,20 +1,30 @@
-/* XR Labs: page-owned styles, loaded only on xrlabs.html after feature.css.
-   The palette is sampled from XR Labs' public footage: the near-black of the
-   hall floor for the page, its charcoal for the opening band, and the teal
-   aim line of the simulation view for the button, rules and focus. */
+/* The training hall, framed like the optics of a headset. */
 :root {
-  --ft-bg: #10100f;
-  --ft-band: #1f1e1b;
-  --ft-band-2: #29251f;
-  --ft-ink: #efede7;
-  --ft-ink-2: #d4d1c9;
-  --ft-ink-3: #afaca4;
-  --ft-head: #f1eee6;
-  --ft-accent: #5ec8b6;
-  --ft-accent-ink: #061210;
+  --ft-bg: #f5f1e7;
+  --ft-band: #e0e8e4;
+  --ft-band-2: #e7e4da;
+  --ft-head: #191915;
+  --ft-ink: #23221f;
+  --ft-ink-2: #3e3d38;
+  --ft-ink-3: #54534c;
+  --ft-accent: #155969;
+  --ft-accent-ink: #fffaf1;
 }
 
-/* The opening band ends closer to the next section than the shared band does. */
+/* The lens shape stays on the loop only, clear of the video controls. */
+.xr .ft-hero:not(.is-film) .ft-hero__stage {
+  aspect-ratio: 1.94;
+  padding: 2%;
+  border-radius: 20% 20% 24% 24% / 38% 38% 46% 46%;
+  background: linear-gradient(175deg, #494a49, #16181a 30%, #101216);
+  box-shadow: inset 0 2px 3px #ffffff61, 0 4px #26292e, 0 14px 18px -8px #24272b69;
+}
+.xr .ft-hero__stage [data-poster-loop] {
+  border-radius: 19% 19% 23% 23% / 37% 37% 45% 45%;
+  mask-image: radial-gradient(ellipse 10% 27% at 50% 108%, transparent 98%, black 100%);
+}
+.xr .ft-hero__stage .ft-toggle { right: 16%; bottom: 12%; }
+.xr .ft-hero__acts { gap: 16px; }
 .xr .ft-band { padding-bottom: clamp(56px, 6vw, 88px); }
 
 /* The hall-and-simulation still takes half the width; the text beside it gets a wider column. */
@@ -42,9 +52,7 @@
   color: var(--ft-ink-2);
   font-size: 15px;
   line-height: 1.4;
-  padding: 6px 10px;
-  border-radius: 6px;
-  background: rgba(11, 11, 13, .72);
+  text-wrap: pretty;
 }
 
 /* The requirement under the section head, set as body text. */

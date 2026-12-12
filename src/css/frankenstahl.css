@@ -1,32 +1,36 @@
 :root {
-  --ft-bg: #100e0d;
-  --ft-band: #1a1512;
-  --ft-ink: #fff3e4;
-  --ft-ink-2: #e2d5c9;
-  --ft-ink-3: #c1afa1;
-  --ft-head: #fff5eb;
-  --ft-accent: #ffb16b;
-  --ft-accent-ink: #201308;
+  --ft-bg: #f5f1e7;
+  --ft-band: #ebe3d5;
+  --ft-band-2: #f0eadc;
+  --ft-ink: #1b1b19;
+  --ft-ink-2: #3d3c37;
+  --ft-ink-3: #54524b;
+  --ft-head: var(--ft-ink);
+  --ft-accent: #a33819;
+  --ft-accent-ink: #fffcf4;
 }
 
-.frankenstahl .ft-hero__stage { background: #100c0a; }
-.frankenstahl .ft-hero:not(.is-film) .ft-hero__stage > img {
-  width: 76%;
-  margin-left: auto;
+/* The perforations belong to the still. Playback uses the whole frame. */
+.frankenstahl .ft-hero:not(.is-film) .ft-hero__stage {
+  --rail: clamp(16px, 2.2vw, 32px);
+  aspect-ratio: auto;
+  padding: var(--rail) 1.5%;
+  background: #211d18;
+  box-shadow: 0 12px 18px -12px #29160266;
 }
-.frankenstahl .ft-hero__stage::after {
-  background: linear-gradient(90deg, #100c0a 24%, #100c0adb 32%, transparent 61%),
-              linear-gradient(0deg, var(--ft-bg), transparent 16%);
+.frankenstahl .ft-hero:not(.is-film) .ft-hero__stage > img { height: auto; }
+.frankenstahl .ft-hero:not(.is-film) .ft-hero__stage::before,
+.frankenstahl .ft-hero:not(.is-film) .ft-hero__stage::after {
+  content: "";
+  position: absolute;
+  inset: auto 1.5% calc(var(--rail) * .29);
+  height: calc(var(--rail) * .42);
+  background: repeating-linear-gradient(90deg, transparent 0 1.25%, var(--ft-bg) 1.25% 3.75%, transparent 3.75% 5%);
 }
-.frankenstahl .ft-hero__text { align-items: flex-start; }
-.frankenstahl h1 img {
-  display: block;
-  width: min(45vw, 670px);
-  height: auto;
-  filter: brightness(1.38);
-}
-.frankenstahl .ft-hero__who { max-width: min(37ch, 38vw); text-wrap: pretty; }
+.frankenstahl .ft-hero:not(.is-film) .ft-hero__stage::before { top: calc(var(--rail) * .29); bottom: auto; }
+.frankenstahl h1 img { display: block; width: min(100%, 560px); height: auto; filter: brightness(.76); }
 .frankenstahl .ft-watch span { font: 600 14px/1 var(--f-mono); }
+
 .steel-credits { align-items: center; }
 .steel-credits > img { grid-column: content-start / c 7; display: block; width: 100%; height: auto; }
 .steel-credits > div { grid-column: c 8 / content-end; }
@@ -40,34 +44,34 @@
   .steel-credits > div { grid-column: c 6 / content-end; }
 }
 @media (max-width: 759px) {
-  .frankenstahl .ft-hero:not(.is-film) .ft-hero__stage { height: auto; aspect-ratio: 16 / 9; }
-  .frankenstahl .ft-hero:not(.is-film) .ft-hero__stage > img { width: 100%; }
-  .frankenstahl .ft-hero__stage::after { background: linear-gradient(0deg, var(--ft-bg), transparent 30%); }
-  .frankenstahl .ft-hero__text { position: static; background: var(--ft-bg); padding-block: 24px 36px; }
-  .frankenstahl h1 img { width: min(100%, 520px); }
-  .frankenstahl .ft-hero__who { max-width: 48ch; }
-  .frankenstahl .ft-hero__acts { width: 100%; }
   .steel-credits > img, .steel-credits > div { grid-column: content; }
 }
 
 .frankenstahl [hidden] { display: none; }
-@media (min-width: 760px) {
-  .frankenstahl .ft-hero:not(.is-film) .ft-hero__stage { height: clamp(450px, calc(100svh - var(--site-header-height) - 56px), 49vw); }
-}
 .frankenstahl .ft-watch::after {
   content: "";
   position: absolute;
   inset: 0;
   cursor: pointer;
 }
-.frankenstahl .ft-hero:not(.is-film):has(.ft-watch:hover) .ft-watch { background: #ffc48f; opacity: 1; }
+.frankenstahl .ft-hero:not(.is-film):has(.ft-watch:hover) .ft-watch { background: var(--ft-ink); opacity: 1; }
 .frankenstahl .ft-hero:not(.is-film) .ft-watch { position: static; }
-.frankenstahl .ft-hero:not(.is-film) .ft-hero__acts { position: static; }
-.frankenstahl .ft-hero:not(.is-film) .ft-hero__text { top: 0; bottom: 0; }
+
+/* Keep the mixer and session notes dark in normal and fullscreen playback. */
+.steel-player:has(.is-film), .film-mix {
+  color-scheme: dark;
+  --ft-ink: #fff3e4;
+  --ft-ink-2: #e2d5c9;
+  --ft-ink-3: #c1afa1;
+  --ft-accent: #ffb16b;
+  --ft-rule: #ffffff40;
+  color: var(--ft-ink);
+  background: #100d0b;
+}
+.frankenstahl .ft-hero.is-film { background: #100d0b; }
 .is-film + .film-mix { background: #171310; }
 .steel-player.is-ready .ft-hero:not(.is-film) + .film-mix { display: none; }
 .steel-player {
-  background: #100d0b;
   scroll-margin-top: var(--site-header-height);
 }
 .steel-player:fullscreen { display: flex; flex-direction: column; justify-content: center; background: #000; }
@@ -166,6 +170,16 @@
   .mix-duration { display: none; }
 }
 
+.steel-player:not(:has(.is-film)) + .steel-edit { padding-top: 16px; }
+.steel-takes { counter-reset: take; }
+.steel-take-text::before {
+  counter-increment: take;
+  content: counter(take, decimal-leading-zero);
+  display: block;
+  margin-bottom: 12px;
+  color: var(--ft-accent);
+  font: 600 16px/1 var(--f-mono);
+}
 .steel-take {
   display: grid;
   grid-template-columns: minmax(0, .85fr) minmax(0, 2fr);
@@ -187,7 +201,6 @@
   .steel-take-text p { max-width: 65ch; margin-bottom: 4px; }
 }
 @media (max-width: 759px) {
-  .frankenstahl .ft-hero__text { padding-block: 18px; }
   .frankenstahl .ft-hero__who { font-size: 17px; margin-bottom: 18px; }
   .steel-take { gap: 16px; }
 }

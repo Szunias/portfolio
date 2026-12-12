@@ -1,18 +1,13 @@
-/* IFMC: page-owned styles, loaded only on ifmc.html after feature.css.
-   The palette is sampled from the two films: the night blue of Walter's greenhouse
-   for the page and its band, the grey of June's hallway for the second band, and the
-   cream of Walter's hat for heads and controls. Each score's loudness trace takes its
-   film's light: the glowing seeds for Walter, the window light for When The Clapping Stops. */
 :root {
-  --ft-bg: #0c1216;
-  --ft-band: #13212a;
-  --ft-band-2: #1a1b1f;
-  --ft-ink: #f0eee8;
-  --ft-ink-2: #d4d7d6;
-  --ft-ink-3: #a9b2b6;
-  --ft-head: #ece2c9;
-  --ft-accent: #e6d9b8;
-  --ft-accent-ink: #13181b;
+  --ft-bg: #f5f1e7;
+  --ft-band: #e2eae4;
+  --ft-band-2: #ebe5da;
+  --ft-ink: #1b1b19;
+  --ft-ink-2: #3d3c37;
+  --ft-ink-3: #54524b;
+  --ft-head: var(--ft-ink);
+  --ft-accent: #2c5e65;
+  --ft-accent-ink: #fffcf4;
 }
 
 .ifmc .if-sr {
@@ -28,13 +23,11 @@
 }
 .ifmc .if-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
 
-.ifmc .ft-hero h1 { max-width: 12ch; text-wrap: balance; }
+.ifmc .ft-hero h1 { max-width: 16ch; font-size: clamp(42px, 4.7vw, 74px); line-height: .98; text-wrap: balance; }
 .ifmc .ft-hero__stage > video { object-position: 50% 60%; }
-/* The near-white seed heads pass behind the title, so this scrim is denser
-   than the shared one. */
-.ifmc .ft-hero__stage::after { background: linear-gradient(90deg, color-mix(in srgb, var(--ft-fade) 90%, transparent) 0%, color-mix(in srgb, var(--ft-fade) 72%, transparent) 52%, transparent 85%), linear-gradient(0deg, var(--ft-fade) 0%, transparent 25%); }
-@media (max-width: 699px) {
-  .ifmc .ft-hero__stage::after { background: linear-gradient(0deg, var(--ft-fade) 0%, color-mix(in srgb, var(--ft-fade) 78%, transparent) 30%, color-mix(in srgb, var(--ft-fade) 72%, transparent) 100%); }
+.ifmc .ft-hero:not(.is-film) .ft-hero__stage { border-radius: 50% 50% 0 0 / 68% 68% 0 0; }
+@media (max-width: 899px) {
+  .ifmc .ft-hero h1 { font-size: clamp(36px, 9.5vw, 58px); }
 }
 /* The two films sit on their two bands, edge to edge. */
 .ifmc .ft-band + .ft-band { margin-top: 0; }
@@ -57,8 +50,8 @@
   .ifmc .ft-row--right.if-pair > .ft-media { grid-row: auto; }
 }
 
-.if-film--walter { --film: #c4dce6; --film-dim: #4a6b7c; }
-.if-film--clap { --film: #dcdedb; --film-dim: #565a5f; }
+.if-film--walter { --film: #214e51; --film-dim: #739597; }
+.if-film--clap { --film: #7d341e; --film-dim: #a58670; --ft-accent: #7d341e; }
 
 /* ---------- The film on the band, played in place ---------- */
 /* The build writes the poster ratio inline as --shot-ar, so the ratio is set here directly. */
@@ -66,7 +59,7 @@
 .ifmc .if-screen .yt-facade__launch img { height: 100%; object-fit: cover; }
 .ifmc .if-screen .yt-facade.is-loaded { aspect-ratio: 16 / 9; max-height: calc(100svh - var(--anchor-offset, 100px)); margin-inline: auto; }
 .ifmc .if-screen .yt-facade__launch::after {
-  background: linear-gradient(0deg, color-mix(in srgb, var(--ft-band-2) 70%, transparent) 0%, transparent 34%);
+  background: linear-gradient(0deg, #101211b3 0%, transparent 34%);
 }
 .ifmc .if-screen .if-watch {
   position: absolute;
@@ -75,7 +68,7 @@
   z-index: 1;
 }
 .ifmc .if-screen .yt-facade__launch:hover .if-watch { opacity: .88; }
-.ifmc .if-screen .yt-facade__launch:focus-visible { outline: 2px solid var(--ft-accent); outline-offset: -4px; }
+.ifmc .if-screen .yt-facade__launch:focus-visible { outline: 2px solid var(--ft-bg); outline-offset: -4px; }
 
 /* ---------- The score: measured loudness of the published track ---------- */
 .ifmc .if-reel { --pos: 0; position: relative; }
@@ -148,7 +141,7 @@
   min-height: 48px;
   padding: 0 22px 0 18px;
   border: 1px solid var(--ft-accent);
-  border-radius: 6px;
+  border-radius: 48px;
   background: transparent;
   color: var(--ft-ink);
   font: 600 16px/1 var(--f-display);

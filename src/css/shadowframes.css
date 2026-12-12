@@ -1,37 +1,61 @@
-/* Shadow Frames: page-owned styles, loaded only on shadowframes.html after feature.css.
-   The palette is sampled from the game's black-and-white frames: the near-black of the
-   bar counter for the page, the stage's grey for the board band, its lit back wall for
-   the enemy band, and the silver of the candle wax for heads, the button and the pins.
-   The rest of this sheet is the investigation board (shadowframes.js): ten dark Polaroids
-   wired to the ProgressiveAmbience switch group. */
+/* The pinned prints take their warm whites and dark frames from the board. */
 :root {
-  --ft-bg: #0f0f11;
-  --ft-band: #19191b;
-  --ft-band-2: #202124;
-  --ft-ink: #ecedee;
-  --ft-ink-2: #c9cbcd;
-  --ft-ink-3: #a5a8ab;
-  --ft-head: #f4f4f2;
-  --ft-accent: #d7d8db;
-  --ft-accent-ink: #111214;
-  /* Polaroids are printed dark: graphite paper, silver ink. */
-  --sf-print: #222427;
-  --sf-print-edge: inset 0 1px 0 rgba(255, 255, 255, .06), 0 0 0 1px rgba(215, 216, 219, .16);
-  --sf-cork-hi: #2b2d30; /* the lit centre of the board in the game, darkened */
-  --sf-cork: #141517;
-  --sf-string: #5c6166;
+  --ft-bg: #f5f1e7;
+  --ft-band: #e5e3dd;
+  --ft-band-2: #e2e5e4;
+  --ft-head: #191915;
+  --ft-ink: #23221f;
+  --ft-ink-2: #3e3d38;
+  --ft-ink-3: #54534c;
+  --ft-accent: #993622;
+  --ft-accent-ink: #fffaf1;
+  --sf-print: #fffcf5;
+  --sf-string: #de7562;
   --sf-gap: clamp(8px, 1.3vw, 18px);
 }
 
+/* Pin through the white frame, clear of the actual photograph. */
+.sf .ft-hero:not(.is-film) .ft-hero__stage {
+  width: 94%;
+  justify-self: center;
+  aspect-ratio: 1.35;
+  padding: 3% 3% 10%;
+  background: var(--sf-print);
+  overflow: visible;
+  transform: rotate(2.4deg);
+  box-shadow: 0 1px 3px #201c1440, 0 9px 16px -6px #30261540;
+}
+.sf .ft-hero:not(.is-film) .ft-hero__stage::before,
+.sf-slot.is-pinned::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 30%, #ffb79b, #b83622 37%, #771a0e 69%, #3b130c);
+  box-shadow: 1px 3px 4px #2c130b8c;
+}
+.sf .ft-hero:not(.is-film) .ft-hero__stage::before {
+  top: 0;
+  left: 48%;
+  width: 3.2%;
+  aspect-ratio: 1;
+}
+.sf .ft-hero__stage .ft-toggle { right: 6%; bottom: max(8px, 3%); }
 .sf [data-image-zoom] img { cursor: zoom-in; }
 .sf .ft-hero h1 { max-width: 7ch; }
 
 /* ---------- The board ---------- */
 .sf-board {
+  --ft-ink: #fffaf0;
+  --ft-ink-2: #e2e0dc;
+  --ft-ink-3: #bfbfba;
+  --ft-head: #fffaf0;
+  --ft-accent: #ffd1b9;
+  --ft-accent-ink: #231917;
+  --ft-rule: #ffffff33;
   position: relative;
   padding: clamp(24px, 2.6vw, 36px) clamp(16px, 2.6vw, 40px) clamp(20px, 2.2vw, 30px);
   border-radius: 4px;
-  background: radial-gradient(80% 110% at 50% 0%, var(--sf-cork-hi), var(--sf-cork) 75%);
+  background: #212123;
   box-shadow: inset 0 0 0 1px rgba(236, 237, 238, .08);
   overflow: hidden;
 }
@@ -66,7 +90,7 @@
 .sf-slot.is-pinned .sf-slot__print {
   outline: 0;
   background: var(--sf-print);
-  box-shadow: var(--sf-print-edge), 0 12px 18px -12px #000;
+  box-shadow: 0 6px 12px -4px #000;
   transform: rotate(var(--tilt, -1.4deg));
 }
 .sf-slot.is-pinned .sf-slot__img { background: #070808; }
@@ -87,7 +111,7 @@
   border-radius: 50%;
   background: rgba(215, 216, 219, .18);
 }
-.sf-slot.is-pinned::after { background: #e9eaec; box-shadow: 0 2px 3px rgba(0, 0, 0, .7); }
+
 /* string from the previous pin to this one */
 .sf-slot.is-pinned + .sf-slot.is-pinned::before {
   content: "";
@@ -165,7 +189,7 @@
   min-height: 44px;
   padding: 0 18px;
   border: 1px solid color-mix(in srgb, var(--ft-ink) 42%, transparent);
-  border-radius: 6px;
+  border-radius: 32px;
   background: transparent;
   color: var(--ft-ink);
   font: 600 15px/1 var(--f-display);

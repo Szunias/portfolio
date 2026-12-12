@@ -78,7 +78,7 @@ The files in the page's `css` array follow in exactly that order.
   stay the shared base.
 - `music.css` owns the library (the published list of finished tracks and sketch
   notebook, and the review pages' cover shelf) and the player. `music-stage.css`
-  owns the listening stage: the film still and selected tracks of `music.html` and the cover
+  owns the listening stage: the turntable and selected tracks of `music.html` and the cover
   stage of the music-alt review page. `music-crate.css` and `music-reel.css` are
   review layouts.
 - `contact.css`, `contact-time.css` and `contact-wind.css` compose the public
@@ -152,7 +152,7 @@ A record's `title` is its key: selection, saved state and the lock screen use
 it unchanged. The optional `name`, `note`, `about` (the stage sentence) and
 `page` (the film page behind "Watch it with the film") are what the page,
 player bar and sheet show. `art-kind` classifies the cover art as `genuine`,
-`genuine?`, `ai?` or `ai`; music.html uses film stills, verified `genuine` covers or a CSS record. The lock screen shows
+`genuine?`, `ai?` or `ai`; music.html uses film stills or verified `genuine` covers on the record label. Other tracks keep a printed stripe. The lock screen shows
 one only when its kind starts with `genuine`, otherwise the track's gradient. Use
 `npm run inspect -- --file src/data/music-tracks.json` to find all consumers.
 
@@ -162,6 +162,14 @@ instance on `window`. It creates the existing library markup and formats track
 metadata; selection, filtering and event handlers stay in the player. Keep this
 order in `site.config.cjs`; the interaction tests execute each configured bundle.
 See [browser maintenance notes](../src/js/README.md) for state and async boundaries.
+
+The public pages and 404 use the light palette in `_tokens.css`. The noindex
+review variants retain dark controls and chrome. `chromeTokens` in `build.cjs`
+sets the layout theme, browser colour scheme and theme colour together.
+`feature.css` owns the shared print layout for the title and media. Each
+project stylesheet sets its ink and accent and builds the media frame.
+For Music, `music-player.js` maps elapsed playback to the tonearm. CSS keeps
+the label stationary and skips the arm travel with reduced motion enabled.
 
 The homepage's `[data-preview-video]` loops `assets/showreel-preview-hero.mp4` inside
 the showreel launch button at every viewport size. It observes reduced motion, data
@@ -178,7 +186,7 @@ transforms and hero opacity as projects cover the opening. It has no continuous
 drawing loop. Reduced motion uses normal document flow without the transforms.
 Coverage changes pause the thumbnail or close a completely covered full player.
 
-The music analyser overlays the lower edge of the selected still and reads the
+The music analyser sits next to Play and reads the
 existing audio element. It draws only during playback while the bridge or the
 playing row's level meter is visible, with reduced motion disabled; the public stage hides it at rest. Stopping the drawing loop must not interrupt audio output.
 

@@ -1,18 +1,14 @@
-/* AI Audio Research: page-owned styles, loaded only on ai-audio-research.html after feature.css.
-   The palette is sampled from the demo level: the near-black of the forest shadows, the olive
-   of the lit undergrowth for the opening band, the dark brick of the chapel interior for the
-   listening band, the pale stone of the chapel for heads and chart bars, and the sage of the
-   lit leaves for cues, the latency budget and the one filled button. */
+/* The demo and its latency chart share a time scale motif. */
 :root {
-  --ft-bg: #0f0e0b;
-  --ft-band: #1a1a10;
-  --ft-band-2: #261512;
-  --ft-ink: #f2eee6;
-  --ft-ink-2: #d7d0c3;
-  --ft-ink-3: #b2aa9b;
-  --ft-head: #ece2cf;
-  --ft-accent: #c6d7a0;
-  --ft-accent-ink: #151a0d;
+  --ft-bg: #f5f1e7;
+  --ft-band: #e8eada;
+  --ft-band-2: #eee1d4;
+  --ft-ink: #1b1b19;
+  --ft-ink-2: #393933;
+  --ft-ink-3: #53534d;
+  --ft-head: #1b1b19;
+  --ft-accent: #40542a;
+  --ft-accent-ink: #fffcf4;
 }
 
 /* Four chapters in the demo, four columns. */
@@ -343,3 +339,22 @@
   .ar .ft-hero__stage > video { object-position: 72% 50%; }
 }
 .ar .ar-nw { white-space: nowrap; }
+
+.ar .ft-hero--print h1 { font-size: clamp(54px, 6.7vw, 106px); }
+.ar .ft-hero--print:not(.is-film) .ft-hero__stage {
+  border-radius: 2px;
+  box-shadow: 0 0 0 8px #fcfaf4, 0 0 0 9px #20221940, 4px 12px 20px #312c201a;
+}
+.ar .ft-hero--print:not(.is-film) .ft-hero__stage::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 12px;
+  background: repeating-linear-gradient(90deg, #f8f6dd 0 1px, transparent 1px 5%) left bottom / 100% 6px no-repeat,
+              repeating-linear-gradient(90deg, #f8f6dd 0 2px, transparent 2px 25%);
+}
+.ar .ft-hero__stage .ft-toggle { bottom: 20px; }
+@media (max-width: 899px) {
+  .ar .ft-hero--print h1 { font-size: clamp(36px, 9.5vw, 62px); }
+  .ar .ft-hero__who { font-size: 16px; }
+}

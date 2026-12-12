@@ -1,21 +1,42 @@
-/* Pause & Deserve: page-owned styles, loaded only on pausedeserve.html after feature.css.
-   The palette is sampled from the trailer's corridor: the wall in shadow (#230001) under the
-   page, the lit wall (#520002) darkened for the band, and the near-white of the ceiling lamp
-   and the game's scratched lettering for heads, cues and the one filled button. */
+/* The trailer’s corridor red carries into the cue marks. */
 :root {
-  --ft-bg: #0d0606;
-  --ft-band: #2a0607;
-  --ft-band-2: #1c0708;
-  --ft-ink: #f7ecea;
-  --ft-ink-2: #e2cfcc;
-  --ft-ink-3: #c0a7a3;
-  --ft-head: #fff1ee;
-  --ft-accent: #fbe3de;
-  --ft-accent-ink: #250405;
+  --ft-bg: #f5f1e7;
+  --ft-band: #efe0da;
+  --ft-band-2: #e8d9d7;
+  --ft-head: #191915;
+  --ft-ink: #23221f;
+  --ft-ink-2: #3e3d38;
+  --ft-ink-3: #54534c;
+  --ft-accent: #992821;
+  --ft-accent-ink: #fffaf1;
 }
 
 /* The game's title lettering is wide and thin: it gets more width than a squarer logo. */
-.pd .pd-title { width: clamp(280px, 40vw, 600px); }
+.pd .pd-title { width: min(100%, 560px); filter: brightness(0); }
+.pd .ft-hero h1 { width: 100%; }
+.pd .ft-hero__who kbd {
+  display: inline-block;
+  vertical-align: .1em;
+  padding: 0 .45em;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  box-shadow: 0 2px currentColor;
+  color: var(--ft-accent);
+  font-weight: 600;
+}
+/* Two strips of the corridor, separated by the gap in a pause sign. */
+.pd .ft-hero:not(.is-film) .ft-hero__stage {
+  width: 91%;
+  justify-self: center;
+  aspect-ratio: 1.2;
+  box-shadow: 0 5px 16px -6px #350d0d66;
+}
+.pd .ft-hero:not(.is-film) .ft-hero__stage::after {
+  content: "";
+  inset: 0 47.5%;
+  background: var(--ft-bg);
+}
+.pd .ft-hero:not(.is-film) .ft-hero__stage > video { object-position: 100% 50%; }
 
 /* Three chapters, not five. */
 .pd .ft-chapters { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -39,7 +60,7 @@
   .pd .ft-chapters { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 699px) {
-  .pd .pd-title { width: 100%; max-width: 440px; }
+  .pd .pd-title { margin-inline: auto; max-width: 440px; }
   .pd .pd-pair { row-gap: 44px; }
   .pd .pd-item:first-child,
   .pd .pd-item:last-child { grid-column: content; padding: 0; }

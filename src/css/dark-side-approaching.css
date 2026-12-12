@@ -1,18 +1,46 @@
-/* Dark Side Approaching: page-owned styles, loaded after feature.css.
-   The palette comes from the Nexus airlock in the hero: near-black teal walls,
-   and the pale green of its emergency light for links and play controls. */
-:root:has(.dsa) {
-  --ft-bg: #0b1110;
-  --ft-band: #121a18;
-  --ft-ink: #e9ece8;
-  --ft-ink-2: #cdd3cf;
-  --ft-ink-3: #a9b3ae;
-  --ft-head: #f1f3ee;
-  --ft-accent: #9fd3b4;
+/* The opening image lines up the airlock with the station ring. */
+:root {
+  --ft-bg: #f5f1e7;
+  --ft-band: #e1e7de;
+  --ft-band-2: #ece1d9;
+  --ft-head: #191915;
+  --ft-ink: #23221f;
+  --ft-ink-2: #3e3d38;
+  --ft-ink-3: #54534c;
+  --ft-accent: #904020;
+  --ft-accent-ink: #fffaf1;
 }
 
-/* The hero crop puts the airlock ring right of centre, so the logo and intro sit on the dark wall. */
-.dsa .ft-hero__stage > img { object-position: 50% 45%; }
+/* The dark opening in the still lies at 65% of its width. Bring that
+   point to the centre of the printed aperture, including on phones. */
+.dsa .ft-hero__stage {
+  width: 80%;
+  justify-self: center;
+  aspect-ratio: 1;
+  padding: 3%;
+  border-radius: 50%;
+  background: repeating-conic-gradient(#4b4c42 0deg 1deg, #242824 1deg 9deg);
+  box-shadow: inset 0 0 0 3px #141512, inset 0 0 0 6px #b6b5a7,
+    inset 0 0 0 8px #444641, 1px 3px 3px #18181582, 0 14px 24px -8px #38281955;
+}
+.dsa .ft-hero__stage > img {
+  border-radius: 50%;
+  object-position: right;
+  box-shadow: 0 0 0 3px #090a09;
+}
+.dsa .ft-hero__stage::after {
+  content: "";
+  inset: 0;
+  background:
+    radial-gradient(circle closest-side, #665f52 30%, #262623 34% 50%, #c2c0ae 55% 65%, transparent 70%) left center / 6% 6% no-repeat,
+    radial-gradient(circle closest-side, #665f52 30%, #262623 34% 50%, #c2c0ae 55% 65%, transparent 70%) right center / 6% 6% no-repeat;
+}
+.dsa .ft-hero__logo { width: min(100%, 495px); }
+.dsa .ft-hero__acts a span { color: var(--ft-accent); }
+@media (max-width: 899px) {
+  .dsa .ft-hero__stage { max-width: 410px; padding: min(3%, 16px); }
+  .dsa .ft-hero__logo { width: min(84vw, 420px); }
+}
 
 /* A rendered sound next to the sentence that describes it. */
 .dsa-listen { margin: 4px 0 1.4em; max-width: 34em; }
@@ -32,6 +60,5 @@
 .dsa-credits .ft-body p { color: var(--ft-ink-2); }
 
 @media (max-width: 760px) {
-  .dsa .ft-hero__stage > img { object-position: 66% 50%; }
   .dsa-pair { grid-template-columns: minmax(0, 1fr); }
 }

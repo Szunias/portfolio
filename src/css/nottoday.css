@@ -1,45 +1,33 @@
-/* Not Today, Darling!: page-owned styles, loaded only on nottoday.html after feature.css.
-   The palette is sampled from the run: the living room's near-black brown, the rust of the
-   bookshelves for the opening band, the dusky rose of the walls for the voices, and the
-   cream of the game's letter tiles for heads, cues and the one filled button. */
+/* The race borrows its blue from the title and its ochre from the name tiles. */
 :root {
-  --ft-bg: #120c0b;
-  --ft-band: #2b140d;
-  --ft-band-2: #2e191a;
-  --ft-ink: #f6efe6;
-  --ft-ink-2: #dccfc2;
-  --ft-ink-3: #b3a598;
-  --ft-head: #f1e6c8;
-  --ft-accent: #f1e6c8;
-  --ft-accent-ink: #1f1a14;
+  --ft-bg: #f5f1e7;
+  --ft-band: #efe2cc;
+  --ft-band-2: #ede0de;
+  --ft-head: #191915;
+  --ft-ink: #23221f;
+  --ft-ink-2: #3e3d38;
+  --ft-ink-3: #54534c;
+  --ft-accent: #213965;
+  --ft-accent-ink: #fffaf1;
   --nt-tile-hi: #f6eed6;
   --nt-tile: #e3d5b2;
   --nt-tile-ink: #1f1a14;
   --nt-tile-num: #5e5547;
 }
 
-/* The filled button is a letter tile too. */
-.nt .ft-watch {
-  background: linear-gradient(180deg, var(--nt-tile-hi), var(--nt-tile));
-  box-shadow: inset 0 -3px 0 rgba(40, 30, 16, .2), 0 10px 26px -12px #000;
+.nt .ft-hero__logo {
+  width: clamp(194px, 23vw, 336px);
+  filter: drop-shadow(0 3px 2px #40230f40);
 }
-
-/* The logo is the title; at this size the role line and Watch stay well inside the first screen. */
-.nt .ft-hero__logo { width: clamp(180px, 25vw, 360px); }
-/* The hero is a still from the race start: the karts sit in the middle of the frame,
-   right of the title, and the countdown at the top stays inside the stage. */
-.nt .ft-hero__stage > .nt-hero__still { object-position: 50% 10%; }
-/* A tablet crops the sides; keep the name plates on the right whole. */
-@media (min-width: 700px) and (max-width: 899px) {
-  .nt .ft-hero__stage > .nt-hero__still { object-position: 100% 10%; }
+/* A chequered paper sleeve exposes the entire four-player HUD. */
+.nt .ft-hero:not(.is-film) .ft-hero__stage {
+  aspect-ratio: 1.58;
+  padding-block: 3.6%;
+  background: repeating-conic-gradient(var(--ft-accent) 0 25%, #f8eaca 0 50%) 0 0 / 3.5714% 5.5556%;
+  box-shadow: 0 3px 0 #846747, 0 9px 16px -4px #452c174d;
+  transform: rotate(-1.6deg);
 }
-/* The race-start frame is bright HUD art in every corner, so the shared fade
-   is darker and wider here to keep the logo and role line on a quiet field. */
-.nt .ft-hero:not(.is-film) .ft-hero__stage::after {
-  background:
-    linear-gradient(90deg, color-mix(in srgb, var(--ft-fade) 94%, transparent) 0%, color-mix(in srgb, var(--ft-fade) 82%, transparent) 34%, color-mix(in srgb, var(--ft-fade) 30%, transparent) 62%, transparent 80%),
-    linear-gradient(0deg, var(--ft-fade) 0%, transparent 25%);
-}
+.nt .nt-hero__still { object-fit: contain; background: #28150f; }
 
 /* ---------- Two columns: a picture with its own text under it, side by side ---------- */
 .nt-col--a { grid-column: content-start / c 6; }
@@ -78,7 +66,7 @@
   height: calc(var(--t) * 1.04);
   border-radius: calc(var(--t) * .11);
   background: linear-gradient(180deg, var(--nt-tile-hi), var(--nt-tile));
-  box-shadow: inset 0 calc(var(--t) * -.06) 0 rgba(40, 30, 16, .22), 0 calc(var(--t) * .16) calc(var(--t) * .3) calc(var(--t) * -.08) rgba(0, 0, 0, .85);
+  box-shadow: inset 0 calc(var(--t) * -.06) 0 rgba(40, 30, 16, .22), 0 calc(var(--t) * .16) calc(var(--t) * .3) calc(var(--t) * -.08) rgba(71, 45, 20, .36);
   color: var(--nt-tile-ink);
   font: 700 calc(var(--t) * .6)/1 var(--f-display);
   font-style: normal;
@@ -98,7 +86,7 @@
   color: var(--nt-tile-num);
   font: 600 calc(var(--t) * .2)/1 var(--f-mono);
 }
-.nt-punct { margin-left: calc(var(--t) * .04); color: var(--nt-tile); font: 700 calc(var(--t) * 1.02)/.82 var(--f-display); }
+.nt-punct { margin-left: calc(var(--t) * .04); color: var(--ft-accent); font: 700 calc(var(--t) * 1.02)/.82 var(--f-display); }
 .nt-punct::before { content: attr(data-l); }
 
 /* ---------- The five grannies: portrait and name plate ---------- */
@@ -128,10 +116,6 @@
   .nt-col > .ft-body { margin-top: 16px; }
 }
 @media (max-width: 699px) {
-  .nt .ft-hero__stage > .nt-hero__still { object-position: 45% 50%; }
-  .nt .ft-hero:not(.is-film) .ft-hero__stage::after {
-    background: linear-gradient(0deg, var(--ft-fade) 0%, color-mix(in srgb, var(--ft-fade) 86%, transparent) 40%, color-mix(in srgb, var(--ft-fade) 72%, transparent) 100%);
-  }
   /* Gwen's intro and Penny's win, one above the other, so the tiles stay readable. */
   .nt-shots { grid-template-columns: minmax(0, 1fr); }
   /* The run's five cues: time and name on one line, so the list stays short on a phone. */
@@ -144,7 +128,10 @@
   .nt-cast img { width: 40px; height: 40px; }
   .nt-cast .nt-tiles { --t: 21px; }
 }
-@media (max-width: 359px) {
-  .nt-cast .nt-tiles { --t: 18px; }
+/* Small screens keep two legible name plates and a clear gap between them. */
+@media (max-width: 399px) {
+  .nt-cast { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 12px; }
+  .nt-cast li { gap: 6px; }
+  .nt-cast .nt-tiles { --t: clamp(16px, 9vw - 13px, 21px); }
   .nt-cast img { width: 34px; height: 34px; }
 }
