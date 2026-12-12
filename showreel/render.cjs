@@ -1070,7 +1070,7 @@ function buildComposeFilter(resolved, settings) {
   const count = resolved.length;
   resolved.forEach((segment, index) => {
     filters.push(
-      `[${index}:v]fps=${settings.fps},format=yuv420p,settb=AVTB,setpts=PTS-STARTPTS[v${index}]`,
+      `[${index}:v]format=yuv420p,setpts=PTS-STARTPTS,fps=${settings.fps},settb=AVTB[v${index}]`,
     );
   });
 
@@ -1085,7 +1085,7 @@ function buildComposeFilter(resolved, settings) {
     const nextVideo = `vx${index}`;
     if (transition.type === 'cut') {
       filters.push(
-        `[${videoLabel}][v${index}]concat=n=2:v=1:a=0,settb=AVTB[${nextVideo}]`,
+        `[${videoLabel}][v${index}]concat=n=2:v=1:a=0,fps=${settings.fps},settb=AVTB[${nextVideo}]`,
       );
     } else {
       filters.push(

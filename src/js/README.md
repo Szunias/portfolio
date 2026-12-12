@@ -23,6 +23,11 @@ invalidates work for a previous track, and `playbackRequestVersion` invalidates 
 earlier play request for the same track. Both are needed when a listener quickly
 pauses and resumes.
 
+The page opens with its own featured order, including a remembered selection
+if it is still featured. Clicking an archive row or filter switches to the
+date-sorted archive. Clicking a featured row switches back, even for the same
+track. The shared audio element receives its source on the first play request.
+
 The queue is rendered only when its upcoming tracks, position or repeat mode
 changes. Ordinary play/pause events must preserve its buttons and keyboard focus.
 Seek and volume rails accept one active pointer until release, cancellation or

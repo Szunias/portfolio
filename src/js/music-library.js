@@ -36,6 +36,17 @@ const PortfolioMusicLibrary = (function () {
     return track.dataset.kind === 'sketch';
   }
 
+  // The catalogue is already sorted by date. A set has its own authored order,
+  // independent of the currently visible archive filter.
+  function playbackPool(tracks, featuredTitles, filter) {
+    if (featuredTitles) {
+      const byTitle = new Map(tracks.map((track, i) => [track.dataset.title, i]));
+      return featuredTitles.map(title => byTitle.get(title)).filter(Number.isInteger);
+    }
+    return tracks.map((_, i) => i).filter(i =>
+      filter === 'all' || (isSketch(tracks[i]) ? 'sketch' : 'release') === filter);
+  }
+
   function kindLabel(track) {
     return isSketch(track) ? 'Sketch' : 'Finished';
   }
@@ -139,8 +150,7 @@ const PortfolioMusicLibrary = (function () {
 
   function namedButton(track, className) {
     const button = createTrackButton(track, className);
-    const name = [displayName(track), displayNote(track)].filter(Boolean).join(', ');
-    button.setAttribute('aria-label', 'Play ' + name + ', ' + accessibleDate(track) + ', ' + kindLabel(track));
+    button.setAttribute('aria-description', kindLabel(track) + ', ' + accessibleDate(track));
     return button;
   }
 
@@ -349,7 +359,7 @@ const PortfolioMusicLibrary = (function () {
 
   return Object.freeze({
     sortDate, trackYear, isSketch, kindLabel, rowDetail, trackDetail, rowArtStyle,
-    displayName, displayNote,
+    displayName, displayNote, playbackPool,
     build: buildLibrary
   });
 })();

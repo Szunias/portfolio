@@ -59,6 +59,17 @@ module.exports = {
       outName: 'cv/Igor_Szuniewicz_CV.pdf',
       sitemap: false,
     },
+    // Serve seekable copies at the original recording URLs.
+    {
+      file: 'src/assets/wwiseprojects/optboo.mp4',
+      outName: 'old/public/wwiseprojectsinfo/videos/boneyboogaloo/optboo.mp4',
+      sitemap: false,
+    },
+    {
+      file: 'src/assets/wwiseprojects/optstomachaches.mp4',
+      outName: 'old/public/wwiseprojectsinfo/videos/stomachaches/optstomachaches.mp4',
+      sitemap: false,
+    },
     // Both historical .html links and extensionless/directory URLs are served.
     // Do not add noindex or robots Disallow: crawlers need to follow the move.
     ...LEGACY_PATHS.flatMap(([from, target]) => [
@@ -335,6 +346,13 @@ module.exports = {
       css: ['cine', 'portfolio', 'feature', 'image-viewer', 'frankenstahl'],
       js: ['prefetch', 'colophon-clock', 'image-viewer', 'frankenstahl', 'page-motion'],
       schemaType: 'Movie',
+      schemaVideo: {
+        contentUrl: `${SITE}/assets/frankenstahl/frankenstahl.mp4`,
+        thumbnailUrl: `${SITE}/assets/frankenstahl/poster.webp`,
+        uploadDate: '2026-12-12',
+        duration: 'PT59S',
+      },
+      lastmodInputs: ['src/assets/frankenstahl/frankenstahl.mp4'],
       schemaRole: 'contributor',
       title: 'Frankenstahl | Music and Sound Design by Igor Szuniewicz',
       description: 'Watch Frankenstahl, an animated short made in seven days. Hear Igor Szuniewicz’s music and sound effects separately and see how he timed them in REAPER.',
@@ -365,7 +383,7 @@ module.exports = {
       slug: 'dark-side-approaching',
       layout: 'project',
       css: ['cine', 'portfolio', 'feature', 'dark-side-approaching'],
-      js: ['prefetch', 'colophon-clock', 'page-motion'],
+      js: ['prefetch', 'colophon-clock', 'exclusive-audio', 'page-motion'],
       schemaType: 'VideoGame',
       schemaRole: 'contributor',
       title: 'Dark Side Approaching | Game Audio by Igor Szuniewicz',
@@ -406,10 +424,10 @@ module.exports = {
       title: 'Shadow Frames | Sound Design and Wwise for a UE5 Horror Game',
       description: 'Igor Szuniewicz was the sole audio designer on Shadow Frames, a UE5 horror game where anomalies are found by ear. The finished game has over 200 Wwise events.',
       canonical: `${SITE}/shadowframes.html`,
-      ogImage: `${SITE}/old/public/assets/images/projects-shadowframes/22_ShadowFrames_03.jpg`,
+      ogImage: `${SITE}/assets/og-shadowframes-1200.jpg`,
       ogImageAlt: 'The empty pub in Shadow Frames, lit by table lamps and candles',
-      ogImageWidth: 1920,
-      ogImageHeight: 1080,
+      ogImageWidth: 1200,
+      ogImageHeight: 630,
       ogImageType: 'image/jpeg',
     },
     {
@@ -422,11 +440,11 @@ module.exports = {
       title: 'Not Today, Darling! | Audio for a Four-Player UE5 Kart Racer',
       description: 'Igor Szuniewicz was the sole audio designer on a 12-week Howest DAE kart racer: MetaSounds engines, pickups, the mix and the grannies, voiced by the team.',
       canonical: `${SITE}/nottoday.html`,
-      ogImage: `${SITE}/old/public/assets/images/projects/NotTodayPic1.png`,
+      ogImage: `${SITE}/assets/og-nottoday-1200.jpg`,
       ogImageAlt: 'Penny’s win screen in Not Today, Darling!: her portrait above the tiles PENNY WINS',
-      ogImageWidth: 1920,
-      ogImageHeight: 1080,
-      ogImageType: 'image/png',
+      ogImageWidth: 1200,
+      ogImageHeight: 630,
+      ogImageType: 'image/jpeg',
     },
     {
       slug: 'ray',

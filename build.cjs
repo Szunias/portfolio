@@ -67,8 +67,8 @@ const DIST_BACKUP = path.join(__dirname, `.dist-backup-${BUILD_TOKEN}`);
 const SAFE_PAGE_SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 /** Copy repository-owned assets; keep the entry-point API used by fixtures. */
-function copyDirContents(srcDir, destDir) {
-  return copySourceDirectory(__dirname, srcDir, destDir);
+function copyDirContents(srcDir, destDir, includeFile) {
+  return copySourceDirectory(__dirname, srcDir, destDir, includeFile);
 }
 
 /** Generate OG + Twitter meta tags from page config. */
@@ -803,10 +803,6 @@ function main() {
     }
   }
 
-  // Copy first-party assets referenced as assets/... in layouts.
-  const copiedSrcAssets = copyDirContents(path.join(SRC, 'assets'), path.join(DIST, 'assets'));
-  console.log(`  → assets/ (${copiedSrcAssets} copied)`);
-
   // Old crawlers and some tools request /favicon.ico unconditionally, so the
   // mark also ships at the root even though every page links assets/ icons.
   fs.copyFileSync(checkedSource(__dirname, path.join(SRC, 'assets', 'favicon-mark.ico')), path.join(DIST, 'favicon.ico'));
@@ -866,6 +862,21 @@ function main() {
     }
     for (const asset of page.assets || []) localRefs.add(asset);
   }
+  // Keep production sources for offline renderers out of the Pages artifact.
+  // Non-media inputs such as font licences are always shipped. Runtime-only
+  // URLs belong in the owning route's assets list.
+  const mediaFile = /\.(?:avif|webp|jpe?g|png|mp4|webm|m4a|mp3|wav)$/i;
+  const copiedSrcAssets = copyDirContents(path.join(SRC, 'assets'), path.join(DIST, 'assets'),
+    file => !mediaFile.test(file) || localRefs.has(distOutputKey(file)));
+  console.log(`  → assets/ (${copiedSrcAssets} copied)`);
+  for (const ref of localRefs) {
+    if (ref.startsWith('assets/') && mediaFile.test(ref) && !fs.existsSync(safeDistPath(ref) || '')) {
+      throw new Error(`Referenced asset not found: ${ref}`);
+    }
+  }
+  // An explicit static mapping owns its URL even when an older file still
+  // exists at that path in the repository.
+  for (const { outName } of copiedStatic) localRefs.delete(outName);
   const copiedAssets = copyReferencedAssets(localRefs);
   console.log(`  → referenced assets (${copiedAssets.length} copied)`);
 

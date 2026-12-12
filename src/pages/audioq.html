@@ -17,16 +17,16 @@
 
   <section class="ft-sec ft-band" aria-labelledby="aq-demo-title">
     <p class="ft-deck">It plays a recording as a loop, in random regions or in short grains, and sends it through filters, a compressor and four effects: tremolo, bitcrusher, stutter and reverse.</p>
-    <p class="ft-facts">Started 2024. v1.0.0, 9&nbsp;November 2025. C++17, JUCE&nbsp;8, MIT licence. <a href="audioqscreenshot.png" target="_blank" rel="noopener noreferrer">The window at full size <span aria-hidden="true">&nearr;</span></a></p>
+    <p class="ft-facts">I started AudioQ in 2024 and released the Windows VST3 on 9&nbsp;November 2025. The signal chain below describes the July&nbsp;2026 source. C++17, JUCE&nbsp;8, MIT licence. <a href="audioqscreenshot.png" target="_blank" rel="noopener noreferrer">The window at full size <span aria-hidden="true">&nearr;</span></a></p>
 
     <h2 class="ft-head" id="aq-demo-title">A dry file, then each section in turn</h2>
     <ol class="ft-chapters aq-chapters">
-      <li><a class="ft-cue" href="https://www.youtube.com/watch?v=Q2hwWfisU4A" data-ft-play data-ft-yt="Q2hwWfisU4A" data-t="0" aria-label="Play the demo from 0:00, Dry playback"><b>0:00</b><span>Dry playback</span></a></li>
-      <li><a class="ft-cue" href="https://www.youtube.com/watch?v=Q2hwWfisU4A&amp;t=12s" data-ft-play data-ft-yt="Q2hwWfisU4A" data-t="12" aria-label="Play the demo from 0:12, Filters, then compressor"><b>0:12</b><span>Filters, then compressor</span></a></li>
-      <li><a class="ft-cue" href="https://www.youtube.com/watch?v=Q2hwWfisU4A&amp;t=29s" data-ft-play data-ft-yt="Q2hwWfisU4A" data-t="29" aria-label="Play the demo from 0:29, Random mode"><b>0:29</b><span>Random mode</span></a></li>
-      <li><a class="ft-cue" href="https://www.youtube.com/watch?v=Q2hwWfisU4A&amp;t=40s" data-ft-play data-ft-yt="Q2hwWfisU4A" data-t="40" aria-label="Play the demo from 0:40, Granular mode"><b>0:40</b><span>Granular mode</span></a></li>
-      <li><a class="ft-cue" href="https://www.youtube.com/watch?v=Q2hwWfisU4A&amp;t=54s" data-ft-play data-ft-yt="Q2hwWfisU4A" data-t="54" aria-label="Play the demo from 0:54, Loop region, then tremolo"><b>0:54</b><span>Loop region, then tremolo</span></a></li>
-      <li><a class="ft-cue" href="https://www.youtube.com/watch?v=Q2hwWfisU4A&amp;t=69s" data-ft-play data-ft-yt="Q2hwWfisU4A" data-t="69" aria-label="Play the demo from 1:09, Stutter and reverse"><b>1:09</b><span>Stutter and reverse</span></a></li>
+      <li><a class="ft-cue" href="https://www.youtube.com/watch?v=Q2hwWfisU4A" data-ft-play data-ft-yt="Q2hwWfisU4A" data-t="0"><b><span class="sr-only">Play from </span>0:00</b> <span>Dry playback</span></a></li>
+      <li><a class="ft-cue" href="https://www.youtube.com/watch?v=Q2hwWfisU4A&amp;t=12s" data-ft-play data-ft-yt="Q2hwWfisU4A" data-t="12"><b><span class="sr-only">Play from </span>0:12</b> <span>Filters, then compressor</span></a></li>
+      <li><a class="ft-cue" href="https://www.youtube.com/watch?v=Q2hwWfisU4A&amp;t=29s" data-ft-play data-ft-yt="Q2hwWfisU4A" data-t="29"><b><span class="sr-only">Play from </span>0:29</b> <span>Random mode</span></a></li>
+      <li><a class="ft-cue" href="https://www.youtube.com/watch?v=Q2hwWfisU4A&amp;t=40s" data-ft-play data-ft-yt="Q2hwWfisU4A" data-t="40"><b><span class="sr-only">Play from </span>0:40</b> <span>Granular mode</span></a></li>
+      <li><a class="ft-cue" href="https://www.youtube.com/watch?v=Q2hwWfisU4A&amp;t=54s" data-ft-play data-ft-yt="Q2hwWfisU4A" data-t="54"><b><span class="sr-only">Play from </span>0:54</b> <span>Loop region, then tremolo</span></a></li>
+      <li><a class="ft-cue" href="https://www.youtube.com/watch?v=Q2hwWfisU4A&amp;t=69s" data-ft-play data-ft-yt="Q2hwWfisU4A" data-t="69"><b><span class="sr-only">Play from </span>1:09</b> <span>Stutter and reverse</span></a></li>
     </ol>
   </section>
 
@@ -48,7 +48,7 @@
       <ol class="aq-steps" start="2">
         <li><h3>Filters</h3><p>Low-pass and high-pass, skewed so halfway round the knob is about 2&nbsp;kHz. <code>juce::dsp::StateVariableTPTFilter</code></p></li>
         <li><h3>Compressor</h3><p>Then a make-up gain I added, worked out from threshold and ratio, capped at 18&nbsp;dB. <code>juce::dsp::Compressor</code></p>
-<pre class="aq-code"><code>float makeupDb = juce::jlimit(0.0f, 18.0f,
+<pre class="aq-code" tabindex="0" role="region" aria-label="Compressor make-up gain in C++"><code>float makeupDb = juce::jlimit(0.0f, 18.0f,
     (-cThresh)
     * (1.0f - (1.0f / juce::jmax(1.0f, cRatio)))
     * 0.35f);</code></pre></li>
@@ -70,7 +70,7 @@
       <figure class="ft-media aq-panel"><img src="old/public/assets/images/projects-audioq/frames/aq-live-output.jpg" srcset="old/public/assets/images/projects-audioq/frames/aq-live-output-640.webp 640w, old/public/assets/images/projects-audioq/frames/aq-live-output-1008.webp 1008w" sizes="(min-width: 1100px) 420px, (min-width: 700px) 40vw, 100vw" width="1008" height="273" alt="The AudioQ live output display: a quiet stretch of signal followed by two louder passages" loading="lazy" decoding="async"></figure>
       <ol class="aq-steps" start="9">
         <li><h3>Output</h3><p>Gain up to about +10&nbsp;dB. A safety check then clears any block peaking above 4.0, about +12&nbsp;dB, and shows a warning.</p>
-<pre class="aq-code"><code>if (peakLevel &gt; 4.0f)
+<pre class="aq-code" tabindex="0" role="region" aria-label="Output peak check in C++"><code>if (peakLevel &gt; 4.0f)
 {
     dangerousVolumeDetected.store(true);
     buffer.clear();
@@ -80,7 +80,7 @@
     </div>
 
     <div class="ft-body aq-status">
-      <p>This is the chain in the GitHub source as of July 2026. That source builds a VST3 and a standalone app. The release is still v1.0.0, a Windows VST3, and I have not yet tested AudioQ across hosts, operating systems, sample rates and channel layouts.</p>
+      <p>The source builds both a VST3 and a standalone app. I have yet to test AudioQ across hosts, operating systems, sample rates and channel layouts.</p>
     </div>
   </section>
 

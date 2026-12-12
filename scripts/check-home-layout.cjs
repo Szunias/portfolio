@@ -107,7 +107,7 @@ async function main() {
   try {
     await ready(server);
     if (serverError) throw serverError;
-    browser = await chromium.launch();
+    browser = await chromium.launch({ channel: process.env.PORTFOLIO_BROWSER || undefined, args: ['--mute-audio'] });
     const context = await browser.newContext({ reducedMotion: 'reduce', permissions: ['clipboard-read', 'clipboard-write'] });
     const page = await context.newPage();
     page.setDefaultTimeout(10000);
@@ -117,18 +117,19 @@ async function main() {
       await page.setViewportSize({ width, height: 1000 });
       await page.goto(origin, { waitUntil: 'load' });
       await loadImages(page);
-      await assertTextFits(page, '#work, #about, #contact');
+      await assertTextFits(page, '.hero__editorial, #work, #about, #contact');
       assert.equal(await page.locator('a.prow--featured').count(), 8);
-      assert.equal(await page.locator('.wgrid > li:first-child a').getAttribute('href'), 'frankenstahl.html');
+      assert.equal(await page.locator('.wgrid > li:first-child a').getAttribute('href'), 'hushabye.html');
       assert.equal(await page.getByRole('link', { name: 'Frankenstahl Watch the film' }).isVisible(), true);
       assert.equal(await page.getByRole('link', { name: 'Dark Side Approaching View case study' }).isVisible(), true);
       if (width >= 1000) {
-        const [film, hushabye, , dsa, notToday, transientica, research, xr] = await page.locator('.wgrid > li').evaluateAll(
+        const [hushabye, shadow, xr, film, transientica, dsa, notToday, research] = await page.locator('.wgrid > li').evaluateAll(
           (items) => items.map((item) => { const { top, left, width } = item.getBoundingClientRect(); return { top, left, width }; }),
         );
         assert.equal(film.width, hushabye.width, 'The newest film fills a lead row');
-        assert.equal(dsa.width, hushabye.width, 'The DSA feature fills a lead row');
-        for (const [left, right] of [[notToday, transientica], [research, xr]]) {
+        assert.equal(shadow.width, hushabye.width);
+        assert.equal(xr.width, hushabye.width);
+        for (const [left, right] of [[transientica, dsa], [notToday, research]]) {
           assert.equal(left.top, right.top, 'The supporting projects form complete rows');
           assert.ok(left.left < right.left);
         }
@@ -167,6 +168,23 @@ async function main() {
       if ([375, 768, 1440].includes(width)) await recordEvidence(page, `home-${width}`);
       results.push({ page: 'home', width, passed: true, ...geometry });
     }
+    if (process.env.PORTFOLIO_BROWSER === 'chrome') {
+      for (const width of [320, 1440]) {
+        await page.setViewportSize({ width, height: 720 });
+        await page.goto(origin);
+        const chapter = page.locator('[data-showreel-cue="55.783"]');
+        await chapter.focus();
+        await page.keyboard.press('Enter');
+        await page.waitForFunction(() => {
+          const film = document.querySelector('.hero__film');
+          return !film.paused && film.readyState >= 2 && film.currentTime >= 55.78 && film.currentTime < 58;
+        });
+        await page.keyboard.press('Escape');
+        assert.equal(await chapter.evaluate(el => el === document.activeElement), true);
+        assert.equal(await page.locator('.hero__film').evaluate(el => el.paused), true);
+        results.push({ check: 'reel chapter playback and focus', width, passed: true });
+      }
+    }
     for (const route of ['autotrim.html', '404.html']) {
       for (const width of [320, 768, 1440]) {
         await page.setViewportSize({ width, height: 1000 });
@@ -184,6 +202,8 @@ async function main() {
     const noJS = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 375, height: 1000 } });
     const fallback = await noJS.newPage();
     await fallback.goto(origin);
+    assert.equal(await fallback.locator('.hero-reel').isVisible(), false);
+    assert.equal(await fallback.locator('.hero__film[controls]').isVisible(), true);
     assert.equal(await fallback.locator('.tool-feature').isVisible(), true);
     assert.equal(await fallback.locator('.music-cta__link').isVisible(), true);
     assert.equal(await fallback.locator('[data-mail-link]').isVisible(), true);

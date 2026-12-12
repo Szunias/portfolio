@@ -43,17 +43,20 @@ test('showreel returns focus to the actual opener after Close, Esc or the film e
   assert.equal(document.activeElement, launch);
 });
 
-test('homepage follows the player launcher with the work link and lists no reel chapters', () => {
+test('homepage chapter controls match the delivered edit and precede the work link', () => {
   const launch = page.indexOf('data-showreel-play');
   const work = page.indexOf('class="hero__work-link" href="#work"');
   assert.ok(launch >= 0 && launch < work);
-  assert.doesNotMatch(page, /data-showreel-cue|hero-reel__index/);
+  const { cutBoundaries } = require('../showreel/editions/editorial-v2/output/validation.json');
+  const at = segment => cutBoundaries.find(cut => cut.segment === segment).time;
+  const cues = [...page.slice(launch, work).matchAll(/data-showreel-cue="([0-9.]+)"/g)];
+  assert.deepEqual(cues.map(match => Number(match[1])), [0, at('transientica'), at('akantilado-sequence')]);
 });
 
 test('each featured card has a concise name using its own visible title and action', () => {
   const cards = [...page.matchAll(/<li><a class="wcard [^"]*prow--featured[^"]*" href="([a-z0-9-]+)\.html"([^>]*)>([\s\S]*?)<\/a><\/li>/g)];
   assert.deepEqual(cards.map(([, slug]) => slug), [
-    'frankenstahl', 'hushabye', 'shadowframes', 'dark-side-approaching', 'nottoday', 'transientica', 'ai-audio-research', 'xrlabs',
+    'hushabye', 'shadowframes', 'xrlabs', 'frankenstahl', 'transientica', 'dark-side-approaching', 'nottoday', 'ai-audio-research',
   ]);
   assert.doesNotMatch(page.match(/<details class="earlier-work">[\s\S]*?<\/details>/)[0], /dark-side-approaching\.html/);
   for (const [, slug, attrs, body] of cards) {

@@ -51,7 +51,8 @@ test('the published archive stands finished pieces on spines and keeps sketches 
   assert.equal(rows[0].querySelector('.spine__title').textContent, 'Ray');
   assert.equal(rows[0].querySelector('.spine__note').textContent, 'Credits theme');
   assert.equal(rows[0].querySelector('.spine__year').textContent, '2024');
-  assert.equal(rows[0].getAttribute('aria-label'), 'Play Ray, Credits theme, 2024, Finished');
+  assert.equal(rows[0].getAttribute('aria-description'), 'Finished, 2024');
+  assert.equal(rows[1].getAttribute('aria-description'), 'Sketch, 4 Jan 2026');
   assert.equal(rows[1].querySelector('.sketch-row__date').textContent, '04 Jan');
   assert.equal(rows[1].querySelector('.sketch-row__name').textContent, 'Dated sketch');
   assert.equal(rows[1].querySelector('.library-row__detail'), null);
@@ -86,4 +87,21 @@ test('a missing interactive mount leaves the static track index available', () =
   const { library, mount, staticIndex } = libraryFixture();
   assert.equal(library.build(null, [], 'release').length, 0);
   assert.equal(staticIndex.parentElement, mount);
+});
+
+test('the published set, full archive and filtered archive each keep their own order', () => {
+  const { library } = libraryFixture();
+  const { tracks } = require('../src/data/music-tracks.json');
+  const ordered = tracks.map(dataset => ({ dataset }))
+    .sort((a, b) => library.sortDate(b).localeCompare(library.sortDate(a)));
+  const html = require('node:fs').readFileSync(require('node:path').join(__dirname, '../src/pages/music.html'), 'utf8');
+  const set = Array.from(html.matchAll(/data-featured-track="([^"]+)"/g), match => match[1]);
+  assert.equal(set.length, 8);
+  const indices = library.playbackPool(ordered, set);
+  assert.deepEqual(Array.from(indices, i => ordered[i].dataset.title), set);
+  for (const filter of ['all', 'release', 'sketch']) {
+    const subset = library.playbackPool(ordered, null, filter);
+    assert.deepEqual(Array.from(subset, i => ordered[i]), ordered.filter(track =>
+      filter === 'all' || track.dataset.kind === filter));
+  }
 });

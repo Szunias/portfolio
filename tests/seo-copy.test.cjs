@@ -35,7 +35,8 @@ test('homepage and contact describe freelance work in visible copy as well as me
 
 test('contact requests enough context without claiming a fixed response time or immediate availability', () => {
   const html = readPage('contact');
-  assert.match(html, /project, scope and timeline/i);
+  assert.match(html, /engine, scope and timeline/i);
+  assert.match(html, /job description and location/i);
   assert.match(html, /English or Polish/);
   assert.doesNotMatch(html, /reply within|response within|available immediately|guaranteed/i);
 });

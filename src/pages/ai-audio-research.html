@@ -1,30 +1,31 @@
 <article class="ft ar">
 
-  <header class="ft-hero">
+  <header class="ft-hero ft-hero--overlay">
     <div class="ft-hero__stage" data-ft-stage data-ft-label="The demo run in the Unreal editor, from the forest path into the chapel, with the Python server log and sound">
       <video id="ar-loop-hero" data-poster-loop data-src="assets/ai-audio-research/ar-loop-chapel.mp4" poster="assets/ai-audio-research/ar-loop-chapel.webp" width="1280" height="828" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
       <button class="ft-toggle" type="button" data-loop-toggle aria-controls="ar-loop-hero" hidden>Pause</button>
     </div>
     <div class="ft-hero__text">
       <h1>AI Audio Research</h1>
-      <p class="ft-hero__who">My graduation thesis at Howest DAE: an Unreal Engine demo that generates its sound effects from text prompts while it runs.</p>
+      <p class="ft-hero__who">For my graduation thesis, I built an Unreal Engine demo and measured how long it took to hear a sound generated during play. Every AI model missed the timing target on its first request.</p>
       <p class="ft-hero__acts">
         <a class="ft-watch" href="UnrealEngineDemo.mp4" data-ft-play data-t="0">Watch the demo with sound</a>
+        <a href="#ar-listen-title">Compare samples</a>
         <a href="szuniewicz-ai-audio-thesis-2026.pdf" target="_blank" rel="noopener">Read the thesis (PDF) <span aria-hidden="true">&nearr;</span></a>
       </p>
     </div>
   </header>
 
   <section class="ft-sec ft-band" aria-labelledby="ar-run-title">
-    <p class="ft-deck">I built an Unreal Engine&nbsp;5 client that asks for sounds during play and a Python server that generates them with AudioGen, MMAudio or the ElevenLabs API, and timed each sound from the gameplay event to playback. Every model missed the latency budget on a first request; cached and pregenerated sounds met it.</p>
+    <p class="ft-deck">My Unreal Engine&nbsp;5 client sends text prompts to a Python server running AudioGen, MMAudio or the ElevenLabs API. Caching sounds or generating them ahead of time brought playback within the target.</p>
     <p class="ft-facts">2025&ndash;2026. Solo researcher and developer, supervised by Roel De Meulemeester. Unreal Engine 5.4, C++, Python. Thesis: <a href="szuniewicz-ai-audio-thesis-2026.pdf" target="_blank" rel="noopener">Real-Time AI-Generated Sound Effects for Video Games</a>, 68&nbsp;pages.</p>
 
     <h2 class="ft-head" id="ar-run-title">From the forest path into the chapel</h2>
     <ol class="ft-chapters ar-chapters">
-      <li><a class="ft-cue" href="UnrealEngineDemo.mp4" data-ft-play data-t="0" aria-label="Play the demo from 0:00, Footsteps"><b>0:00</b><span>Footsteps</span></a><p>An AnimNotify on the run animation asks for each step (&ldquo;footstep crushing soft grass&rdquo;), a physics event for the landing. Only the first step on a surface waits for the model.</p></li>
-      <li><a class="ft-cue" href="UnrealEngineDemo.mp4#t=12" data-ft-play data-t="12" aria-label="Play the demo from 0:12, Forest ambience"><b>0:12</b><span>Forest ambience</span></a><p>Entering the forest&rsquo;s trigger volume prepares its ambience. It crossfades in, so it can arrive seconds late.</p></li>
-      <li><a class="ft-cue" href="UnrealEngineDemo.mp4#t=20" data-ft-play data-t="20" aria-label="Play the demo from 0:20, The chapel door"><b>0:20</b><span>The chapel door</span></a><p>The opening and closing sounds are requested on the approach and are in the server log before the player reaches the door.</p></li>
-      <li><a class="ft-cue" href="UnrealEngineDemo.mp4#t=28" data-ft-play data-t="28" aria-label="Play the demo from 0:28, Inside the chapel"><b>0:28</b><span>Inside the chapel</span></a><p>The chapel has its own ambience, requested as &ldquo;dark castle ambience&rdquo;.</p></li>
+      <li><a class="ft-cue" href="UnrealEngineDemo.mp4" data-ft-play data-t="0"><b><span class="sr-only">Play from </span>0:00</b> <span>Footsteps</span></a><p>An AnimNotify on the run animation asks for each step (&ldquo;footstep crushing soft grass&rdquo;), a physics event for the landing. Only the first step on a surface waits for the model.</p></li>
+      <li><a class="ft-cue" href="UnrealEngineDemo.mp4#t=12" data-ft-play data-t="12"><b><span class="sr-only">Play from </span>0:12</b> <span>Forest ambience</span></a><p>Entering the forest&rsquo;s trigger volume prepares its ambience. It crossfades in, so it can arrive seconds late.</p></li>
+      <li><a class="ft-cue" href="UnrealEngineDemo.mp4#t=20" data-ft-play data-t="20"><b><span class="sr-only">Play from </span>0:20</b> <span>The chapel door</span></a><p>The opening and closing sounds are requested on the approach and are in the server log before the player reaches the door.</p></li>
+      <li><a class="ft-cue" href="UnrealEngineDemo.mp4#t=28" data-ft-play data-t="28"><b><span class="sr-only">Play from </span>0:28</b> <span>Inside the chapel</span></a><p>The chapel has its own ambience, requested as &ldquo;dark castle ambience&rdquo;.</p></li>
     </ol>
   </section>
 
@@ -105,6 +106,7 @@
 
   <section class="ft-sec ft-band ft-band--alt" aria-labelledby="ar-listen-title">
     <h2 class="ft-head" id="ar-listen-title">Listening comparison</h2>
+    <p class="ft-cap">These clips illustrate four methods. Levels and durations vary, so start at low volume. The MMAudio examples do not identify which model size was used.</p>
     <div role="status" aria-live="polite" data-ar-status></div>
 
     <table class="ar-matrix" data-ar-matrix>
@@ -151,7 +153,7 @@
     </table>
 
     <div class="ft-body ar-ratings">
-      <p>For the thesis I rated 60 anonymised samples, 12 per method, loudness-matched to &minus;18&nbsp;LUFS, from 1 (bad) to 5 (excellent) for perceived quality. I was the only rater.</p>
+      <p>For the thesis I rated 60 anonymised samples, 12 per method. I evaluated MMAudio Small and Large separately. I matched the samples to &minus;18&nbsp;LUFS and rated quality from 1 (bad) to 5 (excellent). I was the only rater.</p>
       <p>ElevenLabs averaged 4.3 with clear transients, but it sometimes answered a sound-effect prompt with music. MMAudio Large (3.9) and Small (3.5) had good textures and inconsistent lengths. AudioGen (3.6) was reliable but plain. Procedural DSP (2.4) sounded synthetic and &ldquo;video gamey&rdquo; but consistent, and it was the only method fast enough on a first request.</p>
     </div>
 
@@ -172,7 +174,7 @@
       <a href="szuniewicz-ai-audio-thesis-2026.pdf" target="_blank" rel="noopener">Thesis (PDF) <span aria-hidden="true">&nearr;</span></a>
       <a href="/#work">Back to selected work</a>
     </span>
-    <a class="cine-close__next next-project-btn" href="xrlabs.html">Next: XR Labs <span aria-hidden="true">&rarr;</span></a>
+    <a class="cine-close__next next-project-btn" href="autotrim.html">Next: AutoTrim Exporter <span aria-hidden="true">&rarr;</span></a>
   </nav>
 
 </article>

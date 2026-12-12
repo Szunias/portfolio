@@ -131,7 +131,7 @@ function publishDist({ stagingDir, outputDir, backupDir, platform = process.plat
   }
 }
 
-function copySourceDirectory(repoRoot, srcDir, destDir) {
+function copySourceDirectory(repoRoot, srcDir, destDir, includeFile = () => true) {
   if (!fs.existsSync(srcDir)) return 0;
   srcDir = checkedSource(repoRoot, srcDir, 'directory');
   ensureDir(destDir);
@@ -140,8 +140,9 @@ function copySourceDirectory(repoRoot, srcDir, destDir) {
     const src = path.join(srcDir, entry.name);
     const dest = path.join(destDir, entry.name);
     if (entry.isDirectory()) {
-      copied += copySourceDirectory(repoRoot, src, dest);
+      copied += copySourceDirectory(repoRoot, src, dest, includeFile);
     } else if (entry.isFile()) {
+      if (!includeFile(dest)) continue;
       fs.copyFileSync(checkedSource(repoRoot, src), dest);
       copied++;
     } else {

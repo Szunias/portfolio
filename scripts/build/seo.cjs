@@ -89,6 +89,18 @@ function schemaTags(page, siteOrigin) {
       if (page.ogImage) work.image = page.ogImage;
       webPage.mainEntity = { '@id': workId };
       graph.push(work);
+      if (page.schemaVideo) {
+        const videoId = `${page.canonical}#video`;
+        work.video = { '@id': videoId };
+        webPage.video = { '@id': videoId };
+        graph.push({
+          '@type': 'VideoObject',
+          '@id': videoId,
+          name: work.name,
+          description: work.description,
+          ...page.schemaVideo
+        });
+      }
     }
   }
   if (page.slug !== 'index') {

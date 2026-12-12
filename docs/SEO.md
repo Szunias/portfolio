@@ -14,6 +14,10 @@ also validates the rendered metadata, links, assets, robots directives and
 sitemap. Its sitemap dates come from committed content changes rather than the
 deployment time.
 
+The Frankenstahl page connects the Movie credit to a VideoObject with the
+full film, poster, duration and first publication date on this site. Keep
+`schemaVideo` in sync with the visible film and its fallback link.
+
 The historical `/old/public/cv/Igor_Szuniewicz_CV.pdf` and
 `/cv/Igor_Szuniewicz_CV.pdf` URLs still appear in search results. `staticCopy`
 serves the current root PDF at both addresses to preserve those links.

@@ -107,11 +107,12 @@ an intermediate width and desktop, including long titles and player controls.
 | `contact-time.js` | Clock treatment on the separate contact-time review page. |
 | `colophon-clock.js` | Time display in the shared footer. |
 | `cine.js` | One-shot reveals for `[data-reveal]` (no page uses them at present). |
+| `exclusive-audio.js` | Pauses other audio samples on Dark Side Approaching when a new one starts. |
 | `local-video.js` | Local-video enhancement on configured project pages. |
 | `video-facade.js` | Click-to-load YouTube embeds on the pages that configure it: the poster button is replaced by the player (`autoplay=1&rel=0&enablejsapi=1`), so a page script can pause it through postMessage. |
 | `poster-loop.js` | Silent gameplay loops (`video[data-poster-loop]`): load once on screen, play while half visible, never under reduced motion, data saving or a hidden tab. Inside a YouTube facade's poster the facade click removes them; on feature pages a `button[data-loop-toggle]` (its `aria-controls` names the loop) pauses and resumes one and is hidden while loops may not run. |
 | `frankenstahl.js` | Frankenstahl player, cues and waveform seeking. One silent film drives two independent REAPER walkthroughs, sound design and music. Solo playback follows its own timeline. Full mix keeps the last one. The checkbox only changes timeline visibility. Each cue menu stores the 24 fps cut points, track heights and screenshot calibration. One Web Audio source plays the selected soundtrack. The original film links keep native playback available without JavaScript. |
-| `feature.js` | Feature pages (`.ft`, feature.css): every `a[data-ft-play]` (the hero's "Watch with sound" and the play-from cues) replaces the hero's silent loop in `[data-ft-stage]` with the full recording from its `href`, with native controls and sound, and plays it from `data-t`; a cue lower on the page scrolls the hero back into view. The only thing that starts sound. |
+| `feature.js` | Feature pages (`.ft`, feature.css): every `a[data-ft-play]` (the hero's "Watch with sound" and the play-from cues) replaces the hero's silent loop in `[data-ft-stage]` with the full recording from its `href`, with native controls and sound, and plays it from `data-t`; a cue lower on the page scrolls the hero back into view. It coordinates the YouTube players on SIDAR and IFMC. |
 | `prefetch.js` | Same-origin navigation prefetch. |
 | `shadowframes.js` | Drives the ten-slot investigation board: the range input (native keyboard support) and its two buttons toggle .is-pinned on the photo slots, develop each newly pinned photo from black, and rewrite the aria-live ProgressiveAmbience stage/layers readout from a static Wwise stage table copied off SC_AMB_Progressive; the slots themselves are a pointer/touch shortcut only, staying aria-hidden. |
 | `transientica.js` | Transientica: a button that jumps the 2025 prototype video straight to its live-demo timestamp. |
@@ -166,7 +167,8 @@ The homepage's `[data-preview-video]` loops `assets/showreel-preview-hero.mp4` i
 the showreel launch button at every viewport size. It observes reduced motion, data
 saving and page visibility, and pauses while the separate `.hero__film` plays.
 The full showreel starts only from its launch button or from a
-`[data-showreel-cue]` button, whose value is the second its project starts at.
+`[data-showreel-cue]` button. The three chapter offsets follow the game audio,
+audio programming and film sound sections in the validated showreel edit.
 Keep the close control and return keyboard focus to the launch button after closing.
 
 The opening has no backdrop picture: the reel's own frame is its image. Every
@@ -212,8 +214,9 @@ locked-directory fallback have separate tests in `tests/output-files.test.cjs`.
 
 `npm run check` validates without replacing `dist/`. `npm run build` publishes
 the validated output locally. Neither renders video nor downloads source media.
-The deployment workflow runs tests and a full build; only `main` publishes to
-GitHub Pages. Pull requests run the checks without deploying.
+The deployment workflow requires both the tested build and the Chrome layout
+and interaction checks to pass before publishing `main` to GitHub Pages.
+Pull requests run the same checks without deploying.
 
 `scripts/serve-dist.cjs` serves the built files on localhost, including byte ranges
 for native media seeking, HEAD responses and the real 404 page. Tests exercise

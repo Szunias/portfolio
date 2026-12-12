@@ -8,7 +8,7 @@ const buildFile = path.resolve(__dirname, '../../build.cjs');
 const realRequire = createRequire(buildFile);
 
 function buildFixture(t, options = {}) {
-  const parent = fs.mkdtempSync(path.join(os.tmpdir(), 'portfolio-build-test-'));
+  const parent = fs.mkdtempSync(path.join(fs.realpathSync.native(os.tmpdir()), 'portfolio-build-test-'));
   const root = path.join(parent, 'repo');
   t.after(() => fs.rmSync(parent, { recursive: true, force: true }));
   function write(relative, content) {

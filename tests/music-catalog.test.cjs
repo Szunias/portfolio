@@ -129,7 +129,7 @@ test('every cover in the catalogue is classified and every film link is a built 
 
 test('each IFMC track opens its own film in the shared player catalog', () => {
   const links = new Map(catalog.tracks.map(track => [track.name, track.page]));
-  assert.equal(links.get('Walter'), 'ifmc.html#if-walter-title');
+  assert.equal(links.get('Walter'), 'ifmc.html');
   assert.equal(links.get('When The Clapping Stops'), 'ifmc.html#if-clap-title');
 });
 

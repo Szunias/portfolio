@@ -91,7 +91,7 @@ test('FFmpeg preserves every picture frame across cuts and can dissolve after co
       args.push('-f', 'lavfi', '-i', 'sine=f=440:r=48000:d=1');
     }
     args.push('-filter_complex', `${buildComposeFilter(resolved, settings)};[aout]anullsink`,
-      '-map', '[vout]', '-pix_fmt', 'rgb24', '-f', 'rawvideo', 'pipe:1');
+      '-map', '[vout]', '-fps_mode', 'passthrough', '-pix_fmt', 'rgb24', '-f', 'rawvideo', 'pipe:1');
     const result = spawnSync(ffmpeg, args, { maxBuffer: 1024 * 1024 });
     assert.equal(result.status, 0, result.stderr?.toString());
     const frameBytes = 16 * 16 * 3;

@@ -1,7 +1,7 @@
 /* Playback, transport and persistence. music-library.js owns track formatting
    and list markup; music-visualizer.js observes the same audio element. */
 (function () {
-  const { sortDate, trackYear, isSketch, kindLabel, rowDetail, trackDetail, displayName, displayNote } = PortfolioMusicLibrary;
+  const { sortDate, trackYear, playbackPool, kindLabel, rowDetail, trackDetail, displayName, displayNote } = PortfolioMusicLibrary;
   const PLACEHOLDER = 'assets/track-placeholder.svg';
   const STORE_KEY = 'music-player-v2';
   // The archive opens on the chip the page marks as pressed (All on music.html).
@@ -11,6 +11,7 @@
   const tracks = Array.from(document.querySelectorAll('#trackData .track-card'))
     .sort((a, b) => sortDate(b).localeCompare(sortDate(a)));
   const tiles = Array.from(document.querySelectorAll('[data-featured-track]'));
+  const featured = playbackPool(tracks, tiles.map(tile => tile.dataset.featuredTrack));
   const library = document.getElementById('musicLibrary');
   if (!tracks.length) return;
 
@@ -132,7 +133,7 @@
 
   const audio = document.querySelector('[data-music-audio]');
   if (!audio) return;
-  audio.preload = 'metadata';
+  audio.preload = 'none';
 
   let current = -1;
   let pool = tracks.map((_, i) => i);
@@ -146,6 +147,8 @@
   let changingTrack = false;
   let hasPlaybackError = false;
   let activeFilter = DEFAULT_FILTER;
+  let playingSet = false;
+  let loadedVersion = -1;
 
   audio.volume = lastVolume;
 
@@ -215,9 +218,10 @@
     renderQueue();
   }
 
-  function setPool(indices, keepCurrent) {
-    pool = indices && indices.length ? indices.slice() : tracks.map((_, i) => i);
-    buildOrder(keepCurrent && pool.indexOf(current) >= 0 ? current : null);
+  function setPool(useSet, keepIndex) {
+    playingSet = useSet && featured.length > 0;
+    pool = playingSet ? featured : playbackPool(tracks, null, activeFilter);
+    buildOrder(pool.includes(keepIndex) ? keepIndex : null);
   }
 
   // The last track the listener deliberately navigated to (a click on a
@@ -280,21 +284,6 @@
       return;
     }
     if (order.length) playOrderPos(order.length - 1, true);
-  }
-
-  function playTrackIndex(index) {
-    if (!validIndex(index)) return;
-    if (pool.indexOf(index) < 0) {
-      // Widening the queue must also widen the visible filter, otherwise the
-      // filter chips and archive list would disagree with the actual queue.
-      applyFilter('all');
-      buildOrder(index);
-    }
-    const at = order.indexOf(index);
-    if (at >= 0) orderPos = at;
-    else buildOrder(index);
-    select(index, true);
-    rememberChoice(index);
   }
 
   // ------------------------------------------------------------ media session
@@ -416,9 +405,12 @@
       const cardPlaying = selected && playing;
       card.classList.toggle('active', selected);
       card.classList.toggle('is-playing', cardPlaying);
-      card.setAttribute('aria-label', (cardPlaying ? 'Pause ' : 'Play ') + cardLabels.get(card));
+      const action = cardPlaying ? 'Pause' : 'Play';
+      const actionNode = card.querySelector('.music-action');
+      if (actionNode) actionNode.textContent = action;
+      else card.setAttribute('aria-label', action + ' ' + cardLabels.get(card));
       const state = card.querySelector('.library-row__state');
-      if (state) state.textContent = cardPlaying ? 'Pause' : 'Play';
+      if (state) state.textContent = action;
     });
 
     updatePlaybackState();
@@ -523,7 +515,7 @@
   }
 
   function requestPlayback() {
-    if (!selectedTrack() || !audio.src) {
+    if (!selectedTrack()) {
       if (order.length) {
         playOrderPos(orderPos >= 0 ? orderPos : 0);
         return;
@@ -533,7 +525,11 @@
       return;
     }
 
-    if (hasPlaybackError || audio.error) {
+    if (loadedVersion !== sourceVersion) {
+      audio.src = source(selectedTrack());
+      loadedVersion = sourceVersion;
+      updateMediaMetadata();
+    } else if (hasPlaybackError || audio.error) {
       try {
         audio.load();
       } catch (error) {
@@ -571,6 +567,7 @@
   // facts line, the link to its film and its place in the set list.
   function showSelection(track) {
     const name = displayName(track);
+    setAttr('open-sheet', 'aria-label', name + ' — Open now playing');
     roleAll('name').forEach(el => {
       el.textContent = name;
       el.classList.toggle('is-long', name.length > 12);
@@ -616,10 +613,8 @@
     bar.classList.add('has-track');
     setStatus(autoplay ? 'Loading' : '', autoplay ? 'loading' : '');
 
-    audio.src = trackSource;
-    audio.load();
-    updateMediaMetadata();
-    pushPositionState(true);
+    // At page load the catalogue supplies all visible metadata. Leave src
+    // unset until Play, including when restoring a previous selection.
     setPlayState();
     saveState();
 
@@ -667,11 +662,7 @@
       chip.setAttribute('aria-pressed', String(chip.dataset.filter === filter));
     });
     // Playing from a filtered archive should keep you inside that filter.
-    const indices = [];
-    tracks.forEach((track, index) => {
-      if (filter === 'all' || (isSketch(track) ? 'sketch' : 'release') === filter) indices.push(index);
-    });
-    setPool(indices, true);
+    setPool(false, current);
     return visible;
   }
 
@@ -716,7 +707,7 @@
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'now-playing__queue-row';
-      button.setAttribute('aria-label', 'Play ' + displayName(track) + ' next');
+      button.setAttribute('aria-label', ['Play', displayName(track), track.dataset.duration].filter(Boolean).join(' '));
       const name = document.createElement('span');
       name.className = 'now-playing__queue-name';
       name.textContent = displayName(track);
@@ -944,12 +935,9 @@
   const playSelected = document.querySelector('[data-play-selected]');
   if (playSelected) {
     playSelected.addEventListener('click', () => {
-      const indices = tiles
-        .map(tile => tracks.indexOf(byTitle.get(cardTitle(tile))))
-        .filter(validIndex);
-      if (!indices.length) return;
+      if (!featured.length) return;
       shuffleOn = false;
-      setPool(indices, false);
+      setPool(true, null);
       updateModeUI();
       playOrderPos(0);
     });
@@ -960,7 +948,6 @@
     shuffleAll.addEventListener('click', () => {
       shuffleOn = true;
       applyFilter('all');
-      buildOrder(null);
       updateModeUI();
       playOrderPos(0);
     });
@@ -995,22 +982,10 @@
     if (saved.muted === true) audio.muted = true;
     shuffleOn = saved.shuffle === true;
     repeatMode = ['off', 'all', 'one'].indexOf(saved.repeat) >= 0 ? saved.repeat : 'off';
-    buildOrder(null);
     // Only a track the listener deliberately navigated to comes back, and
     // only while it is still on the set list. Auto-advance never saves, so
     // wherever playback happened to stop cannot outrank the curated opener.
-    const onSetList = tiles.some(tile => cardTitle(tile) === saved.title);
-    if (saved.title && onSetList && byTitle.has(saved.title)) {
-      const index = tracks.indexOf(byTitle.get(saved.title));
-      // Restore the selection only when it belongs to the active filter.
-      // Autoplay without a gesture is blocked anyway.
-      if (validIndex(index) && pool.indexOf(index) >= 0) {
-        const at = order.indexOf(index);
-        if (at >= 0) orderPos = at;
-        chosenTitle = saved.title;
-        select(index, false);
-      }
-    }
+    if (saved.title && featured.includes(tracks.indexOf(byTitle.get(saved.title)))) chosenTitle = saved.title;
   }
 
   // ----------------------------------------------------------- audio events
@@ -1115,9 +1090,17 @@
   if (setSeconds) setText('set-runtime', Math.round(setSeconds / 60) + ' min');
 
   cards().forEach(card => {
-    const fallback = cardTitle(card) || 'track';
-    const label = card.getAttribute('aria-label') || ('Play ' + fallback);
-    cardLabels.set(card, label.replace(/^Play\s+/i, ''));
+    // Narrow layouts hide dates. Let the browser compute the name from
+    // exactly the text it displays, with a nonvisual transport action.
+    if (card.matches('.set-row') || card.matches('.spine') || card.matches('.sketch-row')) {
+      const action = document.createElement('span');
+      action.className = 'music-action';
+      card.removeAttribute('aria-label');
+      card.append(action);
+    } else {
+      const label = card.getAttribute('aria-label') || ('Play ' + (cardTitle(card) || 'track'));
+      cardLabels.set(card, label.replace(/^Play\s+/i, ''));
+    }
     card.disabled = false;
     card.removeAttribute('aria-disabled');
     card.addEventListener('click', () => {
@@ -1127,9 +1110,15 @@
         setPlayState();
         return;
       }
-      if (index === current && !audio.paused) audio.pause();
-      else if (index === current) requestPlayback();
-      else playTrackIndex(index);
+      const useSet = tiles.includes(card);
+      if (useSet !== playingSet) setPool(useSet, index);
+      if (index === current) {
+        rememberChoice(index);
+        if (audio.paused) requestPlayback();
+        else audio.pause();
+      } else {
+        playOrderPos(order.indexOf(index), true);
+      }
     });
   });
 
@@ -1144,17 +1133,10 @@
   registerMediaHandlers();
   applyFilter(DEFAULT_FILTER);
   restoreState();
-  // Nothing chosen on an earlier visit: open on the first piece of the set
-  // list so the stage shows a selection instead of an empty player.
-  if (!selectedTrack() && tiles.length) {
-    const firstFeatured = byTitle.get(cardTitle(tiles[0]));
-    const firstIndex = firstFeatured ? tracks.indexOf(firstFeatured) : -1;
-    if (validIndex(firstIndex)) {
-      // The selected opener and Next must share the same queue position.
-      if (pool.indexOf(firstIndex) < 0) applyFilter('all');
-      buildOrder(firstIndex);
-      select(firstIndex, false);
-    }
+  if (featured.length) {
+    const opener = chosenTitle ? tracks.indexOf(byTitle.get(chosenTitle)) : featured[0];
+    setPool(true, opener);
+    select(opener, false);
   }
   updateModeUI();
   updateVolumeUI();

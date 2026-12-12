@@ -4,7 +4,7 @@ const vm = require('node:vm');
 const { Element, browser, deferred } = require('./helpers/browser-fixture.cjs');
 const { pages } = require('../site.config.cjs');
 
-function musicFixture({ first = 'Track 1', saved = null, deferredPlayback = false, pointers = false, pageSlug = 'music' } = {}) {
+function musicFixture({ set = [1, 2, 3], saved = null, deferredPlayback = false, pointers = false, pageSlug = 'music' } = {}) {
   const tracks = [1, 2, 3].map(i => new Element('div', {
     'data-title': 'Track ' + i, 'data-year': '202' + (7 - i),
     'data-kind': 'release', 'data-src-e': btoa('track-' + i + '.mp3'),
@@ -12,6 +12,10 @@ function musicFixture({ first = 'Track 1', saved = null, deferredPlayback = fals
   const title = new Element('span');
   const queue = new Element('ol');
   const next = new Element('button');
+  const prev = new Element('button');
+  const shuffle = new Element('button');
+  const tiles = set.map(i => new Element('button', { 'data-featured-track': 'Track ' + i }));
+  const library = new Element();
   const bar = new Element();
   const status = new Element('span');
   const play = new Element('button');
@@ -38,7 +42,10 @@ function musicFixture({ first = 'Track 1', saved = null, deferredPlayback = fals
   };
   const fixture = browser({
     '#trackData .track-card': tracks,
-    '[data-featured-track]': [new Element('button', { 'data-featured-track': first })],
+    '[data-featured-track]': tiles,
+    '#musicLibrary': [library],
+    '[data-player="prev"]': [prev],
+    '[data-player="shuffle"]': [shuffle],
     '[data-player="bar"]': [bar],
     '[data-player="status"]': [status],
     '[data-player="play"]': [play],
@@ -56,7 +63,7 @@ function musicFixture({ first = 'Track 1', saved = null, deferredPlayback = fals
   if (pointers) fixture.window.PointerEvent = class {};
   fixture.window.localStorage.getItem = () => saved ? JSON.stringify(saved) : null;
   pages.find(page => page.slug === pageSlug).js.forEach(name => fixture.run(name + '.js'));
-  return { ...fixture, title, queue, next, sheet, opener, audio, bar, status, play, repeat, progress, currentTime, totalTime, attempts };
+  return { ...fixture, title, queue, next, prev, shuffle, tiles, library, sheet, opener, audio, bar, status, play, repeat, progress, currentTime, totalTime, attempts };
 }
 
 for (const page of pages.filter(page => page.layout === 'music')) {
@@ -76,10 +83,36 @@ test('the initial featured selection is excluded from the upcoming queue', async
   assert.equal(fixture.title.textContent, 'Track 2');
 });
 
-test('Next follows a featured selection that is not first in chronological order', async () => {
-  const fixture = musicFixture({ first: 'Track 2' });
-  await fixture.next.emit('click');
-  assert.equal(fixture.title.textContent, 'Track 3');
+test('the set follows its authored order and the archive keeps its own chronology', async () => {
+  const f = musicFixture({ set: [2, 1] });
+  assert.equal(f.audio.src, undefined);
+  assert.equal(f.audio.preload, 'none');
+  assert.equal(f.title.textContent, 'Track 2');
+  await f.play.emit('click');
+  assert.equal(f.audio.src, 'track-2.mp3');
+  await f.audio.emit('ended');
+  assert.equal(f.title.textContent, 'Track 1');
+  assert.equal(f.queue.textContent, 'End of the queue.');
+  await f.prev.emit('click');
+  assert.equal(f.title.textContent, 'Track 2');
+  await f.library.querySelectorAll('.shelf-tile')[1].emit('click');
+  await f.next.emit('click');
+  assert.equal(f.title.textContent, 'Track 3');
+  await f.tiles[0].emit('click');
+  await f.next.emit('click');
+  assert.equal(f.title.textContent, 'Track 1');
+});
+
+test('restored shuffle keeps the selected track first, even when it is last in the set', async () => {
+  const f = musicFixture({ set: [2, 1], saved: { title: 'Track 1', shuffle: true } });
+  assert.equal(f.title.textContent, 'Track 1');
+  assert.equal(f.audio.src, undefined);
+  assert.deepEqual(f.queue.querySelectorAll('.now-playing__queue-name').map(el => el.textContent), ['Track 2']);
+  await f.next.emit('click');
+  await f.prev.emit('click');
+  assert.equal(f.title.textContent, 'Track 1');
+  await f.shuffle.emit('click');
+  assert.equal(f.queue.textContent, 'End of the queue.');
 });
 
 test('track totals round to the nearest second while elapsed playback stays truncated', async () => {

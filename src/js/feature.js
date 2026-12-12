@@ -69,14 +69,15 @@
   }
 
   function command(frame, func, args) {
-    frame.contentWindow.postMessage(JSON.stringify({ event: 'command', func: func, args: args || [] }), '*');
+    frame.contentWindow.postMessage(JSON.stringify({ event: 'command', func: func, args: args || [] }), YT);
   }
 
   function play(link) {
     var t = Number(link.getAttribute('data-t')) || 0;
     var opened = !!film && film.getAttribute('data-ft-source') === source(link);
     var video = open(link, t);
-    pauseOthers();
+    if (video.tagName === 'IFRAME') filmStarts(video);
+    else pauseOthers(video);
     // A hero cue normally plays in place; on a phone the stage can sit partly
     // below the fold, and then it is scrolled into view like any other cue.
     var box = stage.getBoundingClientRect();
@@ -102,28 +103,70 @@
     video.focus({ preventScroll: true });
   }
 
-  // One sound at a time: the hero film pauses any other player on the page,
-  // and any other player (a native video, a YouTube facade) pauses the film.
-  function isLoop(el) { return el.hasAttribute && el.hasAttribute('data-poster-loop'); }
-  function pauseOthers() {
-    [].slice.call(document.querySelectorAll('video')).forEach(function (v) {
-      if (v !== film && !isLoop(v) && !v.paused) v.pause();
+  // The hero and a second facade can both be playing YouTube frames. The
+  // cross-origin player reports subsequent play/resume via a listening handshake.
+  var YT = 'https://www.youtube-nocookie.com';
+  var films = [];
+
+  function post(film, msg) {
+    msg.id = film.id;
+    msg.channel = 'widget';
+    if (film.frame.contentWindow) film.frame.contentWindow.postMessage(JSON.stringify(msg), YT);
+  }
+
+  function pauseOthers(active) {
+    document.querySelectorAll('audio, video:not([data-poster-loop])').forEach(function (media) {
+      if (media !== active && !media.paused) media.pause();
     });
-    [].slice.call(document.querySelectorAll('iframe[src*="youtube"]')).forEach(function (f) {
-      if (f !== film) command(f, 'pauseVideo');
+    films.forEach(function (entry) {
+      if (entry.frame === active) return;
+      window.clearTimeout(entry.settle);
+      post(entry, { event: 'command', func: 'pauseVideo', args: [] });
     });
   }
-  function pauseFilm() {
-    if (!film) return;
-    if (film.tagName === 'IFRAME') command(film, 'pauseVideo');
-    else film.pause();
+
+  function register(frame) {
+    var film = { frame: frame, id: films.length + 1, state: -1, heard: false, hello: 0, settle: 0 };
+    films.push(film);
+    frame.addEventListener('load', function () {
+      var tries = 0;
+      function hello() {
+        if (film.heard || tries++ >= 40) { window.clearInterval(film.hello); return; }
+        post(film, { event: 'listening' });
+      }
+      film.heard = false;
+      window.clearInterval(film.hello);
+      film.hello = window.setInterval(hello, 250);
+      hello();
+    });
   }
+
+  function filmStarts(frame) {
+    if (!films.some(function (entry) { return entry.frame === frame; })) register(frame);
+    pauseOthers(frame);
+  }
+
   document.addEventListener('play', function (e) {
-    if (e.target === film) pauseOthers();
-    else if (!isLoop(e.target)) pauseFilm();
+    if (!e.target.paused && !e.target.hasAttribute('data-poster-loop')) pauseOthers(e.target);
   }, true);
-  document.addEventListener('click', function (e) {
-    if (e.target.closest && e.target.closest('[data-yt-launch]')) pauseFilm();
+  document.addEventListener('feature:embed', function (event) { filmStarts(event.target); });
+
+  window.addEventListener('message', function (e) {
+    if (e.origin !== YT || !films.length) return;
+    var film = null;
+    films.forEach(function (f) { if (f.frame.contentWindow === e.source) film = f; });
+    if (!film) return;
+    var data = e.data;
+    if (typeof data === 'string') {
+      try { data = JSON.parse(data); } catch (err) { return; }
+    }
+    var info = data && data.info;
+    if (!info || typeof info.playerState !== 'number') return;
+    film.heard = true;
+    if (film.state === info.playerState) return;
+    film.state = info.playerState;
+    window.clearTimeout(film.settle);
+    film.settle = window.setTimeout(function () { if (film.state === 1) pauseOthers(film.frame); }, 50);
   });
 
   links.forEach(function (link) {
@@ -137,7 +180,7 @@
     link.addEventListener('keydown', function (e) {
       if (e.key !== ' ') return;
       e.preventDefault();
-      play(link);
+      if (!e.repeat) link.click();
     });
   });
 })();

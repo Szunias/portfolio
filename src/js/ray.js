@@ -26,22 +26,38 @@
   audio.removeAttribute('controls');
   audio.hidden = true;
   holder.appendChild(btn);
+  var failure = document.createElement('p');
+  failure.className = 'ft-cap';
+  failure.setAttribute('role', 'alert');
+  failure.hidden = true;
+  holder.appendChild(failure);
 
   function state(on) {
     btn.setAttribute('aria-pressed', on ? 'true' : 'false');
     icon.innerHTML = on ? PAUSE : PLAY;
   }
+  function failed(error) {
+    if (error && error.name === 'AbortError') return;
+    audio.pause();
+    state(false);
+    var link = document.createElement('a');
+    link.href = audio.src;
+    link.textContent = 'open the audio file';
+    failure.textContent = 'The theme could not play. Try again or ';
+    failure.appendChild(link);
+    failure.hidden = false;
+  }
   btn.addEventListener('click', function () {
     if (audio.paused) {
-      [].slice.call(page.querySelectorAll('video:not([data-poster-loop])')).forEach(function (v) {
-        if (!v.paused) v.pause();
-      });
+      failure.hidden = true;
+      if (audio.error) audio.load();
       var p = audio.play();
-      if (p && typeof p.catch === 'function') p.catch(function () { state(false); });
+      if (p && typeof p.catch === 'function') p.catch(failed);
     } else {
       audio.pause();
     }
   });
+  audio.addEventListener('error', failed);
   audio.addEventListener('play', function () { state(true); });
   audio.addEventListener('pause', function () { state(false); });
   audio.addEventListener('ended', function () {
@@ -54,9 +70,4 @@
     bar.style.setProperty('--p', (audio.currentTime / d * 100).toFixed(1) + '%');
     time.textContent = fmt(Math.max(0, d - audio.currentTime) + 0.5);
   });
-  // The film is created later by feature.js; media events do not bubble, so listen in capture.
-  page.addEventListener('play', function (e) {
-    var v = e.target;
-    if (v.tagName === 'VIDEO' && !v.hasAttribute('data-poster-loop') && !audio.paused) audio.pause();
-  }, true);
 })();

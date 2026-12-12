@@ -115,6 +115,32 @@ test('normal nested assets are copied byte-for-byte', t => {
   assert.deepEqual(fs.readFileSync(path.join(f.root, 'dist/assets/nested/sample.bin')), bytes);
 });
 
+test('media publication follows source references, preserves runtime assets and licences', t => {
+  const f = buildFixture(t);
+  f.write('src/assets/retired.mp4', 'offline');
+  f.write('src/assets/clock/sound.mp3', 'runtime');
+  f.write('src/assets/fonts/OFL.txt', 'licence');
+  f.config.pages[0].assets = ['assets/clock/sound.mp3'];
+  f.build.main();
+  const assets = path.join(f.root, 'dist/assets');
+  assert.equal(fs.existsSync(path.join(assets, 'retired.mp4')), false);
+  assert.equal(fs.readFileSync(path.join(assets, 'clock/sound.mp3'), 'utf8'), 'runtime');
+  assert.equal(fs.readFileSync(path.join(assets, 'fonts/OFL.txt'), 'utf8'), 'licence');
+  f.config.pages[0].assets.push('assets/missing.webp');
+  assert.throws(() => f.build.main(), /Referenced asset not found: assets\/missing.webp/);
+});
+
+test('static media mappings take precedence over a referenced archive file', t => {
+  const f = buildFixture(t);
+  f.write('old/film.mp4', 'archived');
+  f.write('src/assets/film.mp4', 'streamable');
+  f.config.staticCopy.push({ file: 'src/assets/film.mp4', outName: 'old/film.mp4', sitemap: false });
+  f.config.pages[0].assets = ['old/film.mp4'];
+  f.build.main();
+  assert.equal(fs.readFileSync(path.join(f.root, 'dist/old/film.mp4'), 'utf8'), 'streamable');
+  assert.equal(fs.existsSync(path.join(f.root, 'dist/assets/film.mp4')), false);
+});
+
 test('non-file staticCopy sources fail before publication', t => {
   const f = buildFixture(t);
   previousDist(f);

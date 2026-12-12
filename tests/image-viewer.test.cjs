@@ -107,7 +107,8 @@ test('links in one image group page through the group with buttons and arrow key
   await prev.emit('click');
   assert.equal(caption.textContent, 'Room c');
   dialog.close();
-  assert.equal(links[2].focused, true, 'Focus returns to the image last shown');
+  assert.equal(links[0].focused, true, 'Focus returns to the visible opener after paging');
+  assert.ok(!links[2].focused);
 });
 
 test('a link outside any group keeps Previous and Next hidden', async () => {

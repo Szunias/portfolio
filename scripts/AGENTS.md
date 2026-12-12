@@ -39,6 +39,11 @@ not maintain a separate list of shared styles or partials. CSS supports both
 one name and an ordered array; standalone entries support strings and objects
 with optional output names. `noindex` routes are still deployed.
 
+The builder ships images, audio and video from `src/assets/` when referenced
+in generated HTML, CSS, social metadata or a route's `assets` array. Declare
+URLs constructed at runtime there. Explicit `staticCopy` mappings take priority
+over same-path archive files, including the two Wwise recordings.
+
 Pass repository/output paths explicitly to helpers. Do not make their behavior
 depend on `process.cwd()` or move root-relative `__dirname` assumptions into
 nested modules. Importing helpers must not build, publish or print CLI output.

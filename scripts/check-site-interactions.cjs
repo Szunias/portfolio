@@ -167,7 +167,11 @@ async function musicPlayback(context, entry, width) {
     await page.setViewportSize({ width, height: 900 });
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     const tone = testTone();
-    await page.route('**/old/public/assets/audio/**/*.mp3', route => route.fulfill({ contentType: 'audio/wav', body: tone }));
+    let requests = 0;
+    await page.route('**/*.{m4a,mp3}', route => {
+      requests++;
+      return route.fulfill({ contentType: 'audio/wav', body: tone });
+    });
     await page.addInitScript(() => {
       const NativeAudioContext = window.AudioContext;
       const qa = window.__musicAudioQA = { contexts: [], sources: 0, destinationConnections: 0, reads: 0, nonzero: false };
@@ -197,6 +201,7 @@ async function musicPlayback(context, entry, width) {
       };
     });
     await page.goto(address(entry), { waitUntil: 'load' });
+    assert.equal(requests, 0, 'No music download before Play');
     await page.locator('[data-featured-track]').first().click();
     const spectrum = page.locator('.stage__spectrum');
     await spectrum.scrollIntoViewIfNeeded();
@@ -228,6 +233,131 @@ async function musicPlayback(context, entry, width) {
   }
 }
 
+// Use a fresh page per interaction. The project checks never require YouTube
+// to respond, and the optional Chrome suite decodes the deployed media files.
+async function playerCheck(context, slug, check) {
+  const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  try {
+    await page.setViewportSize({ width: 320, height: 640 });
+    const details = await check(page, address({ slug }));
+    assert.deepEqual(errors, [], slug + ' emitted runtime errors');
+    return details;
+  } finally {
+    await page.close();
+  }
+}
+
+async function musicOrder(page, url) {
+  await page.route('**/*.{m4a,mp3}', route => route.fulfill({ contentType: 'audio/wav', body: testTone() }));
+  await page.goto(url);
+  const rows = page.locator('[data-featured-track]');
+  const names = await rows.evaluateAll(nodes => nodes.map(n => n.dataset.featuredTrack));
+  const active = () => page.locator('[data-featured-track].active').getAttribute('data-featured-track');
+  await rows.first().click();
+  assert.equal(await active(), names[0]);
+  await page.locator('#playerBar [data-player="next"]').click();
+  assert.equal(await active(), names[1]);
+  await page.reload();
+  assert.equal(await active(), names[1], 'The saved selection restores in set order');
+  await page.locator('#playerBar [data-player="next"]').click();
+  assert.equal(await active(), names[2]);
+  return { order: names.slice(0, 3) };
+}
+
+async function galleryFocus(page, url) {
+  await page.goto(url);
+  const opener = page.locator('[data-image-group] [data-image-zoom]').first();
+  await opener.click();
+  for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('.image-viewer[open]', { state: 'detached' });
+  await settle(page);
+  assert.ok(await opener.evaluate(el => {
+    const rect = el.getBoundingClientRect();
+    return document.activeElement === el && rect.bottom > 0 && rect.top < innerHeight;
+  }), 'Closing a gallery should focus the visible opener');
+}
+
+async function projectPlayback(page, url) {
+  const tone = testTone();
+  await page.route('**/*.{m4a,mp3}', route => route.fulfill({ contentType: 'audio/wav', body: tone }));
+  await page.goto(url);
+  await page.locator('[data-play]').first().click();
+  await page.waitForFunction(() => document.querySelector('audio').currentTime > 0.3);
+  const before = await page.locator('[data-time]').first().textContent();
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.waitForFunction(old => document.querySelector('[data-time]').textContent !== old, before);
+  await page.locator('[data-ft-play]').first().press('Space');
+  await page.locator('[data-ft-stage] iframe').waitFor();
+  assert.ok(await page.locator('audio').first().evaluate(audio => audio.paused));
+  await page.goto(address({ slug: 'dark-side-approaching' }));
+  const audio = page.locator('main audio');
+  for (let i = 0; i < 2; i++) await audio.nth(i).evaluate(el => el.play());
+  await page.waitForFunction(() => document.querySelectorAll('main audio')[1].currentTime > 0);
+  assert.deepEqual(await audio.evaluateAll(nodes => nodes.slice(0, 2).map(el => el.paused)), [true, false]);
+}
+
+async function projectFailure(page, url) {
+  await page.route('**/*.{m4a,mp3}', route => route.abort());
+  await page.goto(url);
+  await page.locator('[data-play], .ray-theme__btn').first().click();
+  const fallback = page.locator('[role="alert"] a');
+  await fallback.waitFor();
+  assert.equal(await fallback.evaluate(link => link.href), await page.locator('audio').first().evaluate(audio => audio.src));
+}
+
+async function realMusic(page, url) {
+  await page.goto(url);
+  await page.locator('[data-featured-track]').first().click();
+  await page.waitForFunction(() => document.querySelector('[data-music-audio]').currentTime > 0);
+  return { file: await page.locator('[data-music-audio]').evaluate(audio => audio.currentSrc.split('/').pop()) };
+}
+
+async function mixSwitch(page, url) {
+  // Hold the real decoder promises open, including the speculative loads.
+  // Source start/stop probes distinguish a silent picture from a working mix.
+  await page.addInitScript(() => {
+    const qa = window.mixQA = { release: [], starts: 0 };
+    const decode = AudioContext.prototype.decodeAudioData;
+    AudioContext.prototype.decodeAudioData = function (...args) {
+      const result = decode.apply(this, args);
+      if (!qa.starts) return result;
+      return result.then(buffer => new Promise(resolve => qa.release.push(() => resolve(buffer))));
+    };
+    const start = AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start = function (...args) {
+      qa.starts++;
+      return start.apply(this, args);
+    };
+  });
+  await page.goto(url);
+  await page.locator('[data-ft-play]').first().click();
+  await page.waitForFunction(() => window.mixQA.release.length === 2 && document.querySelector('video').currentTime > 0);
+  const video = page.locator('.ft-hero__film');
+  const play = page.locator('.mix-play');
+  await page.locator('[data-track="fx"]').click();
+  assert.ok(await video.evaluate(v => v.paused), 'Hold the picture for pending effects');
+  assert.match(await page.locator('.mix-info').textContent(), /Loading/);
+  await page.locator('[data-track="music"]').click();
+  assert.ok(await video.evaluate(v => v.paused));
+  await play.click();
+  const starts = await page.evaluate(() => {
+    window.mixQA.release.forEach(release => release());
+    return window.mixQA.starts;
+  });
+  await settle(page);
+  assert.equal(await page.evaluate(() => window.mixQA.starts), starts, 'No stale soundtrack after Pause');
+  assert.ok(await video.evaluate(v => v.paused));
+  await play.click();
+  await page.waitForFunction(count => window.mixQA.starts > count && !document.querySelector('video').paused, starts);
+  await video.evaluate(v => v.pause());
+  await page.locator('.mix-play[aria-label="Play"]').waitFor();
+  await play.click();
+  await page.waitForFunction(() => !document.querySelector('video').paused);
+}
+
 async function main() {
   const server = spawn(process.execPath, ['scripts/serve-dist.cjs'], {
     cwd: root, env: { ...process.env, PORT: '4174' }, stdio: ['ignore', 'pipe', 'pipe'],
@@ -241,7 +371,7 @@ async function main() {
   try {
     await ready(server);
     if (serverError) throw serverError;
-    browser = await chromium.launch();
+    browser = await chromium.launch({ channel: process.env.PORTFOLIO_BROWSER || undefined, args: ['--mute-audio'] });
     // Graz time: contact.html adds the visitor's own clock to the dial's text
     // on any other zone (a UTC runner), and the clock checks read Graz only.
     const context = await browser.newContext({ reducedMotion: 'reduce', timezoneId: 'Europe/Vienna' });
@@ -272,6 +402,23 @@ async function main() {
       for (const entry of pages.filter(entry => entry.js.includes('music-visualizer'))) {
         await record({ check: 'music playback', page: entry.slug, width }, () => musicPlayback(context, entry, width));
       }
+    }
+    const checks = [
+      ['gallery focus', 'frankenstahl', galleryFocus],
+      ['score motion, keyboard and exclusive audio', 'ifmc', projectPlayback],
+      ['score failure', 'ifmc', projectFailure],
+      ['theme failure', 'ray', projectFailure],
+    ];
+    for (const entry of pages.filter(page => page.layout === 'music')) {
+      checks.push(['music order', entry.slug, musicOrder]);
+    }
+    if (process.env.PORTFOLIO_BROWSER) {
+      checks.push(['slow mix switch', 'frankenstahl', mixSwitch], ['real music codec', 'music', realMusic]);
+    } else {
+      results.push({ check: 'H.264 and AAC playback', passed: true, skipped: 'Set PORTFOLIO_BROWSER=chrome for native codec checks' });
+    }
+    for (const [check, slug, run] of checks) {
+      await record({ check, page: slug, width: 320 }, () => playerCheck(context, slug, run));
     }
     assert.equal(results.filter(result => !result.passed).length, 0, 'Browser checks failed; see site-interactions-report.json');
   } finally {

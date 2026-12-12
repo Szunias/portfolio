@@ -27,6 +27,24 @@ test('team game credit is contribution, with a separate canonical portfolio page
   assert.deepEqual(structuredDataIssues(html, page('shadowframes'), origin), []);
 });
 
+test('Frankenstahl links the credited movie to the full public video and its poster', () => {
+  const film = page('frankenstahl');
+  const html = schemaTags(film, origin);
+  const nodes = graph(html);
+  const movie = nodes.find(node => node['@type'] === 'Movie');
+  const video = nodes.find(node => node['@type'] === 'VideoObject');
+  assert.equal(movie.contributor['@id'], `${origin}/#igor`);
+  assert.equal(movie.video['@id'], video['@id']);
+  assert.equal(nodes.find(node => node['@type'] === 'WebPage').video['@id'], video['@id']);
+  assert.equal(video.name, 'Frankenstahl');
+  assert.equal(video.duration, 'PT59S');
+  assert.equal(video.uploadDate, '2026-12-12');
+  const body = require('node:fs').readFileSync(require.resolve('../src/pages/frankenstahl.html'), 'utf8');
+  assert.ok(body.includes(`href="${video.contentUrl.slice(origin.length + 1)}"`));
+  assert.ok(body.includes(`src="${video.thumbnailUrl.slice(origin.length + 1)}"`));
+  assert.deepEqual(structuredDataIssues(html, film, origin), []);
+});
+
 test('review layouts and errors publish no structured data', () => {
   for (const entry of config.pages.filter(entry => entry.noindex)) {
     assert.equal(schemaTags(entry, origin), '', entry.slug);

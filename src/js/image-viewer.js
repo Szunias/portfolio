@@ -30,6 +30,7 @@
   var close = dialog.querySelector('[data-close]');
   var steps = [].slice.call(dialog.querySelectorAll('[data-step]'));
   var trigger;
+  var current;
   var group = [];
 
   function setZoom(active) {
@@ -40,7 +41,7 @@
   }
 
   function show(link) {
-    trigger = link;
+    current = link;
     var thumbnail = link.querySelector('img');
     // A link with no thumbnail (plain "Capture" text) names its own image
     // via data-caption; falling back to the link text keeps it captioned
@@ -57,7 +58,7 @@
 
   function step(by) {
     if (group.length < 2) return;
-    var i = group.indexOf(trigger);
+    var i = group.indexOf(current);
     show(group[(i + by + group.length) % group.length]);
   }
 
@@ -66,6 +67,7 @@
     link.addEventListener('click', function (event) {
       if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
+      trigger = link;
       var set = link.closest && link.closest('[data-image-group]');
       group = set ? [].slice.call(set.querySelectorAll('[data-image-zoom]')) : [link];
       steps.forEach(function (button) { button.hidden = group.length < 2; });
@@ -121,6 +123,6 @@
   dialog.addEventListener('close', function () {
     backdropDown = false;
     document.documentElement.classList.remove('image-viewer-open');
-    if (trigger) trigger.focus({ preventScroll: true });
+    if (trigger) trigger.focus();
   });
 })();

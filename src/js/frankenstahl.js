@@ -26,6 +26,7 @@
   video.muted = true;
   video.poster = stage.querySelector('img').src;
   const buffers = new Map();
+  const loading = new Map();
   let context, output, source, startedAt, frame, decoded;
   let track, walkthrough = 'fx', playing = false, muted = false, pending = 0;
 
@@ -121,16 +122,17 @@
   });
 
   function sound(button) {
-    if (!buffers.has(button)) {
-      buffers.set(button, fetch(button.dataset.src).then(response => {
+    if (buffers.has(button)) return Promise.resolve(buffers.get(button));
+    if (!loading.has(button)) {
+      loading.set(button, fetch(button.dataset.src).then(response => {
         if (!response.ok) throw new Error('Audio unavailable');
         return response.arrayBuffer();
-      }).then(data => context.decodeAudioData(data)).catch(error => {
-        buffers.delete(button);
-        throw error;
-      }));
+      }).then(data => context.decodeAudioData(data)).then(buffer => {
+        buffers.set(button, buffer);
+        return buffer;
+      }).finally(() => loading.delete(button)));
     }
-    return buffers.get(button);
+    return loading.get(button);
   }
 
   function stop() {
@@ -242,7 +244,9 @@
       if (request !== pending) return;
       info.textContent = '';
       sync();
-      for (const other of tracks.children) sound(other).catch(() => {});
+      if (!navigator.connection?.saveData) {
+        for (const other of tracks.children) sound(other).catch(() => {});
+      }
     } catch (error) {
       if (request === pending) unavailable();
     }
@@ -282,7 +286,12 @@
     }
   });
   video.addEventListener('error', unavailable);
-  for (const name of ['waiting', 'seeking', 'pause', 'emptied']) video.addEventListener(name, stop);
+  video.addEventListener('pause', () => {
+    // Loading a soundtrack deliberately holds the picture with decoded=null.
+    // A native interruption after playback starts must also reset the controls.
+    if (video.paused && playing && decoded && !video.error) pause();
+  });
+  for (const name of ['waiting', 'seeking', 'emptied']) video.addEventListener(name, stop);
   for (const name of ['playing', 'seeked', 'timeupdate', 'loadedmetadata']) video.addEventListener(name, sync);
   range.addEventListener('input', () => {
     stop();

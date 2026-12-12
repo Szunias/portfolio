@@ -1,34 +1,41 @@
 <!-- The opening states the role, then shows the reel: a silent loop that
-     starts the full film. Sound starts only from the launch button. -->
+     starts the full film. Only the launcher and chapter buttons start sound. -->
 <div class="home-scene" data-home-scene>
 <div class="home-scene__opening">
 <section class="hero" id="showreel" aria-labelledby="hero-title">
   <div class="hero__editorial">
     <div class="hero__lead">
       <h1 class="hero__statement" id="hero-title">Technical sound designer and audio programmer for games.</h1>
-      <p class="hero__service">I design the sounds, build them into Wwise, Unreal Engine and Unity, and write the DSP and tools around them in C#, C++ and Lua.</p>
+      <p class="hero__service">I design sounds and build audio systems in Wwise, Unreal Engine and Unity. I write audio effects and tools in C#, C++ and Lua.</p>
       <p class="hero__status">Based in Graz, Austria. Open to freelance projects and studio roles.</p>
     </div>
     <!-- Every control of the opening sits in hero__base: home-transition.js
          takes it out of the tab order while the work section covers it. -->
     <div class="hero__base">
-      <div class="hero-reel__frame">
-      <button class="hero-reel__launch" type="button" data-showreel-play aria-label="Watch the showreel with sound, 1 minute 59 seconds">
-        <span class="hero-reel__preview" aria-hidden="true">
-          <img src="assets/showreel-preview-hero.webp" width="960" height="540" alt="" aria-hidden="true" decoding="async" fetchpriority="high">
-          <video data-preview-video muted playsinline loop preload="none" poster="assets/showreel-preview-hero.webp" tabindex="-1" aria-hidden="true">
-            <source src="assets/showreel-preview-hero.mp4" type="video/mp4">
-          </video>
-        </span>
-        <span class="hero-reel__copy"><span class="hero-reel__launch-icon" aria-hidden="true"><svg viewBox="0 0 12 12" focusable="false"><path d="M3.5 2v8l6.5-4Z"/></svg></span><span>Watch showreel</span><small>1:59, with sound</small></span>
-      </button>
-      <button class="hero-reel__pause" type="button" data-preview-toggle aria-label="Pause the silent preview" hidden>Pause</button>
+      <div class="hero-reel">
+        <div class="hero-reel__frame">
+          <button class="hero-reel__launch" type="button" data-showreel-play>
+            <span class="hero-reel__preview" aria-hidden="true">
+              <img src="assets/showreel-preview-hero.webp" width="960" height="540" alt="" aria-hidden="true" decoding="async" fetchpriority="high">
+              <video data-preview-video muted playsinline loop preload="none" poster="assets/showreel-preview-hero.webp" tabindex="-1" aria-hidden="true">
+                <source src="assets/showreel-preview-hero.mp4" type="video/mp4">
+              </video>
+            </span>
+            <span class="hero-reel__copy"><span class="hero-reel__launch-icon" aria-hidden="true"><svg viewBox="0 0 12 12" focusable="false"><path d="M3.5 2v8l6.5-4Z"/></svg></span><span>Watch showreel</span><small>1:59, with sound</small></span>
+          </button>
+          <button class="hero-reel__pause" type="button" data-preview-toggle aria-label="Pause the silent preview" hidden>Pause</button>
+        </div>
+        <div class="hero-reel__chapters" role="group" aria-label="Showreel chapters">
+          <button type="button" data-showreel-cue="0"><span>0:00</span> Game audio</button>
+          <button type="button" data-showreel-cue="55.783"><span>0:56</span> Audio programming</button>
+          <button type="button" data-showreel-cue="81.783"><span>1:22</span> Film sound</button>
+        </div>
       </div>
       <a class="hero__work-link" href="#work"><span>Selected work</span><span aria-hidden="true">&darr;</span></a>
     </div>
   </div>
   <div class="hero__cinema" data-showreel>
-    <video class="hero__film" controls playsinline preload="none" poster="showreel/editions/editorial-v2/output/poster.jpg" aria-label="Showreel with sound, 1 minute 59 seconds">
+    <video class="hero__film" controls playsinline preload="none" poster="assets/showreel-preview-hero.webp" aria-label="Showreel with sound, 1 minute 59 seconds">
       <source src="showreel/output/igor-szuniewicz-showreel-2026-editorial-v2.mp4" type="video/mp4">
       Your browser does not support the video element.
     </video>
@@ -45,23 +52,6 @@
 
   <ul class="wgrid" role="list">
 
-    <li><a class="wcard wcard--lead prow--featured track-frankenstahl" href="frankenstahl.html" aria-labelledby="card-frankenstahl-name card-frankenstahl-action">
-      <div class="wcard__frame">
-        <div class="wcard__media">
-          <img src="assets/frankenstahl/poster.webp" srcset="assets/frankenstahl/poster-small.webp 640w, assets/frankenstahl/poster.webp 1600w" sizes="(min-width: 1480px) 740px, (min-width: 640px) 52vw, calc(100vw - 40px)" width="1600" height="900" alt="" aria-hidden="true" loading="lazy">
-          <video data-card-preview data-src="assets/frankenstahl/preview.mp4" muted playsinline loop preload="none" tabindex="-1" aria-hidden="true"></video>
-        </div>
-        <span class="film-time" aria-hidden="true">0:59</span>
-      </div>
-      <div class="wcard__body">
-        <p class="film-latest">Latest project &middot; Animation Workshop 2026</p>
-        <h3 class="wcard__title" id="card-frankenstahl-name"><img src="assets/frankenstahl/title.webp" width="1496" height="132" alt="Frankenstahl" loading="lazy"></h3>
-        <p class="wcard__desc">We made this short in seven days. I wrote the music and designed the sounds of the robot.</p>
-        <p class="wcard__meta">Listen to the score and effects separately.</p>
-        <small id="card-frankenstahl-action">Watch the film <span aria-hidden="true">&rarr;</span></small>
-      </div>
-    </a></li>
-
     <li><a class="wcard wcard--lead prow--featured track-hushabye" href="hushabye.html" aria-labelledby="card-hushabye-name card-hushabye-action">
       <div class="wcard__frame wcard__frame--still">
         <div class="wcard__media">
@@ -71,8 +61,8 @@
         <h3 class="wcard__title" id="card-hushabye-name">HUSHABYE</h3>
       </div>
       <div class="wcard__body">
-        <p class="wcard__desc">A horror game played with a microphone, which I am making solo in Unity&nbsp;6 with Wwise and my own C# DSP.</p>
-        <p class="wcard__built">I also do the game design, the C# gameplay and the models of the house and the creature. A real “shh” calms the baby, and your voice, recorded into baby-monitor cameras, lures a blind creature away.</p>
+        <p class="wcard__desc">In this horror game, a real “shh” calms the baby. A recording of your voice lures the creature away.</p>
+        <p class="wcard__built">I’m building the game solo. I wrote the baby monitor effect in C# and used Wwise rooms and portals to model how sound travels through the house.</p>
         <p class="wcard__meta">Solo project &middot; in production, 2026 &middot; Unity 6, C#, Wwise</p>
         <small id="card-hushabye-action">View case study <span aria-hidden="true">&rarr;</span></small>
       </div>
@@ -87,23 +77,69 @@
         <h3 class="wcard__title" id="card-shadowframes-name">Shadow Frames</h3>
       </div>
       <div class="wcard__body">
-        <p class="wcard__desc">Sole audio designer on a pub horror game where changes are found by ear.</p>
-        <p class="wcard__built">I made the ambience that moves one stage further with every confirmed photo, footsteps on five surfaces, anomaly cues, the voice lines I recorded or edited, and a mix that reacts to the enemy.</p>
+        <p class="wcard__desc">I was the sole audio designer on a horror game where you find changes in a pub by ear.</p>
+        <p class="wcard__built">I built a Wwise system that changes the ambience with every confirmed photo and adjusts the mix as the enemy approaches.</p>
         <p class="wcard__meta">Student team &middot; 2025, four months &middot; Wwise, UE5, C++, REAPER</p>
         <small id="card-shadowframes-action">View case study <span aria-hidden="true">&rarr;</span></small>
       </div>
     </a></li>
 
-    <li><a class="wcard wcard--lead prow--featured track-dark-side" href="dark-side-approaching.html" aria-labelledby="card-dark-side-approaching-name card-dark-side-approaching-action">
+    <li><a class="wcard wcard--lead prow--featured track-xrlabs" href="xrlabs.html" aria-labelledby="card-xrlabs-name card-xrlabs-action">
       <div class="wcard__frame">
         <div class="wcard__media">
-          <img src="assets/dark-side-approaching/airlock-card-1280.webp" srcset="assets/dark-side-approaching/airlock-card-640.webp 640w, assets/dark-side-approaching/airlock-card-1280.webp 1280w" sizes="(min-width: 1480px) 740px, (min-width: 1000px) 52vw, (min-width: 640px) 52vw, calc(100vw - 40px)" width="1280" height="720" alt="" aria-hidden="true" loading="lazy" decoding="async">
+          <img src="old/public/assets/images/about-grid/xrlabssoldiers.png" srcset="old/public/assets/images/about-grid/xrlabssoldiers-640.webp 640w, old/public/assets/images/about-grid/xrlabssoldiers.webp 1071w" sizes="(min-width: 1480px) 740px, (min-width: 640px) 52vw, calc(100vw - 40px)" width="1071" height="710" alt="" aria-hidden="true" loading="lazy">
+        </div>
+      </div>
+      <div class="wcard__body">
+        <h3 class="wcard__title" id="card-xrlabs-name">XR Labs</h3>
+        <p class="wcard__desc">I tuned Steam Audio spatialisation in Unity for VR training at XR Labs.</p>
+        <p class="wcard__built">The public film shows the training environment. It doesn’t include my production audio.</p>
+        <p class="wcard__meta">Technical Sound Designer &middot; Feb&ndash;Jun 2026 &middot; Unity</p>
+        <small id="card-xrlabs-action">View case study <span aria-hidden="true">&rarr;</span></small>
+      </div>
+    </a></li>
+
+    <li><a class="wcard wcard--lead prow--featured track-frankenstahl" href="frankenstahl.html" aria-labelledby="card-frankenstahl-name card-frankenstahl-action">
+      <div class="wcard__frame">
+        <div class="wcard__media">
+          <img src="assets/frankenstahl/poster.webp" srcset="assets/frankenstahl/poster-small.webp 640w, assets/frankenstahl/poster.webp 1600w" sizes="(min-width: 1480px) 740px, (min-width: 640px) 52vw, calc(100vw - 40px)" width="1600" height="900" alt="" aria-hidden="true" loading="lazy">
+          <video data-card-preview data-src="assets/frankenstahl/preview.mp4" muted playsinline loop preload="none" tabindex="-1" aria-hidden="true"></video>
+        </div>
+        <span class="film-time" aria-hidden="true">0:59</span>
+      </div>
+      <div class="wcard__body">
+        <p class="film-latest">Latest project &middot; Animation Workshop 2026</p>
+        <h3 class="wcard__title" id="card-frankenstahl-name"><img src="assets/frankenstahl/title.webp" width="1496" height="132" alt="Frankenstahl" loading="lazy"></h3>
+        <p class="wcard__desc">I wrote the score for this animated short and built the robot’s sounds around the click of an office stapler.</p>
+        <p class="wcard__meta">Hear the music and effects separately in the REAPER walkthrough.</p>
+        <small id="card-frankenstahl-action">Watch the film <span aria-hidden="true">&rarr;</span></small>
+      </div>
+    </a></li>
+
+    <li><a class="wcard prow--featured track-transientica" href="transientica.html" aria-labelledby="card-transientica-name card-transientica-action">
+      <div class="wcard__frame">
+        <div class="wcard__media">
+          <img src="old/public/assets/images/projects-transientica/frames/03-note-scored.jpg" srcset="old/public/assets/images/projects-transientica/frames/03-note-scored-640.webp 640w, old/public/assets/images/projects-transientica/frames/03-note-scored-1200.webp 1200w" sizes="(min-width: 1480px) 620px, (min-width: 1000px) 42vw, (min-width: 640px) 45vw, calc(100vw - 40px)" width="1920" height="1080" alt="" aria-hidden="true" loading="lazy">
+          <video data-card-preview data-src="assets/previews/transientica.mp4" muted playsinline loop preload="none" tabindex="-1" aria-hidden="true"></video>
+        </div>
+      </div>
+      <div class="wcard__body">
+        <h3 class="wcard__title" id="card-transientica-name">Transientica</h3>
+        <p class="wcard__desc">I wrote the C# recogniser for a rhythm game that learns each player’s beatboxed <span class="lane-kick">kick</span>, <span class="lane-snare">snare</span> and <span class="lane-hat">hi-hat</span>.</p>
+        <p class="wcard__meta">Solo project &middot; 2025&ndash;present &middot; Unity 6, C#</p>
+        <small id="card-transientica-action">View case study <span aria-hidden="true">&rarr;</span></small>
+      </div>
+    </a></li>
+
+    <li><a class="wcard prow--featured track-dark-side" href="dark-side-approaching.html" aria-labelledby="card-dark-side-approaching-name card-dark-side-approaching-action">
+      <div class="wcard__frame">
+        <div class="wcard__media">
+          <img src="assets/dark-side-approaching/airlock-card-1280.webp" srcset="assets/dark-side-approaching/airlock-card-640.webp 640w, assets/dark-side-approaching/airlock-card-1280.webp 1280w" sizes="(min-width: 1480px) 620px, (min-width: 1000px) 42vw, (min-width: 640px) 45vw, calc(100vw - 40px)" width="1280" height="720" alt="" aria-hidden="true" loading="lazy" decoding="async">
         </div>
       </div>
       <div class="wcard__body">
         <h3 class="wcard__title" id="card-dark-side-approaching-name">Dark Side Approaching</h3>
-        <p class="wcard__desc">A first-person horror game on a ring station that Matīss Vikmanis and I are making. I make its sounds in REAPER from Soundly recordings.</p>
-        <p class="wcard__built">The wake-up scene stays muffled until the player’s sight clears. The maintenance robot has a servo layer under every step.</p>
+        <p class="wcard__desc">Matīss Vikmanis and I are making a horror game on a ring station. I designed the sounds in REAPER, including the servo under each step of the maintenance robot.</p>
         <p class="wcard__meta">Mastodont Studios &middot; in development &middot; Unreal Engine 5.8, Wwise, REAPER</p>
         <small id="card-dark-side-approaching-action">View case study <span aria-hidden="true">&rarr;</span></small>
       </div>
@@ -117,24 +153,9 @@
       </div>
       <div class="wcard__body">
         <h3 class="wcard__title tile-title" id="card-nottoday-name"><span class="sr-only">Not Today, Darling!</span><span class="tile-title__tiles" aria-hidden="true"><span class="tile-title__word"><i>N</i><i>O</i><i>T</i></span><span class="tile-title__word"><i>T</i><i>O</i><i>D</i><i>A</i><i>Y</i><b>,</b></span><span class="tile-title__word"><i>D</i><i>A</i><i>R</i><i>L</i><i>I</i><i>N</i><i>G</i><b>!</b></span></span></h3>
-        <p class="wcard__desc">A couch kart racer for up to four players on one screen. I was the sole audio designer: I built the kart engines and the pickups in MetaSounds, and recorded the team as the five grannies.</p>
+        <p class="wcard__desc">A couch kart racer for up to four players on one screen. As sole audio designer, I built the engines and pickups in MetaSounds and recorded the team as five racing grannies.</p>
         <p class="wcard__meta">Student team of six &middot; 2025, twelve weeks &middot; UE5, MetaSounds, REAPER</p>
         <small id="card-nottoday-action">View case study <span aria-hidden="true">&rarr;</span></small>
-      </div>
-    </a></li>
-
-    <li><a class="wcard prow--featured track-transientica" href="transientica.html" aria-labelledby="card-transientica-name card-transientica-action">
-      <div class="wcard__frame">
-        <div class="wcard__media">
-          <img src="old/public/assets/images/projects-transientica/frames/03-note-scored.jpg" srcset="old/public/assets/images/projects-transientica/frames/03-note-scored-640.webp 640w, old/public/assets/images/projects-transientica/frames/03-note-scored-1200.webp 1200w" sizes="(min-width: 1480px) 620px, (min-width: 1000px) 42vw, (min-width: 640px) 45vw, calc(100vw - 40px)" width="1920" height="1080" alt="" aria-hidden="true" loading="lazy">
-          <video data-card-preview data-src="assets/previews/transientica.mp4" muted playsinline loop preload="none" tabindex="-1" aria-hidden="true"></video>
-        </div>
-      </div>
-      <div class="wcard__body">
-        <h3 class="wcard__title" id="card-transientica-name">Transientica</h3>
-        <p class="wcard__desc">A beatbox rhythm game that learns each player’s <span class="lane-kick">kick</span>, <span class="lane-snare">snare</span> and <span class="lane-hat">hi-hat</span>.</p>
-        <p class="wcard__meta">Solo project &middot; 2025&ndash;present &middot; Unity 6, C#</p>
-        <small id="card-transientica-action">View case study <span aria-hidden="true">&rarr;</span></small>
       </div>
     </a></li>
 
@@ -147,23 +168,9 @@
       </div>
       <div class="wcard__body">
         <h3 class="wcard__title" id="card-ai-audio-research-name">AI Audio Research</h3>
-        <p class="wcard__desc">For my graduation thesis I built an Unreal client that asks AI models for footsteps, doors and ambience during play.</p>
+        <p class="wcard__desc">For my thesis I measured how long an Unreal Engine game waits for AI-generated footsteps, doors and ambience.</p>
         <p class="wcard__meta">Graduation thesis &middot; 2025&ndash;2026 &middot; UE 5.4, C++, Python</p>
         <small id="card-ai-audio-research-action">View case study <span aria-hidden="true">&rarr;</span></small>
-      </div>
-    </a></li>
-
-    <li><a class="wcard prow--featured track-xrlabs" href="xrlabs.html" aria-labelledby="card-xrlabs-name card-xrlabs-action">
-      <div class="wcard__frame">
-        <div class="wcard__media">
-          <img src="old/public/assets/images/about-grid/xrlabssoldiers.png" srcset="old/public/assets/images/about-grid/xrlabssoldiers-640.webp 640w, old/public/assets/images/about-grid/xrlabssoldiers.webp 1071w" sizes="(min-width: 1480px) 620px, (min-width: 1000px) 42vw, (min-width: 640px) 45vw, calc(100vw - 40px)" width="1071" height="710" alt="" aria-hidden="true" loading="lazy">
-        </div>
-      </div>
-      <div class="wcard__body">
-        <h3 class="wcard__title" id="card-xrlabs-name">XR Labs</h3>
-        <p class="wcard__desc">Weapon audio, Taser sounds and Steam Audio for police, military and customs VR training.</p>
-        <p class="wcard__meta">Technical Sound Designer &middot; Feb&ndash;Jun 2026 &middot; Unity</p>
-        <small id="card-xrlabs-action">View case study <span aria-hidden="true">&rarr;</span></small>
       </div>
     </a></li>
 
@@ -190,7 +197,7 @@
       <li><a class="prow prow--tool track-audioq" href="audioq.html">
         <div>
           <h3>AudioQ</h3>
-          <p>A C++/JUCE sampler: loop a recording, cut it into grains, crush and stutter it.</p>
+          <p>I built a C++ sampler in JUCE with granular playback, bitcrushing and stutter effects.</p>
         </div>
         <span class="prow__meta">v1.0.0 &middot; C++17, JUCE 8, VST3</span>
       </a></li>
@@ -198,7 +205,7 @@
       <li><a class="prow prow--tool track-mowik" href="mowik.html">
         <div>
           <h3>M&oacute;wik</h3>
-          <p>Push-to-talk dictation for Windows: hold F8, speak, release. Transcription runs on the PC.</p>
+          <p>I built a Windows dictation app. Hold F8 to record, then release it to transcribe your speech locally.</p>
         </div>
         <span class="prow__meta">2026 &middot; Python, faster-whisper</span>
       </a></li>
@@ -248,9 +255,9 @@
 <section id="about" aria-labelledby="about-title">
   <h2 class="sec-title" id="about-title">About</h2>
   <div class="about-bio">
-    <p>I am studying for a master&rsquo;s in Sound Design at FH Joanneum in Graz, after a bachelor&rsquo;s in Game Sound Integration at Howest DAE in Kortrijk. Before that I trained in classical piano and music theory at the State Music School in Kołobrzeg.</p>
-    <p>From February to June 2026 I was Technical Sound Designer at XR Labs in Brussels. Since 2026 I have also freelanced: sound design and a sound effects package for WeirdJohnny Studios, under NDA.</p>
-    <p>Besides Wwise, Unreal Engine and Unity, I work in FMOD, Pro Tools and Perforce, and I write C++, C#, Python and Lua.</p>
+    <p>I worked as a Technical Sound Designer at XR Labs in Brussels from February to June 2026. My freelance work includes sound design and a sound effects package for WeirdJohnny Studios under NDA.</p>
+    <p>I’m studying for a master’s in Sound Design at FH Joanneum in Graz. I completed a bachelor’s in Game Sound Integration at Howest DAE in Kortrijk and trained in classical piano and music theory in Kołobrzeg.</p>
+    <p>I also work with FMOD, Pro Tools and Perforce, and use Python for audio tools.</p>
   </div>
 </section>
 

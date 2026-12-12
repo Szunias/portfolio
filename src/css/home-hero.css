@@ -1,5 +1,5 @@
 /* Opening: the role in one sentence, the reel as a silent loop that starts
-   the film, and one timecode cue per project in it. */
+   the film, and three choices of where to start. */
 .home-scene {
   position: relative;
   isolation: isolate;
@@ -99,7 +99,41 @@
 /* The frame holds the launch button and, beside it rather than inside it,
    the control that pauses the silent loop. */
 /* The reel shares the first row with the words and sits level with their middle. */
-.hero-reel__frame { grid-column: 2; grid-row: 1; align-self: center; position: relative; }
+.hero-reel { grid-column: 2; grid-row: 1; align-self: center; min-width: 0; }
+.hero-reel__frame { position: relative; }
+.hero-reel__chapters {
+  display: grid;
+  grid-template-columns: 1fr 1.6fr 1fr;
+  margin-top: 12px;
+  border-top: 1px solid var(--c-line-2);
+}
+.hero-reel__chapters button {
+  min-height: 48px;
+  padding: 10px 0;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  font: 500 14px/1.35 var(--f-body);
+  color: var(--c-ink);
+  text-align: left;
+}
+.hero-reel__chapters button + button { text-align: center; }
+.hero-reel__chapters button:last-child { text-align: right; }
+.hero-reel__chapters button:hover { text-decoration: underline; text-underline-offset: .3em; }
+.hero-reel__chapters span {
+  margin-right: 8px;
+  font: 400 12px/1.4 var(--f-mono);
+  color: var(--c-ink-3);
+}
+@media (max-width: 559px), (min-width: 1001px) and (max-width: 1140px) {
+  .hero-reel__chapters { align-items: start; }
+  .hero-reel__chapters button { font-size: 13px; }
+  .hero-reel__chapters span { display: block; margin: 0 0 4px; }
+}
+@media (max-width: 359px) {
+  .hero-reel__chapters { column-gap: 6px; grid-template-columns: 1fr 1.65fr 1fr; }
+  .hero-reel__chapters button { font-size: 12px; }
+}
 .hero-reel__launch {
   position: relative;
   display: block;
@@ -222,8 +256,8 @@
   }
   .hero__lead,
   .hero__work-link,
-  .hero-reel__frame { grid-column: 1; grid-row: auto; }
-  .hero-reel__frame { margin-top: 32px; }
+  .hero-reel { grid-column: 1; grid-row: auto; }
+  .hero-reel { margin-top: 32px; }
   .hero__work-link { margin-top: 12px; }
 }
 @media (max-width: 760px) {
@@ -231,7 +265,7 @@
   .hero h1.hero__statement { font-size: clamp(34px, 9.6vw, 44px); line-height: 1.02; }
   .hero__service { margin-top: 18px; font-size: var(--t-b0); line-height: 1.6; }
   .hero__status { margin-top: 12px; }
-  .hero-reel__frame { margin-top: 24px; }
+  .hero-reel { margin-top: 24px; }
 }
 /* On a phone the duration goes under the launch label. */
 @media (max-width: 559.98px) {
