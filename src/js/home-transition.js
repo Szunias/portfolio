@@ -44,7 +44,8 @@
       }
     }
     var travel = window.scrollY - start;
-    var progress = reduced.matches ? 0 : Math.max(0, Math.min(1, travel / distance));
+    var progress = Math.max(0, Math.min(1, travel / distance));
+    // Playback still follows scroll position when visual movement is disabled.
     if (progress === lastProgress) return;
     lastProgress = progress;
     var travelEase = ease(progress);
@@ -60,7 +61,7 @@
       controlItems[i].inert = !reduced.matches && (progress > 0.65 || travel > coverLimits[i]);
     }
     // Leave the heading in the accessibility tree when the panel covers it.
-    if (cinema) cinema.inert = progress >= 0.98;
+    if (cinema) cinema.inert = !reduced.matches && progress >= 0.98;
     // The player only needs coverage changes, not an event on every frame.
     var playbackState = progress >= 0.98 ? 2 : progress > 0.12 ? 1 : 0;
     if (playbackState !== lastPlaybackState) {

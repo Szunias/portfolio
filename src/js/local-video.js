@@ -11,7 +11,7 @@
 
   var videos = [].slice.call(document.querySelectorAll('video[controls][poster]'))
     .filter(function (video) {
-      // The showreel and the SIDAR teaser run their own controls.
+      // The showreel and autoplay previews run their own controls.
       if (video.closest('[data-showreel]')) return false;
       if (video.hasAttribute('data-autoplay-src')) return false;
       // The script runs at the end of the body, so a reader can already have
@@ -39,7 +39,8 @@
     video.removeAttribute('controls');
     shell.appendChild(launch);
 
-    function start() {
+    function start(event) {
+      var opener = event.currentTarget;
       video.setAttribute('controls', '');
       launch.remove();
       shell.classList.remove('local-video');
@@ -47,9 +48,24 @@
       // Safari rejects play() on a file it has not buffered yet; the native
       // controls are already back, so the reader can start it themselves.
       if (started && typeof started.catch === 'function') started.catch(function () {});
-      video.focus();
+      // A fragment link applies its focus change after the click handler.
+      // Let that finish before putting keyboard controls on the film.
+      requestAnimationFrame(function () {
+        if (document.activeElement === document.body || document.activeElement === opener) {
+          video.focus({ preventScroll: true });
+        }
+      });
     }
 
     launch.addEventListener('click', start);
+    // Keep the link's native scrolling and the no-JavaScript destination.
+    document.querySelectorAll('a[data-play-local]').forEach(function (link) {
+      var target = document.getElementById(link.hash.slice(1));
+      if (!target || !target.contains(video)) return;
+      link.addEventListener('click', function (event) {
+        if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        start(event);
+      });
+    });
   });
 })();

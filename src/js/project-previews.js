@@ -148,7 +148,6 @@
     if (index < 0) return;
     select(index, false);
     if (index) {
-      heading.scrollIntoView({ behavior: 'instant' });
       buttons[index].focus({ preventScroll: true });
     }
   }
@@ -156,7 +155,15 @@
   filters.hidden = false;
   // Without JS #tools points straight at the first tool, even in a long list.
   document.getElementById('tools').removeAttribute('id');
-  buttons.forEach(button => { if (button.dataset.filter !== 'work') button.id = button.dataset.filter; });
+  // Share the Projects scroll target across filters. Native navigation then
+  // handles direct links, repeat clicks and the visitor's motion preference.
+  buttons.forEach(button => {
+    if (button.dataset.filter === 'work') return;
+    const anchor = document.createElement('span');
+    anchor.id = button.dataset.filter;
+    anchor.className = 'work-anchor';
+    heading.prepend(anchor);
+  });
   buttons.forEach((button, index) => {
     button.addEventListener('click', () => {
       select(index, true);

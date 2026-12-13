@@ -166,13 +166,22 @@ async function main() {
       await shortcut.focus();
       await page.keyboard.press('Enter');
       await page.waitForFunction(() => {
-        const heading = document.getElementById('tools').getBoundingClientRect();
+        const heading = document.getElementById('work-title').getBoundingClientRect();
         return location.hash === '#tools' && heading.top >= document.querySelector('.site-header').getBoundingClientRect().bottom - 1
           && heading.bottom < innerHeight;
       }, null, { timeout: 5000 });
       assert.equal(await page.locator('.wcard:visible').count(), 3);
-      assert.equal(await page.locator('#tools').getAttribute('aria-pressed'), 'true');
+      assert.equal(await page.locator('[data-filter="tools"]').getAttribute('aria-pressed'), 'true');
       results.push({ check: 'keyboard shortcut to audio tools', width, passed: true });
+      await page.goto(origin + '/#games');
+      await page.reload({ waitUntil: 'load' });
+      await page.waitForFunction(() => {
+        const heading = document.querySelector('#work-title').getBoundingClientRect();
+        return heading.top >= document.querySelector('.site-header').getBoundingClientRect().bottom - 1
+          && heading.bottom < innerHeight;
+      });
+      assert.equal(await page.locator('[data-filter="games"]').getAttribute('aria-pressed'), 'true');
+      results.push({ check: 'direct filter link keeps the heading visible', width, passed: true });
     }
     if (process.env.PORTFOLIO_BROWSER === 'chrome') {
       for (const width of [320, 1440]) {
@@ -192,6 +201,21 @@ async function main() {
           results.push({ check: 'reel chapter playback and focus', width, at, passed: true });
         }
       }
+    }
+    for (const [width, height] of [[568, 320], [900, 520], [960, 540]]) {
+      await page.setViewportSize({ width, height });
+      await page.goto(origin + '/dark-side-approaching.html');
+      await page.locator('.dsa .ft-watch').click();
+      const bounds = await page.locator('#dsa-prologue video').boundingBox();
+      assert.ok(bounds.y >= 0 && bounds.y + bounds.height <= height + 1, 'Prologue fits landscape');
+      await page.goto(origin);
+      await page.locator('[data-showreel-play]').click();
+      for (const cue of await page.locator('[data-showreel-cue]').all()) {
+        const rect = await cue.boundingBox();
+        assert.ok(rect.x >= 0 && rect.x + rect.width <= width + 1
+          && rect.y >= 0 && rect.y + rect.height <= height + 1, 'Chapter fits landscape');
+      }
+      results.push({ check: 'landscape player and chapters', width, passed: true });
     }
     for (const route of ['autotrim.html', '404.html']) {
       for (const width of [320, 768, 1440]) {

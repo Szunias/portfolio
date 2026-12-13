@@ -82,6 +82,10 @@
     control.focus({ preventScroll:true });
   }
   function restoreCover(returnFocus) {
+    // On phones the cover is taller than the player. Keep Projects in place
+    // when the film closes underneath it, allowing for native scroll anchoring.
+    var work = !returnFocus && document.getElementById('work');
+    var top = work && work.getBoundingClientRect().top;
     playing = false;
     if (returnFocus) scope.dispatchEvent(new CustomEvent('hero:reveal'));
     video.pause();
@@ -94,6 +98,10 @@
     if (close) close.hidden = true;
     updatePreview();
     scope.dispatchEvent(new CustomEvent('hero:playback', { detail:{ playing:false } }));
+    if (work) {
+      var shift = work.getBoundingClientRect().top - top;
+      if (Math.abs(shift) >= 1) window.scrollBy({ top:shift, behavior:'instant' });
+    }
     if (returnFocus) focusVisible(scope.contains(opener) ? opener : launch);
     opener = launch;
   }

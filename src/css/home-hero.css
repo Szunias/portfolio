@@ -8,7 +8,8 @@
 .home-scene__opening { position: relative; z-index: 0; }
 .home-scene .panel { position: relative; z-index: 2; background: var(--c-bg-1); }
 /* The panel supplies its own heading space and should cover the whole opening. */
-.home-scene #work { scroll-margin-top: calc(var(--site-header-height) - var(--anchor-offset)); }
+.work-anchor { position: absolute; top: 0; left: 0; }
+.home-scene :is(#work, .work-anchor) { scroll-margin-top: calc(var(--site-header-height) - var(--anchor-offset)); }
 /* Two composited layers; the work section covers the complete opening. */
 @media (prefers-reduced-motion: no-preference) {
   .home-scene.has-cinematic-transition .home-scene__opening {
@@ -387,7 +388,7 @@
   .hero__cinema .hero-reel__chapters button { min-height: 44px; }
 }
 /* A side rail leaves a landscape phone's full height to the picture. */
-@media (min-width: 440px) and (max-height: 520px) and (orientation: landscape) {
+@media (min-width: 440px) and (max-height: 580px) and (orientation: landscape) {
   .hero.is-started {
     padding-inline: max(14px, env(safe-area-inset-left)) max(14px, env(safe-area-inset-right));
   }
@@ -403,7 +404,7 @@
   .hero__close { grid-area: 1 / 2; align-self: end; padding-inline: 8px; border: 0; gap: 4px; font-size: 13px; }
   .hero__close span { font-size: 19px; }
   .hero__screen { grid-area: 1 / 1 / 3; padding: 6px; }
-  .hero__cinema .hero-reel__chapters { grid-area: 2 / 2; align-self: start; grid-template-columns: 1fr; }
+  .hero__cinema .hero-reel__chapters { display: grid; grid-area: 2 / 2; align-self: start; grid-template-columns: 1fr; }
   .hero__cinema .hero-reel__chapters button {
     grid-column: 1 / -1;
     min-height: clamp(38px, (100svh - var(--site-header-height) - 52px) / 5, 48px);
