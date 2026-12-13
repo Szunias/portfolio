@@ -4,8 +4,8 @@ The 149.25-second cut opens with two projects. The timing below is in seconds.
 
 | Reel | Source | Action |
 | --- | --- | --- |
-| 0–6.9 | Dark Side Approaching, 0.90–7.80 | Glass cracks, a warning sounds and the player falls. |
-| 6.9–16 | Dark Side Approaching, 33.05–42.15 | Three pulls close the airlock before the impact. |
+| 0–6.9 | Dark Side Approaching, 5.85–12.75 | The alarm continues as the player strikes the glass twice and falls. |
+| 6.9–16 | Dark Side Approaching, 35.80–44.90 | The player jumps, catches the handles and pulls the airlock shut. |
 | 16–30 | Frankenstahl, 13.50–27.50 | The arm pivots, the robot turns and parts fall onto the conveyor. |
 
 The second shot continues the first credit. Its end time is measured from the

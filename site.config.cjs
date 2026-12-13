@@ -387,7 +387,7 @@ module.exports = {
       description: 'Watch the prologue to Dark Side Approaching, a horror game by Mastodont Studios. Igor Szuniewicz designed the sound and voiced the player.',
       canonical: `${SITE}/dark-side-approaching.html`,
       ogImage: `${SITE}/assets/dark-side-approaching/og-prologue-glass-1200.jpg`,
-      ogImageAlt: 'A gloved hand cracks the glass facing a green suit at the end of the station corridor',
+      ogImageAlt: 'A gloved hand cracks the pod glass facing the emergency suit at the end of the station corridor',
       ogImageWidth: 1200,
       ogImageHeight: 630,
       ogImageType: 'image/jpeg',

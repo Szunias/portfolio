@@ -55,12 +55,12 @@ reel needs real gameplay and its real mix. Re-cut it from the original capture
 rather than expecting `showreel:sources` to restore it.
 
 The second local source is the Dark Side Approaching evacuation. Use the
-synchronised 56-second export and its uncompressed recording from the same
+synchronised Relay export and its uncompressed stereo mix from the same
 take. From the portfolio root, set `$take` to the game's
-`Saved/Review/DSA_Prologue` folder, then run
+`Saved/Review/PodMedical` folder, then run
 
 ```powershell
-ffmpeg -n -i "$take/DSA_Prologue_FullHD_56s.mp4" -i "$take/DSA_Prologue_FullHD.wav" -map 0:v:0 -map 1:a:0 -c:v copy -c:a alac -t 56 showreel/assets/source/dsa-prologue-56s.mp4
+ffmpeg -n -i "$take/DSA-Relay-Prologue-1080p60.mp4" -i "$take/RelayCut.wav" -map 0:v:0 -map 1:a:0 -c:v copy -c:a alac showreel/assets/source/dsa-prologue-relay.mp4
 npm run showreel:render -- --edition editorial-v3
 ```
 
