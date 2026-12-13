@@ -184,6 +184,25 @@ async function main() {
       results.push({ check: 'direct filter link keeps the heading visible', width, passed: true });
     }
     if (process.env.PORTFOLIO_BROWSER === 'chrome') {
+      await page.emulateMedia({ reducedMotion: 'no-preference' });
+      await page.setViewportSize({ width: 768, height: 900 });
+      await page.goto(origin);
+      const toggle = page.locator('[data-preview-toggle]');
+      const preview = page.locator('[data-preview-video]');
+      await page.waitForFunction(() => document.querySelector('[data-preview-video]').currentTime > 0);
+      // Scroll just into the transition, with the picture and caption still on screen.
+      await page.evaluate(() => {
+        const panel = document.querySelector('#work').getBoundingClientRect();
+        scrollBy({ top: panel.top - innerHeight + 112, behavior: 'instant' });
+      });
+      await toggle.click();
+      assert.equal(await preview.evaluate(v => v.paused), true);
+      assert.ok((await toggle.boundingBox()).y >= await preview.evaluate(v => v.getBoundingClientRect().bottom));
+      const held = await preview.evaluate(v => v.currentTime);
+      await toggle.click();
+      await page.waitForFunction(t => document.querySelector('[data-preview-video]').currentTime > t + 0.2, held);
+      results.push({ check: 'resume preview below the frame during scroll', width: 768, passed: true });
+      await page.emulateMedia({ reducedMotion: 'reduce' });
       for (const width of [320, 1440]) {
         await page.setViewportSize({ width, height: 720 });
         await page.goto(origin);

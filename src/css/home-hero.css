@@ -102,124 +102,86 @@
 .hero__work-link:hover { color: var(--c-accent); }
 .hero__work-link > span:last-child { color: var(--c-accent); font-size: 20px; }
 
-/* Field monitor. Only the housing and switches use the darker palette. */
+/* A film still, its caption and the chapter list share one sheet. */
 .hero-reel {
   grid-area: 1 / 2 / 3;
   align-self: center;
   min-width: 0;
   container-type: inline-size;
+  padding: clamp(10px, 1.4vw, 18px);
+  padding-bottom: 8px;
+  background: #fffdf6;
+  box-shadow: 0 0 0 1px #39290b12, 0 2px 3px #39290b12, 0 14px 26px -12px #39290b35;
 }
 .hero-reel__frame {
-  --bezel: clamp(10px, 3cqw, 20px);
-  --light: #faf6ea;
+  --caption-height: clamp(64px, 15cqw, 88px);
   position: relative;
-  border-radius: clamp(12px, 3.8cqw, 24px);
-  background: linear-gradient(126deg, #464644, #282827 38%, #1a1a1a);
-  box-shadow:
-    inset 0 1px 2px 1px #ffffff38,
-    inset 0 0 0 1px #000b,
-    inset 0 -4px 3px #000c,
-    0 3px 4px #27190452,
-    0 14px 18px -8px #2719044a,
-    0 23px 42px -24px #2719043d;
 }
 .hero-reel__launch {
   display: block;
   width: 100%;
-  padding: var(--bezel);
-  border: none;
-  border-radius: inherit;
+  border: 0;
   background: none;
-  color: var(--light);
+  color: var(--c-ink);
+  text-align: left;
   cursor: pointer;
+  transition: color var(--dur);
 }
+.hero-reel__launch:is(:hover, :focus-visible) { color: var(--c-accent); }
 .hero-reel__preview {
   position: relative;
   display: block;
   aspect-ratio: 16 / 9;
   overflow: hidden;
-  border-radius: 2cqw;
-  background: #070707;
-  box-shadow: 0 -2px 2px #000c, 0 1px 1px #fff3, 0 0 0 4px #131311, 0 2px 1px 4px #ffffff2b;
+  background: #141412;
 }
 .hero-reel__preview > img,
-.hero-reel__preview > video,
-.hero-reel__preview::after {
+.hero-reel__preview > video {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
-.hero-reel__preview::after {
-  content: "";
-  background: linear-gradient(142deg, #fff1, transparent 38%);
-  box-shadow: inset 0 0 2cqw #0009;
-}
 .hero-reel__preview > video { transition: opacity .3s; }
 .hero.is-settled .hero-reel__preview > video { opacity: 0; }
 
-.hero-reel__console {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 4cqw;
-  margin: calc(var(--bezel) + 2px) 1cqw 2px;
-}
-.hero-reel__copy {
+.hero-reel__caption {
   display: grid;
-  text-align: left;
-  grid-template-columns: auto auto;
+  grid-template-columns: auto 1fr;
   align-items: center;
-  column-gap: clamp(10px, 2.4cqw, 16px);
-  font: 600 clamp(14px, 3.2cqw, 20px)/1.25 var(--f-body);
-  white-space: nowrap;
+  align-content: center;
+  gap: 3px clamp(8px, 2cqw, 12px);
+  min-height: var(--caption-height);
+  padding-right: 76px;
+  font: 400 clamp(20px, 6cqw, 36px)/1.1 var(--home-serif);
+  letter-spacing: -.04em;
 }
-.hero-reel__copy small {
-  color: #d3d0c7;
-  font: 400 clamp(11px, 2.3cqw, 14px)/1.4 var(--f-mono);
+.hero-reel__caption svg {
+  width: .62em;
+  fill: var(--press);
 }
-.hero-reel__launch-icon {
-  grid-row: span 2;
-  display: grid;
-  place-items: center;
-  width: clamp(38px, 10cqw, 58px);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: linear-gradient(165deg, #ff7141, #df4214 60%, #be3306);
-  box-shadow: inset 0 2px 2px #fff5, inset 0 -3px 2px #792409a3,
-    0 2px 3px #000, 0 0 0 3px #121110, 0 2px 1px 3px #fff3;
-  transition: filter var(--dur), transform var(--dur);
-}
-.hero-reel__launch-icon svg { width: 39%; fill: #fff; }
-.hero-reel__launch:is(:hover, :focus-visible) .hero-reel__launch-icon { filter: brightness(1.13); }
-.hero-reel__launch:active .hero-reel__launch-icon { transform: translateY(2px); }
-.hero-reel__speaker {
-  flex: 1;
-  height: 42px;
-  background: radial-gradient(circle, #101010 1.5px, #525251 2px, transparent 2.4px) center / 6px 6px;
-}
-.hero-reel__meter {
-  width: 28%;
-  height: auto;
-  border-radius: 3px;
-  box-shadow: 0 0 0 3px #0f0f0e, 0 2px 1px 3px #fff3;
+.hero-reel__caption small {
+  grid-column: 2;
+  color: var(--c-ink-2);
+  font: 400 clamp(11px, 2.5cqw, 14px)/1.35 var(--f-mono);
+  letter-spacing: 0;
 }
 .hero-reel__pause {
   position: absolute;
-  top: calc(var(--bezel, 0px) + 12px);
-  right: calc(var(--bezel, 0px) + 12px);
+  right: 0;
+  bottom: calc((var(--caption-height) - 44px) / 2);
   display: inline-flex;
   align-items: center;
-  gap: 12px;
-  min-height: 44px;
-  padding: 0 16px;
-  border: 1px solid #fff6;
-  border-radius: var(--r-pill);
-  background: #151513d9;
-  color: #faf6ea;
-  font: 500 14px/1.4 var(--f-body);
+  gap: 8px;
+  height: 44px;
+  padding-inline: 8px 2px;
+  border: 0;
+  background: none;
+  color: var(--c-ink-2);
+  font: 500 clamp(13px, 2.6cqw, 15px)/1.3 var(--f-body);
   cursor: pointer;
+  transition: color var(--dur);
 }
 .hero-reel__pause::before {
   content: "";
@@ -232,14 +194,19 @@
   border-width: 6px 0 6px 10px;
   border-left-color: currentColor;
 }
-.hero-reel__pause:hover { background: #000; }
-.hero-reel__pause:focus-visible { outline-color: #fff; }
+.hero-reel__pause:hover { color: var(--c-accent); }
 .hero-reel__pause[hidden], .hero__close[hidden] { display: none; }
-
+@container (min-width: 390px) {
+  .hero-reel__caption { padding-right: 138px; }
+  .hero-reel__pause::after { content: "preview"; margin-left: -4px; }
+}
+.hero-reel > .hero-reel__chapters {
+  border-top: 1px solid var(--c-line-3);
+  padding-top: 5px;
+}
 .hero-reel__chapters {
   display: grid;
   grid-template-columns: 1fr .8fr .8fr 1fr;
-  margin-top: 16px;
 }
 .hero-reel__chapters button {
   min-height: 48px;
@@ -265,12 +232,17 @@
 @container (max-width: 560px) {
   .hero-reel__chapters { align-items: start; grid-template-columns: 1fr .85fr .85fr 1fr; }
   .hero-reel__chapters span { display: block; margin: 0 0 4px; }
-  .hero-reel__speaker { height: 30px; }
 }
-@container (max-width: 365px) {
-  .hero-reel__speaker { display: none; }
-  .hero-reel__meter { width: 32%; }
-  .hero-reel__pause { transform: scale(.9); transform-origin: top right; }
+
+@container (max-width: 305px) {
+  .hero-reel > .hero-reel__chapters { grid-template-columns: 1fr; }
+  .hero-reel > .hero-reel__chapters button {
+    grid-column: 1;
+    min-height: 44px;
+    text-align: left;
+    font-size: 14px;
+  }
+  .hero-reel > .hero-reel__chapters span { display: inline; margin-right: 10px; }
 }
 
 /* The reel keeps the opening's paper and navigation. Size the screen from

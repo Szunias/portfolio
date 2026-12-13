@@ -9,6 +9,7 @@
   var controls = hero.querySelector('.hero__base');
   // Each control is disabled on its own, when the work panel reaches it.
   var controlItems = controls ? [].slice.call(controls.querySelectorAll('button')).concat([].slice.call(controls.querySelectorAll('a'))) : [];
+  var previewToggle = hero.querySelector('[data-preview-toggle]');
   var coverLimits = [];
 
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -63,10 +64,12 @@
     // Leave the heading in the accessibility tree when the panel covers it.
     if (cinema) cinema.inert = !reduced.matches && progress >= 0.98;
     // The player only needs coverage changes, not an event on every frame.
-    var playbackState = progress >= 0.98 ? 2 : progress > 0.12 ? 1 : 0;
+    // The preview must still resume while its control is usable.
+    var previewCovered = progress >= 0.98 || !!(previewToggle && previewToggle.inert);
+    var playbackState = progress >= 0.98 ? 2 : previewCovered ? 1 : 0;
     if (playbackState !== lastPlaybackState) {
       lastPlaybackState = playbackState;
-      hero.dispatchEvent(new CustomEvent('hero:transition', { detail:{ progress:progress } }));
+      hero.dispatchEvent(new CustomEvent('hero:transition', { detail:{ progress:progress, previewCovered:previewCovered } }));
     }
   }
 

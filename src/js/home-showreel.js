@@ -149,7 +149,7 @@
     connection.addEventListener('change', updatePreview);
   }
   scope.addEventListener('hero:transition', function (event) {
-    var nextCovered = event.detail.progress > 0.12;
+    var nextCovered = event.detail.previewCovered;
     if (covered !== nextCovered) {
       covered = nextCovered;
       updatePreview();
