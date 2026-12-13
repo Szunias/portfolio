@@ -249,6 +249,22 @@ async function playerCheck(context, slug, check) {
   }
 }
 
+async function projectDetails(page, url) {
+  await page.goto(url);
+  const disclosure = page.locator('details.ft-details').first();
+  const summary = disclosure.locator('summary').first();
+  assert.equal(await disclosure.evaluate(el => el.open), false);
+  await summary.press('Enter');
+  assert.equal(await disclosure.evaluate(el => el.open), true);
+  await summary.press('Space');
+  assert.equal(await disclosure.evaluate(el => el.open), false);
+  if (url.includes('autotrim')) {
+    await page.goto(url + '#at-release-title');
+    await page.locator('#at-release-title').waitFor({ state: 'visible' });
+    assert.equal(await disclosure.evaluate(el => el.open), true);
+  }
+}
+
 async function musicArchive(page, url) {
   await page.route('**/*.{m4a,mp3}', route => route.fulfill({ contentType: 'audio/wav', body: testTone() }));
   // Other music routes in this context can leave a different saved selection.
@@ -261,10 +277,13 @@ async function musicArchive(page, url) {
   await page.locator('[data-featured-track]').first().click();
   const search = page.locator('#track-search');
   const results = page.locator('[data-catalog-track]:visible');
+  assert.equal(await search.isVisible(), false);
+  assert.equal(await results.count(), 0);
+  await page.locator('.room__jump').press('Enter');
+  await search.waitFor({ state: 'visible' });
   const total = await results.count();
   assert.equal(total, require('../src/data/music-tracks.json').tracks.length);
   assert.equal(await results.first().getAttribute('data-catalog-track'), 'Frankenstahl');
-  await page.locator('.room__jump').press('Enter');
   await page.keyboard.press('Tab');
   assert.ok(await search.evaluate(el => el === document.activeElement));
   await search.fill('2026 walter');
@@ -500,6 +519,7 @@ async function main() {
     }
     const checks = [
       ['music archive and keyboard shortcuts', 'music', musicArchive],
+      ...['transientica', 'audioq', 'autotrim'].map(slug => ['technical details', slug, projectDetails]),
       ['gallery focus', 'frankenstahl', galleryFocus],
       ['score motion, keyboard and exclusive audio', 'ifmc', projectPlayback],
       ['DSA prologue playback and YouTube link', 'dark-side-approaching', prologuePlayback],

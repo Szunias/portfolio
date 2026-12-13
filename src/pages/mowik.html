@@ -19,17 +19,10 @@
   </header>
 
   <section class="ft-sec ft-band" aria-labelledby="mw-cues-title">
-    <p class="ft-deck">In M&oacute;wik, hold <kbd>F8</kbd> while you speak. When you release it, the text appears where you were typing.</p>
-    <p class="ft-facts">2026 &middot; Windows 10/11 x64 &middot; MIT licence. I wrote the Python app around <span class="mw-nw">faster-whisper</span>, including the microphone buffer, sound cues, voice commands and settings in Polish and English. The name comes from <span lang="pl">m&oacute;wi&cacute;</span>, Polish for &ldquo;to speak&rdquo;.</p>
-
-    <figure class="ft-media mw-settings">
-      <img src="assets/mowik/mowik-dictation-en-1680.webp" srcset="assets/mowik/mowik-dictation-en-960.webp 960w, assets/mowik/mowik-dictation-en-1680.webp 1680w" sizes="(min-width: 700px) 50vw, 100vw" width="1680" height="1170" alt="M&oacute;wik dictation settings in English: quality profiles, shortcut with the Detect button, microphone, language and a collapsed advanced section" loading="lazy" decoding="async">
-      <figcaption class="ft-cap">Dictation settings in M&oacute;wik Center.</figcaption>
-    </figure>
-
     <div class="mw-pair mw-pair--code">
       <div class="ft-body">
         <h2 class="ft-head" id="mw-cues-title">Four cues for dictation</h2>
+        <p>Hold <kbd>F8</kbd> while you speak and release it to insert the text where you were typing.</p>
         <p>Select a line of code to hear the cue. Pressing F8 plays C5. Releasing it plays G4, a fourth lower. When the text arrives, you hear a rising major third (C5 to E5). A falling minor third (E4 to C&sharp;4) signals an error.</p>
         <p>I synthesised each note in Python with a sine wave and a quiet second harmonic. An 8&nbsp;ms fade-in and a 32&nbsp;ms fade-out prevent clicks. You can replace any cue with a WAV file.</p>
       </div>
@@ -63,6 +56,12 @@
         <figcaption class="ft-cap">The home page of M&oacute;wik Center in Polish.</figcaption>
       </figure>
     </div>
+
+    <figure class="ft-media mw-settings">
+      <img src="assets/mowik/mowik-dictation-en-1680.webp" srcset="assets/mowik/mowik-dictation-en-960.webp 960w, assets/mowik/mowik-dictation-en-1680.webp 1680w" sizes="(min-width: 700px) 50vw, 100vw" width="1680" height="1170" alt="M&oacute;wik dictation settings in English: quality profiles, shortcut with the Detect button, microphone, language and a collapsed advanced section" loading="lazy" decoding="async">
+      <figcaption class="ft-cap">Dictation settings in M&oacute;wik Center.</figcaption>
+    </figure>
+    <p class="ft-cap mw-facts">2026 &middot; Windows 10/11 x64 &middot; MIT licence. I wrote the Python app around <span class="mw-nw">faster-whisper</span>, including the microphone buffer, sound cues, voice commands and settings in Polish and English. The name comes from <span lang="pl">m&oacute;wi&cacute;</span>, Polish for &ldquo;to speak&rdquo;.</p>
   </section>
 
   <section class="ft-sec" aria-labelledby="mw-commands-title">
@@ -72,19 +71,25 @@
         <p>Hold <kbd class="is-cmd">F7</kbd> and speak a phrase saved in M&oacute;wik Center. An exact match triggers one of three actions. M&oacute;wik ignores unmatched phrases and never types them as dictation.</p>
       </div>
     </div>
-    <dl class="mw-actions">
-      <div><dt>Insert text</dt><dd>M&oacute;wik pastes saved text exactly as written. It asks for confirmation before pasting multiple lines because a terminal could execute them.</dd></div>
-      <div><dt>Open an app, file or website</dt><dd>M&oacute;wik asks for confirmation and opens only existing local paths or HTTPS addresses. It blocks scripts, shortcuts and network paths.</dd></div>
-      <div><dt>Open a terminal</dt><dd>The terminal opens in the folder of the active File Explorer window. If you dictate a command after the saved phrase, M&oacute;wik can check it and copy it to the clipboard as a single line. It never types into the terminal or presses Enter.</dd></div>
-    </dl>
+    <details class="ft-details">
+      <summary>What the three voice commands can do</summary>
+      <dl class="mw-actions">
+        <div><dt>Insert text</dt><dd>M&oacute;wik pastes saved text exactly as written. It asks for confirmation before pasting multiple lines because a terminal could execute them.</dd></div>
+        <div><dt>Open an app, file or website</dt><dd>M&oacute;wik asks for confirmation and opens only existing local paths or HTTPS addresses. It blocks scripts, shortcuts and network paths.</dd></div>
+        <div><dt>Open a terminal</dt><dd>The terminal opens in the folder of the active File Explorer window. If you dictate a command after the saved phrase, M&oacute;wik can check it and copy it to the clipboard as a single line. It never types into the terminal or presses Enter.</dd></div>
+      </dl>
+    </details>
   </section>
 
-  <section class="ft-sec ft-band ft-band--alt" aria-labelledby="mw-release-title">
+  <section class="ft-sec" aria-labelledby="mw-release-title">
     <div class="mw-pair mw-pair--even">
       <div class="ft-body">
         <h2 class="ft-head" id="mw-release-title">Installer and releases</h2>
         <p>You can install M&oacute;wik without administrator rights. The speech model downloads on first launch, then transcription works offline. I left nearly a gigabyte of NVIDIA CUDA libraries out of the installer. M&oacute;wik downloads them on first GPU use and verifies them against the release checksums.</p>
-        <p>GitHub Actions builds every release from pinned, hash-checked dependencies, then installs, repairs, launches and uninstalls it in English and Polish on a fresh Windows image. I still need to test upgrades and the oldest supported system, Windows&nbsp;10 version 1809, in a virtual machine. The GitHub runner has no microphone for dictation tests.</p>
+        <details class="ft-details">
+          <summary>How I test releases</summary>
+          <p>GitHub Actions builds every release from pinned, hash-checked dependencies, then installs, repairs, launches and uninstalls it in English and Polish on a fresh Windows image. I still need to test upgrades and the oldest supported system, Windows&nbsp;10 version 1809, in a virtual machine. The GitHub runner has no microphone for dictation tests.</p>
+        </details>
       </div>
       <div class="ft-body">
         <p>The installer is not code-signed, so Windows may show <em>Unknown publisher</em> or a SmartScreen warning. Before running the installer, you can compare its SHA-256 checksum with the one in the release and verify the build attestation.</p>
@@ -106,7 +111,7 @@ gh attestation verify .\Mowik-x.y.z-Setup-UNSIGNED.exe --repo Szunias/Mowik</cod
     <span>
       <a href="https://github.com/Szunias/Mowik/releases" target="_blank" rel="noopener noreferrer">Get M&oacute;wik (unsigned installer) <span aria-hidden="true">&nearr;</span></a>
       <a href="https://github.com/Szunias/Mowik" target="_blank" rel="noopener noreferrer">Source on GitHub <span aria-hidden="true">&nearr;</span></a>
-      <a href="/#work">All projects</a>
+      <a href="/#all">All projects</a>
     </span>
     <a class="cine-close__next next-project-btn" href="audioq.html">Next: AudioQ <span aria-hidden="true">&rarr;</span></a>
   </nav>

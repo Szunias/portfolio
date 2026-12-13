@@ -138,51 +138,42 @@ a:focus-visible { outline: 2px solid var(--ice); outline-offset: 3px; }
 }
 .work-filters:not([hidden]) {
   display: flex;
-  gap: 4px;
-  margin: 0 6px 3px;
-  width: min(100%, 484px);
+  gap: clamp(16px, 2.1vw, 36px);
 }
-.work-filters button {
-  position: relative;
-  isolation: isolate;
-  flex: 1;
+.work-filters button, .work-more {
+  min-height: 44px;
+  min-width: 44px;
   cursor: pointer;
-  min-height: 48px;
-  padding: 6px;
   color: var(--ink);
-  font: 600 clamp(14px, 1.4vw, 19px)/1.2 var(--body);
+  font: 500 clamp(16px, 1.3vw, 19px)/1.2 var(--body);
   background: none;
   border: none;
+  transition: color var(--dur);
 }
-.work-filters button::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  transform: skew(-13deg);
-  background: var(--tab, #e1dbcc);
-  transition: transform .18s ease;
+.work-filters button:hover, .work-more:hover { color: var(--ice); }
+.work-filters button[aria-pressed="true"] {
+  text-decoration: underline;
+  text-decoration-color: var(--press);
+  text-decoration-thickness: 2px;
+  text-underline-offset: .45em;
 }
-[data-filter="film"], [data-section="film"] { --tab: #f7c5aa; --tone: #fceddf; --spot: #953319; }
-[data-filter="games"], [data-section="games"] { --tab: #afdfc4; --tone: #e3f2e8; --spot: #15533e; }
-[data-filter="tools"], [data-section="tools"] { --tab: #b6d5f8; --tone: #e2edfa; --spot: #104c89; }
-.work-filters button:hover::before { transform: skew(-13deg) translateY(-4px); }
-.work-filters button[aria-pressed="true"] { color: var(--tab, #fff8e9); }
-.work-filters button[aria-pressed="true"]::before { background: var(--ink); }
-.work-filters button:focus-visible { z-index: 1; }
-
+.work-more:not([hidden]) {
+  grid-column: 1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1px solid var(--ink);
+  padding-block: 18px;
+  font-size: 17px;
+}
+.work-more span[aria-hidden] { color: var(--press); font-size: 24px; }
 .work-browser {
-  position: relative;
-  isolation: isolate;
   display: grid;
   align-items: start;
   gap: 0 clamp(32px, 4vw, 64px);
-  background: var(--tone, var(--c-bg-1));
-  box-shadow: 0 0 0 100vmax var(--tone, var(--c-bg-1));
-  clip-path: inset(0 -100vmax);
   padding-block: clamp(12px, 2.4vw, 36px);
 }
-.wgrid { list-style: none; min-width: 0; }
+.wgrid { list-style: none; min-width: 0; grid-column: 1; }
 .wcard { position: relative; }
 .wcard:not([hidden]) ~ .wcard { border-top: 1px solid var(--rule); }
 .wcard a {
@@ -223,7 +214,7 @@ a:focus-visible { outline: 2px solid var(--ice); outline-offset: 3px; }
 }
 .wcard__media video { opacity: 0; transition: opacity .24s; }
 .is-previewing .wcard__media video { opacity: 1; }
-.wcard a:is(:hover,:focus-visible) .wcard__name { color: var(--spot,var(--track)); }
+.wcard a:is(:hover,:focus-visible) .wcard__name { color: var(--track); }
 .wcard__desc {
   position: absolute;
   width: 1px;
@@ -231,7 +222,7 @@ a:focus-visible { outline: 2px solid var(--ice); outline-offset: 3px; }
   overflow: hidden;
   clip-path: inset(50%);
 }
-.work-stage, .work-cut { display: none; }
+.work-stage { display: none; }
 
 /* Pointer previews share one sticky surface. Touch keeps each still beside its title. */
 @media (min-width: 900px) and (hover: hover) and (pointer: fine) {
@@ -239,13 +230,13 @@ a:focus-visible { outline: 2px solid var(--ice); outline-offset: 3px; }
   .work-stage:not(:empty) {
     display: block;
     grid-column: 2;
-    grid-row: 1;
+    grid-row: 1 / span 2;
     position: sticky;
     top: calc(var(--site-header-height) + 32px);
   }
   .work-stage .wcard__media { aspect-ratio: 16 / 9; }
   .work-stage a { display: block; }
-  .work-stage a:hover .stage-title { color: var(--spot,var(--ice)); }
+  .work-stage a:hover .stage-title { color: var(--ice); }
   .stage-title {
     display: block;
     margin: 22px 0 12px;
@@ -255,8 +246,8 @@ a:focus-visible { outline: 2px solid var(--ice); outline-offset: 3px; }
   .work-stage p { max-width: 52ch; color: var(--muted); font-size: clamp(16px,1.36vw,20px); line-height: 1.5; text-wrap: pretty; }
   .is-wide .wcard a { grid-template-columns: clamp(76px,7vw,106px) 1fr; gap: 5px 20px; }
   .is-wide .wcard__name { font-size: clamp(23px,2.1vw,34px); }
-  .is-wide .wcard.is-active .wcard__name { color: var(--spot,var(--track)); transform: translateX(7px); }
-  .is-wide .wcard.is-active .wcard__media { box-shadow: -5px 0 var(--spot,var(--track)); }
+  .is-wide .wcard.is-active .wcard__name { color: var(--track); transform: translateX(7px); }
+  .is-wide .wcard.is-active .wcard__media { box-shadow: -5px 0 var(--track); }
   .is-wide .wcard.is-active .wcard__kind { transform: translateX(7px); }
   .is-wide .wcard__kind { transition: transform .28s var(--ease); }
   .is-wide .wcard:nth-child(1 of :not([hidden])) a { padding-top: 0; }
@@ -264,36 +255,9 @@ a:focus-visible { outline: 2px solid var(--ice); outline-offset: 3px; }
 }
 @keyframes still-in { from { transform: scale(1.055); } }
 
-/* The ink stroke is painted over the fold for a single category change. */
-@media (prefers-reduced-motion: no-preference) {
-  .is-cutting .work-cut {
-    display: block;
-    pointer-events: none;
-    z-index: 3;
-    position: absolute;
-    top: 0;
-    height: min(100%, 84svh);
-    width: 100%;
-    background: #161614;
-    clip-path: polygon(60% 0,48% 41%,57% 35%,37% 100%,50% 46%,40% 54%);
-    animation: ink-cut .46s ease-out both;
-  }
-  .is-cutting .wgrid, .is-cutting .work-stage { animation: slide-in .5s var(--ease) both; }
-  .is-cutting .work-stage { --side: -1; }
-}
-@keyframes ink-cut {
-  0% { transform: scaleY(0); transform-origin: 60% 0; }
-  36%, 45% { opacity: 1; transform: scaleY(1); transform-origin: 60% 0; }
-  100% { transform: scaleX(.05) skew(-16deg); opacity: 0; }
-}
-@keyframes slide-in {
-  0%, 12% { transform: translateX(calc(var(--side,1) * var(--direction,1) * 55%)); opacity: 0; }
-  65% { opacity: 1; }
-  100% { transform: none; }
-}
 @media (max-width: 639.98px) {
-  .work-head { padding-bottom: 16px; }
-  .work-filters:not([hidden]) { max-width: none; }
+  .work-head { gap: 10px; padding-bottom: 10px; }
+  .work-filters:not([hidden]) { width: 100%; justify-content: space-between; gap: 0; }
   .wcard__media { aspect-ratio: 1.24; }
 }
 @media (forced-colors: active) {

@@ -66,7 +66,7 @@ async function assertTextFits(page, selector) {
 
 async function recordEvidence(page, name) {
   await page.mouse.move(0, 0);
-  const frames = await page.locator('.wcard__media img').evaluateAll(images => images.map(img => {
+  const frames = await page.locator('.wcard__media img:visible').evaluateAll(images => images.map(img => {
     const { width, height } = img.getBoundingClientRect();
     return width >= 70 && height >= 40 && img.naturalWidth > 0;
   }));
@@ -109,19 +109,30 @@ async function main() {
       await assertTextFits(page, '.hero__editorial, #work, #about, #contact');
       assert.equal(await page.locator('a.prow--featured').count(), 8);
       const rows = page.locator('.wgrid > li:not([hidden])');
-      assert.deepEqual(await rows.evaluateAll(items => items.slice(0,3).map(row => row.querySelector('a').getAttribute('href'))),
-        ['frankenstahl.html', 'dark-side-approaching.html', 'hushabye.html']);
+      assert.deepEqual(await rows.evaluateAll(items => items.map(row => row.querySelector('a').getAttribute('href'))),
+        ['dark-side-approaching.html', 'hushabye.html', 'frankenstahl.html', 'autotrim.html', 'shadowframes.html', 'ai-audio-research.html']);
+      const more = page.locator('.work-more');
+      assert.equal(await more.getAttribute('aria-expanded'), 'false');
+      await more.press('Enter');
+      assert.equal(await rows.count(), 19);
+      assert.equal(await more.getAttribute('aria-expanded'), 'true');
+      assert.equal(await rows.nth(6).locator('a').evaluate(a => a === document.activeElement), true);
+      assert.equal(await page.evaluate(() => location.hash), '#all');
+      await assertTextFits(page, '.work-browser');
+      await more.press('Space');
+      assert.equal(await rows.count(), 6);
+      assert.equal(await page.locator('[data-filter=work]').evaluate(button => button === document.activeElement), true);
       assert.equal(await page.getByRole('link', { name: 'Frankenstahl Animation Workshop 2026', exact: true }).isVisible(), true);
       assert.equal(await page.getByRole('link', { name: 'Dark Side Approaching Horror game', exact: true }).isVisible(), true);
       assert.equal(await page.locator('.work-stage').isVisible(), width >= 900);
-      for (const [kind, size] of [['games', 10], ['film', 6], ['tools', 3], ['work', 19]]) {
+      for (const [kind, size] of [['games', 10], ['film', 6], ['tools', 3], ['work', 6]]) {
         const button = page.locator('[data-filter="' + kind + '"]');
         await button.focus();
         await page.keyboard.press('Enter');
         assert.equal(await rows.count(), size);
         assert.equal(await button.getAttribute('aria-pressed'), 'true');
         assert.equal(await page.locator('[data-filter][aria-pressed="true"]').count(), 1);
-        assert.equal(await page.locator('.work-browser.is-cutting').count(), 0, 'Respect reduced motion');
+        assert.equal(await page.locator('.work-browser').evaluate(el => el.getAnimations().length), 0, 'Respect reduced motion');
         await assertTextFits(page, '.work-browser');
         if (width >= 900) {
           const last = rows.last();
@@ -256,7 +267,7 @@ async function main() {
     for (const [kind, name] of [['games','Dark Side Approaching'], ['film','Frankenstahl'], ['tools','AutoTrim Exporter']]) {
       await interactive.locator('[data-filter="' + kind + '"]').click();
       assert.equal(await interactive.locator('.stage-title').textContent(), name);
-      await interactive.waitForFunction(() => !document.querySelector('.is-cutting'));
+      await interactive.locator('.work-browser').evaluate(el => Promise.all(el.getAnimations().map(anim => anim.finished)));
       await interactive.reload();
       assert.equal(await interactive.locator('[aria-pressed="true"][data-filter]').getAttribute('data-filter'), kind);
       results.push({ check: 'shareable filter', kind, passed: true });
@@ -274,7 +285,12 @@ async function main() {
     await interactive.close();
     results.push({ check: 'hover and live motion preference', passed: true });
     const touch = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
-    await touch.goto(origin + '/#work');
+    await touch.goto(origin + '/#all');
+    assert.equal(await touch.locator('.wcard:visible').count(), 19);
+    await touch.locator('[data-filter=work]').tap();
+    assert.equal(await touch.locator('.wcard:visible').count(), 6);
+    await touch.locator('.work-more').tap();
+    assert.equal(await touch.locator('.wcard:visible').count(), 19);
     await touch.locator('[data-filter="games"]').tap();
     await touch.locator('.wcard:visible a').first().tap();
     await touch.waitForURL('**/dark-side-approaching.html', { timeout: 8000 });

@@ -18,14 +18,11 @@
   </header>
 
   <section class="ft-sec ft-band" aria-labelledby="nt-run-title">
-    <p class="ft-deck">The grannies race mobility scooters across a living room on a track made of household objects. Up to four players share one screen.</p>
-    <p class="ft-facts">Six of us made the game in twelve weeks at Howest DAE in 2025. I used Unreal Engine&nbsp;5, MetaSounds, Blueprints and REAPER.</p>
-
     <h2 class="ft-head" id="nt-run-title">Betsy’s race</h2>
     <ol class="ft-chapters">
       <li><a class="ft-cue" href="old/public/assets/images/projects-nottoday/nottoday-run-720p.mp4" data-ft-play data-t="0"><b><span class="sr-only">Play from </span>0:00</b> <span>Menu</span></a></li>
       <li><a class="ft-cue" href="old/public/assets/images/projects-nottoday/nottoday-run-720p.mp4#t=17" data-ft-play data-t="17"><b><span class="sr-only">Play from </span>0:17</b> <span>Intro</span></a><p>The skippable intro has its own music. Players then join and pick a granny.</p></li>
-      <li><a class="ft-cue" href="old/public/assets/images/projects-nottoday/nottoday-run-720p.mp4#t=54" data-ft-play data-t="54"><b><span class="sr-only">Play from </span>0:54</b> <span>Countdown</span></a></li>
+      <li><a class="ft-cue" href="old/public/assets/images/projects-nottoday/nottoday-run-720p.mp4#t=54" data-ft-play data-t="54"><b><span class="sr-only">Play from </span>0:54</b> <span>Countdown</span></a><p>The grannies race mobility scooters around a living room on a track made of household objects.</p></li>
       <li><a class="ft-cue" href="old/public/assets/images/projects-nottoday/nottoday-run-720p.mp4#t=58" data-ft-play data-t="58"><b><span class="sr-only">Play from </span>0:58</b> <span>Race</span></a><p>Betsy&rsquo;s engine runs under the whole race, and the commentator names every item.</p></li>
       <li><a class="ft-cue" href="old/public/assets/images/projects-nottoday/nottoday-run-720p.mp4#t=104" data-ft-play data-t="104"><b><span class="sr-only">Play from </span>1:44</b> <span>Win</span></a><p>A fanfare and victory music play as the commentator announces the winner.</p></li>
     </ol>
@@ -42,7 +39,6 @@
       </figure>
       <div class="ft-body">
         <p>Each kart runs a separate engine sound driven by its speed, throttle and load. I smoothed fast control changes, so the pitch follows the kart without jumping. Hear it from <a class="ft-cue" href="old/public/assets/images/projects-nottoday/nottoday-run-720p.mp4#t=58" data-ft-play data-t="58" aria-label="Play the run from 0:58, where the race starts">0:58</a>.</p>
-        <p class="ft-links"><a href="old/public/assets/images/projects-nottoday/SoundStructures.png" target="_blank" rel="noopener noreferrer">All 17 folders in Audio/Sounds <span aria-hidden="true">&nearr;</span></a></p>
       </div>
     </div>
 
@@ -53,9 +49,13 @@
       <div class="ft-body">
         <p>Pickups and power-ups share one MetaSound patch, <code>MSP_MonoArray</code>. It excludes the last file it played when picking the next one and randomises the pitch within a set range.</p>
         <p><code>MS_Pickup</code> layers two of these players in stereo. <code>MS_Powerups</code> uses one. Both graphs also write their output to the <code>AB_Ducker</code> audio bus.</p>
-        <p class="ft-links"><a href="old/public/assets/images/projects-nottoday/MSP_MonoArray.png" target="_blank" rel="noopener noreferrer">MSP_MonoArray <span aria-hidden="true">&nearr;</span></a> <a href="old/public/assets/images/projects-nottoday/MS_Pickup.png" target="_blank" rel="noopener noreferrer">MS_Pickup <span aria-hidden="true">&nearr;</span></a> <a href="old/public/assets/images/projects-nottoday/MS_Powerups.png" target="_blank" rel="noopener noreferrer">MS_Powerups <span aria-hidden="true">&nearr;</span></a></p>
       </div>
     </div>
+    <details class="ft-details">
+      <summary>MetaSounds graphs and sound folders</summary>
+      <p class="ft-links"><a href="old/public/assets/images/projects-nottoday/SoundStructures.png" target="_blank" rel="noopener noreferrer">All 17 folders in Audio/Sounds <span aria-hidden="true">&nearr;</span></a></p>
+      <p class="ft-links"><a href="old/public/assets/images/projects-nottoday/MSP_MonoArray.png" target="_blank" rel="noopener noreferrer">MSP_MonoArray <span aria-hidden="true">&nearr;</span></a> <a href="old/public/assets/images/projects-nottoday/MS_Pickup.png" target="_blank" rel="noopener noreferrer">MS_Pickup <span aria-hidden="true">&nearr;</span></a> <a href="old/public/assets/images/projects-nottoday/MS_Powerups.png" target="_blank" rel="noopener noreferrer">MS_Powerups <span aria-hidden="true">&nearr;</span></a></p>
+    </details>
   </section>
 
   <section class="ft-sec" aria-labelledby="nt-mix-title">
@@ -68,7 +68,6 @@
       <div class="ft-body">
         <p>I set concurrency limits across three priority levels. In a pile-up, distant engines and minor sounds drop out first so players can still hear their own karts, major crashes and pickups.</p>
         <p>Master, Music, SFX and Voices each have a Sound Class and a class mix. Distance falloff comes from four shared attenuation presets: characters, deaths, ghosts and jump pads.</p>
-        <p class="ft-links"><a href="old/public/assets/images/projects-nottoday/SoundClasses.png" target="_blank" rel="noopener noreferrer">Sound Classes <span aria-hidden="true">&nearr;</span></a> <a href="old/public/assets/images/projects-nottoday/SoundClassMixes.png" target="_blank" rel="noopener noreferrer">Class mixes <span aria-hidden="true">&nearr;</span></a> <a href="old/public/assets/images/projects-nottoday/AttenuationPresets.png" target="_blank" rel="noopener noreferrer">Attenuation presets <span aria-hidden="true">&nearr;</span></a></p>
       </div>
     </div>
 
@@ -84,9 +83,13 @@
         <p>The rest of the mix ducks under the commentator&rsquo;s lines.</p>
       </div>
     </div>
+    <details class="ft-details">
+      <summary>Mix settings in Unreal Engine</summary>
+      <p class="ft-links"><a href="old/public/assets/images/projects-nottoday/SoundClasses.png" target="_blank" rel="noopener noreferrer">Sound Classes <span aria-hidden="true">&nearr;</span></a> <a href="old/public/assets/images/projects-nottoday/SoundClassMixes.png" target="_blank" rel="noopener noreferrer">Class mixes <span aria-hidden="true">&nearr;</span></a> <a href="old/public/assets/images/projects-nottoday/AttenuationPresets.png" target="_blank" rel="noopener noreferrer">Attenuation presets <span aria-hidden="true">&nearr;</span></a></p>
+    </details>
   </section>
 
-  <section class="ft-sec ft-band ft-band--alt" aria-labelledby="nt-voices-title">
+  <section class="ft-sec" aria-labelledby="nt-voices-title">
     <h2 class="ft-head" id="nt-voices-title">Recording the five grannies</h2>
 
     <div class="nt-shots">
@@ -106,15 +109,15 @@
       <li><img src="old/public/assets/images/projects-nottoday/cast/penny.webp" width="96" height="96" alt="" aria-hidden="true" loading="lazy" decoding="async"><span class="sr-only">Penny</span><span class="nt-tiles" aria-hidden="true"><span class="nt-word"><span class="nt-tile" data-l="P" data-v="3"></span><span class="nt-tile" data-l="E" data-v="1"></span><span class="nt-tile" data-l="N" data-v="1"></span><span class="nt-tile" data-l="N" data-v="1"></span><span class="nt-tile" data-l="Y" data-v="4"></span></span></span></li>
     </ul>
 
-    <p class="ft-cap nt-credits">We made the game as Creaky Wheels. &Aacute;d&aacute;m Knapecz and Steven van den Hoven handled development. Ioanna Efthymiadou, Freya Lesschaeve and Roeland Van Sichem De Combe made the art. <a href="https://freyaspes.itch.io/not-today-darling/devlog/907919/week-12-start-journey-and-now-the-end" target="_blank" rel="noopener noreferrer">Final devlog <span aria-hidden="true">&nearr;</span></a> <a href="https://www.youtube.com/watch?v=6lFEvyicea0" target="_blank" rel="noopener noreferrer">Trailer on YouTube <span aria-hidden="true">&nearr;</span></a></p>
+    <p class="ft-cap nt-credits">Six of us made the game as Creaky Wheels in twelve weeks at Howest DAE in 2025. I used Unreal Engine&nbsp;5, Blueprints, MetaSounds and REAPER. &Aacute;d&aacute;m Knapecz and Steven van den Hoven handled development. Ioanna Efthymiadou, Freya Lesschaeve and Roeland Van Sichem De Combe made the art. <a href="https://freyaspes.itch.io/not-today-darling/devlog/907919/week-12-start-journey-and-now-the-end" target="_blank" rel="noopener noreferrer">Final devlog <span aria-hidden="true">&nearr;</span></a> <a href="https://www.youtube.com/watch?v=6lFEvyicea0" target="_blank" rel="noopener noreferrer">Trailer on YouTube <span aria-hidden="true">&nearr;</span></a></p>
   </section>
 
   <nav class="cine-close" aria-label="Project links and navigation">
     <span>
       <a href="https://freyaspes.itch.io/not-today-darling" target="_blank" rel="noopener noreferrer">Download on itch.io <span aria-hidden="true">&nearr;</span></a>
-      <a href="/#work">All projects</a>
+      <a href="/#all">All projects</a>
     </span>
-    <a class="cine-close__next next-project-btn" href="autotrim.html">Next: AutoTrim Exporter <span aria-hidden="true">&rarr;</span></a>
+    <a class="cine-close__next next-project-btn" href="mowik.html">Next: Mówik <span aria-hidden="true">&rarr;</span></a>
   </nav>
 
 </article>

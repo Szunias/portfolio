@@ -92,7 +92,7 @@ an intermediate width and desktop, including long titles and player controls.
 | `home-showreel.js` | Silent showreel loop, full showreel, cues that open it at a project's start, close and focus restoration. |
 | `home-transition.js` | Scroll-driven hero exit, whole-wave transforms and showreel coverage state. |
 | `image-viewer.js` | Original-image dialog, zoom and focus restoration on project screenshots; inside a `[data-image-group]` (the HUSHABYE house gallery) it adds Previous/Next buttons and the arrow keys, wrapping at the ends. |
-| `project-previews.js` | Project categories, shareable filter links and lazy, silent previews on hover or keyboard focus. |
+| `project-previews.js` | Selected projects, full list, shareable category links and lazy, silent previews on hover or keyboard focus. |
 | `copy-email.js` | Copies the visible address on the homepage and contact pages and marks the clicked button and the status with `data-copy-state` for 4 s. |
 | `page-motion.js` | Header state on scroll. |
 | `music-library.js` | Track dates, display names and labels; the published list of finished tracks and sketch notebook (`data-layout="spines"`), and the cover shelf and sketch ledger of the review pages. |
@@ -186,6 +186,10 @@ Coverage changes pause the thumbnail or close a completely covered full player.
 The music analyser sits next to Play and reads the
 existing audio element. It draws only during playback while the bridge or the
 playing row's level meter is visible, with reduced motion disabled; the public stage hides it at rest. Stopping the drawing loop must not interrupt audio output.
+
+On the homepage, mark the leading project rows with `data-selected` to include them in the default selection.
+Their order in `index.html` also sets the full list order. Keep the Next links in that order.
+`#work` shows the selection and `#all` opens all projects. Without JavaScript all links remain visible.
 
 Project-card videos use `[data-card-preview]` with a validated `data-src` path.
 Only one runs at a time; its source loads on deliberate hover or keyboard focus.

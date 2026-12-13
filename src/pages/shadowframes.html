@@ -19,25 +19,7 @@
   </header>
 
   <section class="ft-sec ft-band" aria-labelledby="sf-board-title">
-    <p class="ft-deck">Each confirmed Polaroid changes the pub ambience. I set up a Wwise switch container so that layers shared by successive stages keep playing without restarting.</p>
-    <p class="ft-facts">We made the game in four months in 2025 with developers from Howest DAE and two final-year master’s students, a writer from RITCS and a composer from the Royal Conservatory of Ghent. I worked in Unreal Engine&nbsp;5, C++, Wwise and REAPER. The finished game has over 200 Wwise events.</p>
-
     <h2 class="ft-head" id="sf-board-title">The Polaroid count in Wwise</h2>
-
-    <div class="sf-proof">
-      <div class="sf-proof__text">
-        <p>Pinning the first photograph adds strange noises to the base layer. With the fourth, a drone replaces both those noises and the screech. From the eighth photo onwards, only the horror ambience remains.</p>
-        <p>The board sends the photo count to Wwise. Each count from 0 to 10 selects a different set of layers.</p>
-      </div>
-      <figure class="ft-media sf-crop sf-crop--group">
-        <a href="old/public/assets/images/projects-shadowframes/PhotosOnBoard.png" data-image-zoom data-caption="The ProgressiveAmbience switch group in Wwise" aria-label="Zoom: the ProgressiveAmbience switch group in Wwise"><img src="assets/shadowframes/switch-group-1280.webp" srcset="assets/shadowframes/switch-group-640.webp 640w, assets/shadowframes/switch-group-1280.webp 1280w, old/public/assets/images/projects-shadowframes/PhotosOnBoard.png 1869w" sizes="(min-width: 1100px) 78vw, 132vw" width="1280" height="586" alt="The ProgressiveAmbience switch group in Wwise, stepping from the initial state to StageTen as RTPC_Photos_OnBoard goes from 0 to 10" loading="lazy" decoding="async"></a>
-        <figcaption class="ft-cap"><code>RTPC_Photos_OnBoard</code> sets the stage in the <code>ProgressiveAmbience</code> switch group.</figcaption>
-      </figure>
-      <figure class="ft-media sf-crop sf-crop--container">
-        <a href="old/public/assets/images/projects-shadowframes/SwitchContainer.png" data-image-zoom data-caption="The SC_AMB_Progressive switch container in Wwise" aria-label="Zoom: the SC_AMB_Progressive switch container in Wwise"><img src="assets/shadowframes/switch-container-1280.webp" srcset="assets/shadowframes/switch-container-640.webp 640w, assets/shadowframes/switch-container-1280.webp 1280w, old/public/assets/images/projects-shadowframes/SwitchContainer.png 1920w" sizes="(min-width: 1100px) 102vw, 172vw" width="1280" height="747" alt="The SC_AMB_Progressive switch container in Wwise, with the ambience layers assigned to each stage" loading="lazy" decoding="async"></a>
-        <figcaption class="ft-cap">The layers of each stage in the <code>SC_AMB_Progressive</code> switch container.</figcaption>
-      </figure>
-    </div>
 
     <div class="sf-board" data-sf-board>
       <ol class="sf-slots" aria-hidden="true">
@@ -70,6 +52,21 @@
           <div><dt>Layers in this stage</dt><dd data-sf-layers><code>BC_AMB_BaseLayer</code> <code>BC_AMB_Stage2_WeirdNoises</code> <code class="is-new">AMB_Stage3_GhostlyScreech</code></dd></div>
         </dl>
       </div>
+    </div>
+
+    <div class="sf-proof">
+      <div class="sf-proof__text">
+        <p>Pinning the first photograph adds strange noises to the base layer. With the fourth, a drone replaces both those noises and the screech. From the eighth photo onwards, only the horror ambience remains.</p>
+        <p>The board sends the photo count to Wwise. I set up a switch container to choose the layers for each count from 0 to 10. Layers shared by two stages keep playing through the change.</p>
+      </div>
+      <figure class="ft-media sf-crop sf-crop--group">
+        <a href="old/public/assets/images/projects-shadowframes/PhotosOnBoard.png" data-image-zoom data-caption="The ProgressiveAmbience switch group in Wwise" aria-label="Zoom: the ProgressiveAmbience switch group in Wwise"><img src="assets/shadowframes/switch-group-1280.webp" srcset="assets/shadowframes/switch-group-640.webp 640w, assets/shadowframes/switch-group-1280.webp 1280w, old/public/assets/images/projects-shadowframes/PhotosOnBoard.png 1869w" sizes="(min-width: 1100px) 78vw, 132vw" width="1280" height="586" alt="The ProgressiveAmbience switch group in Wwise, stepping from the initial state to StageTen as RTPC_Photos_OnBoard goes from 0 to 10" loading="lazy" decoding="async"></a>
+        <figcaption class="ft-cap"><code>RTPC_Photos_OnBoard</code> sets the stage in the <code>ProgressiveAmbience</code> switch group.</figcaption>
+      </figure>
+      <figure class="ft-media sf-crop sf-crop--container">
+        <a href="old/public/assets/images/projects-shadowframes/SwitchContainer.png" data-image-zoom data-caption="The SC_AMB_Progressive switch container in Wwise" aria-label="Zoom: the SC_AMB_Progressive switch container in Wwise"><img src="assets/shadowframes/switch-container-1280.webp" srcset="assets/shadowframes/switch-container-640.webp 640w, assets/shadowframes/switch-container-1280.webp 1280w, old/public/assets/images/projects-shadowframes/SwitchContainer.png 1920w" sizes="(min-width: 1100px) 102vw, 172vw" width="1280" height="747" alt="The SC_AMB_Progressive switch container in Wwise, with the ambience layers assigned to each stage" loading="lazy" decoding="async"></a>
+        <figcaption class="ft-cap">The layers of each stage in the <code>SC_AMB_Progressive</code> switch container.</figcaption>
+      </figure>
     </div>
   </section>
 
@@ -104,7 +101,7 @@
     </div>
   </section>
 
-  <section class="ft-sec ft-band ft-band--alt sf-mix" aria-labelledby="sf-mix-title">
+  <section class="ft-sec sf-mix" aria-labelledby="sf-mix-title">
     <h2 class="ft-head" id="sf-mix-title">Footsteps and the enemy</h2>
     <p class="sf-lead">I put the surface and enemy settings in Unreal Data Assets so designers could adjust them without changing the code.</p>
 
@@ -148,15 +145,16 @@
       </figure>
       <p>Ambience, dialogue, environment, music, the player and SFX each have a bus under the master. Reverb runs on three auxiliary buses, for small, medium and large rooms, and distortion on a fourth.</p>
     </div>
+    <p class="ft-cap">We made the game in four months in 2025 with developers from Howest DAE and two final-year master’s students, a writer from RITCS and a composer from the Royal Conservatory of Ghent. I worked in Unreal Engine&nbsp;5, C++, Wwise and REAPER. The finished game has over 200 Wwise events.</p>
   </section>
 
   <nav class="cine-close" aria-label="Project links and navigation">
     <span>
       <a href="https://www.youtube.com/watch?v=TIP4mAYpuMo" target="_blank" rel="noopener noreferrer">Gameplay on YouTube <span aria-hidden="true">&nearr;</span></a>
       <a href="https://www.youtube.com/watch?v=878QcFfuhZY" target="_blank" rel="noopener noreferrer">Trailer on YouTube <span aria-hidden="true">&nearr;</span></a>
-      <a href="/#work">All projects</a>
+      <a href="/#all">All projects</a>
     </span>
-    <a class="cine-close__next next-project-btn" href="nottoday.html">Next: Not Today, Darling! <span aria-hidden="true">&rarr;</span></a>
+    <a class="cine-close__next next-project-btn" href="ai-audio-research.html">Next: AI Audio Research <span aria-hidden="true">&rarr;</span></a>
   </nav>
 
 </article>

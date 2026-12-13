@@ -15,13 +15,8 @@
 }
 
 .mw-nw { white-space: nowrap; }
-/* The facts carry the list of what I wrote, so they get five columns instead of four. */
-@media (min-width: 1100px) {
-  .mw .ft-deck { grid-column: content-start / c 7; }
-  .mw .ft-facts { grid-column: c 8 / content-end; }
-}
 /* Inter turns the x of x64 into a multiplication sign. */
-.mw .ft-facts { font-feature-settings: "calt" 0; }
+.mw .mw-facts { font-feature-settings: "calt" 0; }
 
 /* Keys in running text and headings: the key's name in mono, no key cap. */
 .mw kbd {
@@ -266,11 +261,12 @@
 .mw-key:is(:active,.is-playing) { transform: translateY(5px); box-shadow: 0 3px 5px #0f173544; }
 .mw-key:focus-visible { outline-offset: 10px; }
 .mw-key-hint { margin: 0; font-size: 16px; color: var(--ft-ink-2); }
-.mw .mw-settings { grid-column: c 2 / c 11; }
+.mw .mw-settings { grid-column: content-start / c 6; }
+.mw .mw-facts { grid-column: c 7 / content-end; align-self: center; margin: 0; }
 .mw .ft-hero__stage:has(.mw-key:disabled) { display: none; }
 @media (max-width: 899px) {
   .mw .ft-hero--print .ft-hero__stage { width: min(100%, 400px); justify-self: center; padding: 10px 0; }
   .mw .ft-hero__stage::before { top: 32%; }
   .mw .ft-hero__who { font-size: 16px; }
-  .mw .mw-settings { grid-column: content; }
+  .mw .mw-settings, .mw .mw-facts { grid-column: content; }
 }

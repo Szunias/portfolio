@@ -17,8 +17,7 @@
 /* Text beside a picture sits at its middle, whichever of the two is taller. */
 .hu .ft-row { align-items: center; }
 
-/* Consecutive bands meet without a strip of page background between them. */
-.hu .ft-band + .ft-band { margin-top: 0; }
+.hu .ft-hero + .ft-sec { padding-top: 0; }
 
 .hu .hu-band--ir { --ft-band: #dee6db; }
 
@@ -75,11 +74,9 @@
   text-wrap: balance;
 }
 
-/* ---------- The premise, beside CAM 1 on a black tape field ----------
-   The premise and the facts take the left column's first row, the versions
-   list its second; CAM 1 spans both rows on the right. */
-.hu .hu-open__text { grid-column: content-start / c 6; grid-row: 1; align-self: end; }
-.hu .hu-open .ft-facts { max-width: 34em; margin: 24px 0 0; text-wrap: pretty; }
+/* The production notes and videos share a column beside CAM 1. */
+.hu .hu-production__text { grid-column: content-start / c 6; grid-row: 1; align-self: end; }
+.hu .hu-production__text .ft-cap { margin: 0; text-wrap: pretty; }
 .hu .hu-tape {
   grid-column: c 7 / content-end;
   grid-row: 1 / span 2;
@@ -91,14 +88,8 @@
 }
 .hu .hu-tape .ft-cap { margin-top: 12px; }
 
-/* ---------- The versions on YouTube, under the premise ---------- */
+/* ---------- Gameplay videos ---------- */
 .hu .hu-earlier { grid-column: content-start / c 6; grid-row: 2; align-self: start; max-width: 34em; }
-.hu .hu-earlier__title {
-  margin: 0 0 6px;
-  color: var(--ft-ink-3);
-  font: 600 15px/1.4 var(--f-display);
-  letter-spacing: .01em;
-}
 .hu .hu-earlier__list { margin: 0; padding: 0; list-style: none; }
 .hu .hu-earlier__list li { border-top: 1px solid var(--ft-rule); }
 .hu .hu-earlier__list li:last-child { border-bottom: 1px solid var(--ft-rule); }
@@ -223,9 +214,9 @@
   .hu .hu-cams.is-live .hu-cams__intro { grid-column: c 8 / content-end; grid-row: 1; }
 }
 
-/* ---------- The house: two rooms, two more behind a summary ---------- */
+/* ---------- House gallery ---------- */
 .hu .hu-lede {
-  grid-column: content-start / c 8;
+  margin: 0 0 var(--ft-gap);
   max-width: 34em;
   color: var(--ft-ink-2);
   text-wrap: pretty;
@@ -253,29 +244,6 @@
   transition: filter var(--dur) var(--ease);
 }
 .hu .hu-gallery__item > a:hover img { filter: brightness(1.12); }
-.hu .hu-more { margin-top: var(--ft-gap); }
-.hu .hu-more > summary {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  min-height: 48px;
-  padding: 12px 0;
-  border-block: 1px solid var(--ft-rule);
-  color: var(--ft-ink);
-  font: 600 17px/1.3 var(--f-display);
-  list-style: none;
-  cursor: pointer;
-}
-.hu .hu-more > summary::-webkit-details-marker { display: none; }
-.hu .hu-more > summary::after {
-  content: '+';
-  margin-left: auto;
-  color: var(--ft-accent);
-  font: 400 18px/1 var(--f-mono);
-}
-.hu .hu-more[open] > summary::after { content: '-'; }
-.hu .hu-more > summary:hover { color: var(--ft-accent); }
-.hu .hu-more[open] > summary { margin-bottom: var(--ft-gap); }
 
 /* ---------- Two captures side by side ---------- */
 .hu .hu-pair {
@@ -293,11 +261,10 @@
 }
 
 @media (max-width: 1099px) {
-  .hu .hu-open__text { grid-column: content; }
+  .hu .hu-production__text { grid-column: content; }
   .hu .hu-tape { grid-column: content; grid-row: auto; }
   .hu .hu-earlier { grid-column: content; grid-row: auto; }
   .hu .hu-cams__intro { grid-column: content-start / c 10; }
-  .hu .hu-lede { grid-column: content-start / c 10; }
 }
 
 @media (min-width: 700px) and (max-width: 1099px) {
@@ -308,7 +275,6 @@
     max-width: 720px;
     margin-inline: auto;
   }
-  .hu .ft-deck { max-width: 28em; font-size: 22px; }
 }
 
 /* ---------- The monitor effect on a frequency axis ----------
@@ -386,16 +352,6 @@
   .hu .hu-cams__view { grid-column: full; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 6px; }
   .hu .hu-cams__shot .hu-cams__label { padding-inline: var(--page-gutter); }
   .hu .hu-cams.is-live .hu-cams__view { grid-template-columns: minmax(0, 1fr); }
-  .hu .hu-lede { grid-column: content; }
-  .hu .hu-rooms { grid-column: full; }
-  .hu .hu-gallery { gap: 6px; }
-  .hu .hu-gallery__item:first-child,
-  .hu .hu-gallery__item:last-child { grid-column: 1 / -1; }
-  /* The two rooms behind the summary stay side by side. */
-  .hu .hu-more .hu-gallery__item:first-child,
-  .hu .hu-more .hu-gallery__item:last-child { grid-column: auto; }
-  .hu .hu-more { margin-top: 6px; }
-  .hu .hu-more > summary { padding-inline: var(--page-gutter); }
-  .hu .hu-more[open] > summary { margin-bottom: 6px; }
+  .hu .hu-gallery { grid-template-columns: minmax(0, 1fr); }
   .hu .hu-pair { grid-template-columns: minmax(0, 1fr); }
 }

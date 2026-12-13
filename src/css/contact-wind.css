@@ -6,12 +6,7 @@
 
 .ck__dial {
   cursor: grab;
-  /* At 360 the dial is 300px square and a third of the first screen. With
-     touch-action: none a finger that landed on it could not scroll the page
-     at all. pan-y hands vertical drags back to the browser (the page scrolls,
-     the script gets pointercancel and springs the hands back) and keeps
-     sideways and circular drags for winding, which is how the dial is turned
-     anyway. */
+  /* Vertical drags scroll the page. Sideways drags wind the dial. */
   touch-action: pan-y;
 }
 
@@ -94,6 +89,7 @@
   justify-items: center;
   gap: 6px;
   text-align: center;
+  font-size: 15px;
 }
 
 .ck.ck--contact .ck__cap-time {
@@ -120,32 +116,30 @@
 
 .ck.ck--contact.ck--preview .ck__cap-time { color: var(--c-accent); }
 
-/* One screen on a desktop: the room leaves space for the header and the
-   80px colophon. The dial's right edge sits on the frame's right edge, under
-   the Contact tab, as the title's left edge sits under the name. */
+/* The address leads. The clock shares a column with its local time. */
+.ck.ck--contact .ck__plate { gap: 24px; }
 @media (min-width: 821px) {
   .ck.ck--contact { min-height: calc(100svh - var(--site-header-height) - 80px); }
-
-  /* The clock is the page: at 1440 it weighs as much as the title. */
-  .ck.ck--contact .ck__room { grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); }
-  .ck.ck--contact .ck__plate {
-    justify-self: center;
-    width: min(94%, 480px, 53vh);
-  }
-
-  .ck.ck--contact .ck__dial { width: 100%; }
+  .ck.ck--contact .ck__dial { width: min(100%, 320px, 38vh); }
 }
 
-/* One column: the dial is centred and big enough to wind with a thumb. */
 @media (max-width: 820px) {
   .ck.ck--contact .ck__plate {
-    justify-self: stretch;
+    flex-direction: row;
     align-items: center;
-    margin-top: 12px;
+    justify-self: stretch;
+    gap: clamp(20px, 6vw, 36px);
+    padding-top: 32px;
+    border-top: 1px solid var(--c-line-2);
   }
 
-  .ck.ck--contact .ck__dial { width: min(100%, 240px); }
+  .ck.ck--contact .ck__dial { width: min(38%, 160px); flex-shrink: 0; }
   .ck.ck--contact .ck__dial:focus-visible { outline-offset: 10px; }
+  .ck.ck--contact .ck__cap-line {
+    justify-items: start;
+    text-align: left;
+    font-size: 13px;
+  }
 }
 
 @media (max-width: 620px) {
@@ -199,21 +193,9 @@
 .ck--contact .ck__hand { stroke-linecap: square; }
 .ck--contact .ck__hand--second { stroke: #cc3613; }
 .ck--contact .ck__cap { fill: #cc3613; }
-.ck.ck--contact .ck__cap-line { margin-top: 18px; font-size: 15px; }
-.ck--contact .ck__hint {
-  max-width: 34ch;
-  text-transform: none;
-  letter-spacing: 0;
-  margin-top: 6px;
-  font: 400 14px/1.45 var(--f-body);
-  color: var(--c-ink-3);
-  text-wrap: balance;
-}
 .ck.ck--contact .btn--primary { background: var(--c-ink); border-color: var(--c-ink); }
 .ck.ck--contact .btn--primary:hover { background: var(--c-accent); border-color: var(--c-accent); }
 .ck.ck--contact .btn--ghost { border-color: var(--c-control); }
 @media (max-width: 820px) {
-  .ck.ck--contact .ck__dial { width: min(83%, 340px); }
-  .ck.ck--contact .ck__plate { margin-top: 28px; }
   .ck.ck--contact .ck__title { font-size: clamp(68px, 17vw, 106px); }
 }

@@ -18,8 +18,6 @@
 .aq .ft-hero h1,
 .aq .ft-hero__who { text-shadow: none; }
 .aq .ft-hero__who a { color: var(--ft-accent); text-underline-offset: .18em; white-space: nowrap; }
-/* The link to the full-size window stays on one line. */
-.aq .ft-facts a { white-space: nowrap; }
 
 /* ---------- The demo's six chapters: a time and a name each, read across like a track list ---------- */
 .aq-chapters { grid-template-columns: repeat(6, minmax(0, 1fr)); }
@@ -40,15 +38,14 @@
 .aq-chain .aq-status { padding-top: 22px; border-top: 1px solid var(--ft-rule); }
 .aq-chain .aq-status p { color: var(--ft-ink-2); }
 .aq-group {
-  grid-column: content;
   display: grid;
-  grid-template-columns: subgrid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  column-gap: var(--ft-gap);
   align-items: start;
   padding-top: 22px;
   border-top: 1px solid var(--ft-rule);
 }
-.aq-group > .aq-panel { grid-column: content-start / c 4; }
-.aq-group > .aq-steps { grid-column: c 4 / content-end; }
+.aq-group + .aq-group { margin-top: 24px; }
 .aq-panel img {
   border: 1px solid var(--aq-frame);
   border-radius: 8px;
@@ -95,8 +92,7 @@
 
 @media (max-width: 1099px) {
   /* The panel keeps its place beside its stages; the stages go to one column. */
-  .aq-group > .aq-panel { grid-column: content-start / c 5; }
-  .aq-group > .aq-steps { grid-column: c 5 / content-end; }
+  .aq-group { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
   .aq-steps--two { grid-template-columns: minmax(0, 1fr); }
   .aq-code { font-size: 12.5px; }
 }
@@ -104,9 +100,7 @@
   .aq-chapters { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 4px; }
   .aq-chapters li { padding: 10px 0 6px; }
   .aq-chapters span { font-size: 17px; }
-  .aq-group { row-gap: 16px; padding-top: 20px; }
-  .aq-group > .aq-panel,
-  .aq-group > .aq-steps { grid-column: content; }
+  .aq-group { grid-template-columns: minmax(0, 1fr); row-gap: 16px; padding-top: 20px; }
   .aq-steps--two { grid-template-columns: minmax(0, 1fr); }
   .aq .aq-steps p { font-size: 16px; }
   /* Wrapped code lost its indents, so a phone shrinks the type and scrolls. */

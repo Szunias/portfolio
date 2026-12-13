@@ -10,6 +10,10 @@ class Target {
     if (!this.listeners.has(type)) this.listeners.set(type, []);
     this.listeners.get(type).push(listener);
   }
+  removeEventListener(type, listener) {
+    const listeners = this.listeners.get(type);
+    if (listeners) this.listeners.set(type, listeners.filter(fn => fn !== listener));
+  }
   emit(type, detail = {}) {
     const event = { type, target: this, preventDefault() {}, ...detail };
     return Promise.all((this.listeners.get(type) || []).map(listener => listener(event)));
