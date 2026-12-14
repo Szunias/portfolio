@@ -38,7 +38,7 @@ if (fs.statSync(path.join(root, delivery)).size > 80 * 1024 * 1024) {
 
 // Seconds into each shot, before credits. Use the same first frame as the poster.
 const offsets = {
-  'dsa-glass': 0.65, 'dsa-airlock': 4.5, frankenstahl: 7,
+  'dsa-glass': 1.35, 'dsa-airlock': 4.5, frankenstahl: 7,
   'shadow-sequence': 5, 'not-today-sequence': 3, 'pause-full-chase': 11,
   transientica: 2, audioq: 2, 'akantilado-sequence': 2, ray: 3,
 };

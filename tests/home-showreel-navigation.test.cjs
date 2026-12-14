@@ -48,7 +48,10 @@ test('homepage chapter controls match the delivered edit and precede the work li
   const work = page.indexOf('class="hero__work-link" href="#work"');
   assert.ok(launch >= 0 && launch < work);
   const { resolvedTimeline, delivery } = require('../showreel/editions/editorial-v3/output/render-report.json');
-  assert.ok(page.includes('src="' + delivery.path.replace('editions/editorial-v3/', '') + '"'));
+  const reel = delivery.path.replace('editions/editorial-v3/', '');
+  const file = path.join(__dirname, '..', reel);
+  const version = require('node:crypto').hash('sha256', fs.readFileSync(file)).slice(0, 8);
+  assert.ok(page.includes('src="' + reel + '?v=' + version + '"'));
   const at = segment => resolvedTimeline.find(cut => cut.id === segment).timelineStart;
   const cues = [...page.slice(launch, work).matchAll(/data-showreel-cue="([0-9.]+)"/g)];
   assert.deepEqual(cues.map(match => Number(match[1])), [

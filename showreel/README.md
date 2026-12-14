@@ -55,12 +55,10 @@ reel needs real gameplay and its real mix. Re-cut it from the original capture
 rather than expecting `showreel:sources` to restore it.
 
 The second local source is the Dark Side Approaching evacuation. Use the
-synchronised Relay export and its uncompressed stereo mix from the same
-take. From the portfolio root, set `$take` to the game's
-`Saved/Review/PodMedical` folder, then run
+Pods capture from game revision 13383841. Both shots end before Medical. From the portfolio root, set `$take` to the game's `Saved/WardPass` folder, then run
 
 ```powershell
-ffmpeg -n -i "$take/DSA-Relay-Prologue-1080p60.mp4" -i "$take/RelayCut.wav" -map 0:v:0 -map 1:a:0 -c:v copy -c:a alac showreel/assets/source/dsa-prologue-relay.mp4
+ffmpeg -n -i "$take/DSA-Pods-Medical-1080p60.mp4" -t 48.5 -map 0:v:0 -map 0:a:0 -c copy -movflags +faststart showreel/assets/source/dsa-pods.mp4
 npm run showreel:render -- --edition editorial-v3
 ```
 
@@ -256,7 +254,7 @@ tone rather than implying that unrelated audio is Igor's work. The current edit
 does not use it.
 
 The current reel keeps the sound of each source, including the prologue's
-voice and airlock effects and Frankenstahl's music and robot sounds. Ray
+glass and airlock effects and Frankenstahl's music and robot sounds. Ray
 credits the film's sound designers separately from Igor's score. Akantilado
 credits Noah Bots' score.
 

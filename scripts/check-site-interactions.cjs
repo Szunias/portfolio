@@ -400,7 +400,7 @@ async function prologuePlayback(page, url) {
       const video = document.querySelector('#dsa-prologue video');
       return !video.paused && video.currentTime > 0.3 && video.videoWidth > 0;
     });
-    assert.equal(await film.evaluate(video => Math.round(video.duration)), 61);
+    assert.equal(await film.evaluate(video => Math.round(video.duration)), 52);
     await page.reload();
     await figure.locator('.local-video__launch').press('Enter');
     await page.waitForFunction(() => document.querySelector('#dsa-prologue video').currentTime > 0.1);
