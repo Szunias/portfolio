@@ -10,7 +10,8 @@ transition and gain decision remains visible and reproducible.
 - `render.cjs` — deterministic FFmpeg renderer, caption generator, loudness pass and QA outputs.
 - `render-preview.cjs` — large silent encodes and project-card previews.
 - `render-thumbnail.cjs` — retained thumbnail exporter for the earlier three-clip preview.
-- `render-web.cjs` — current extended-cut website film and compact silent preview.
+- `render-web.cjs` — current extended-cut website film and silent preview.
+- `render-hero.cjs` — standalone silent loop and poster using local HD sources.
 - `editions/editorial-v3/` — current 2:29 edit, render report, poster and contact sheet.
 - `sources.json` — exact public source URLs, yt-dlp formats and local filenames.
 - `fetch-sources.cjs` — reproducibly fetches the six high-resolution public demos.
@@ -69,18 +70,20 @@ Keep the edition build directory until the web encode has finished.
 
 ## Website previews
 
-Two project buttons jump to the prologue and Frankenstahl. Three more open the
-game, programming and film sections. Match the seek offsets to the edition's
-`output/render-report.json` and round only the visible clock labels.
+Five segments of the waveform jump to the prologue, Frankenstahl, game
+audio, audio programming and film sound. Match their offsets to the current
+edition's render report.
 
 The website encode uses two H.264 passes from the clean timeline with credits
-and copies the master AAC stream. The muted 854×480 loop at 24 fps takes
-1.8 seconds per shot before credits. Its first frame doubles as the WebP
-poster for reduced motion and data saving. Rebuild both from the repository root.
+and copies the master AAC stream. Run `node showreel/render-web.cjs` after
+rendering the full edit.
 
-```powershell
-node showreel/render-web.cjs
-```
+To replace just the muted preview and WebP poster, run
+`node showreel/render-hero.cjs` from the repository root. The 1920×1080 loop
+uses six two-second shots at 24 fps from the local prologue, Frankenstahl
+and hero-motion videos. Two-pass encoding keeps it close to 4.2 MiB.
+Update both asset versions in `src/pages/index.html` with the first eight
+hex digits of each file's SHA-256 digest and run the site build.
 
 The older preview source, `src/assets/hero-motion.mp4`, retains three five-second cuts:
 Ray at 74 seconds, Shadow Frames at 312.77 seconds and Akantilado at 10.33 seconds,

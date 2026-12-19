@@ -9,7 +9,7 @@
   var controls = hero.querySelector('.hero__base');
   // Each control is disabled on its own, when the work panel reaches it.
   var controlItems = controls ? [].slice.call(controls.querySelectorAll('button')).concat([].slice.call(controls.querySelectorAll('a'))) : [];
-  var previewToggle = hero.querySelector('[data-preview-toggle]');
+  var reelLaunch = hero.querySelector('[data-showreel-play]');
   var coverLimits = [];
 
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -65,7 +65,7 @@
     if (cinema) cinema.inert = !reduced.matches && progress >= 0.98;
     // The player only needs coverage changes, not an event on every frame.
     // The preview must still resume while its control is usable.
-    var previewCovered = progress >= 0.98 || !!(previewToggle && previewToggle.inert);
+    var previewCovered = progress >= 0.98 || !!(reelLaunch && reelLaunch.inert);
     var playbackState = progress >= 0.98 ? 2 : previewCovered ? 1 : 0;
     if (playbackState !== lastPlaybackState) {
       lastPlaybackState = playbackState;

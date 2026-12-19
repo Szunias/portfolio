@@ -59,7 +59,7 @@ The files in the page's `css` array follow in exactly that order.
   component's owner unless it is intentionally part of the shared theme.
 - `home.css` owns the filterable project list, its preview stage and category transitions, music, the about and contact closing band, plus the 404
   content. `home-hero.css` owns the opening: the role
-  statement, the showreel loop that launches the film, its cue list and the full player. The header uses `_chrome.css`.
+  statement, the showreel loop that launches the film, the full player and its chapter waveform. The header uses `_chrome.css`.
   Homepage order is `home`, `portfolio`, `home-hero`.
 - `cine.css` styles the public project pages.
 - `feature.css` is the opt-in long-form project layout (Not Today, Darling! first):
@@ -89,7 +89,7 @@ an intermediate width and desktop, including long titles and player controls.
 
 | File under `src/js/` | Responsibility |
 | --- | --- |
-| `home-showreel.js` | Silent showreel loop, full showreel, cues that open it at a project's start, close and focus restoration. |
+| `home-showreel.js` | Silent showreel loop, full showreel, in-player chapter navigation, close and focus restoration. |
 | `home-transition.js` | Scroll-driven hero exit, whole-wave transforms and showreel coverage state. |
 | `image-viewer.js` | Original-image dialog, zoom and focus restoration on project screenshots; inside a `[data-image-group]` (the HUSHABYE house gallery) it adds Previous/Next buttons and the arrow keys, wrapping at the ends. |
 | `project-previews.js` | Selected projects, full list, shareable category links and lazy, silent previews on hover or keyboard focus. |
@@ -171,13 +171,14 @@ the label stationary and skips the arm travel with reduced motion enabled.
 The homepage's `[data-preview-video]` loops `assets/showreel-preview-hero.mp4` inside
 the showreel launch button at every viewport size. It observes reduced motion, data
 saving and page visibility, and pauses while the separate `.hero__film` plays.
-The full showreel starts only from its launch button or from a
-`[data-showreel-cue]` button. Chapter offsets follow Dark Side Approaching, Frankenstahl,
-game audio, audio programming and film sound in the editorial-v3 render report.
-Keep the close control and return keyboard focus to the launch button after closing.
+The cover has one launch button. The five `[data-showreel-cue]` buttons stay
+inside the player, after the video. Their offsets follow the editorial-v3 render
+report. Each inline SVG represents that chapter’s mono RMS envelope at two bars
+per second. The compact path groups three bars for smaller screens. Refresh both
+paths when replacing the film. On close, return focus to the launch button.
 
 The opening has no backdrop picture: the reel's own frame is its image. Every
-control of the opening sits inside `.hero__base`, which `home-transition.js`
+control of the cover sits inside `.hero__base`, which `home-transition.js`
 makes inert while the work section covers it. `home-transition.js` changes only whole-layer
 transforms and hero opacity as projects cover the opening. It has no continuous
 drawing loop. Reduced motion uses normal document flow without the transforms.
@@ -250,7 +251,8 @@ These checks do not certify third-party embeds, all codecs or Safari/iOS behavio
 | `showreel/render.cjs` | Full renderer, mastering and media QA; documented in `showreel/README.md`. |
 | `showreel/render-preview.cjs` | Retained large silent encodes and project-card previews. |
 | `showreel/render-thumbnail.cjs` | Older preview thumbnail, derived from `src/assets/hero-motion.mp4`. |
-| `showreel/render-web.cjs` | Current extended-cut website delivery and the 18-second silent hero loop. |
+| `showreel/render-web.cjs` | Current extended-cut website delivery. Also calls the home preview renderer. |
+| `showreel/render-hero.cjs` | Twelve-second silent 1080p loop and poster from the three local HD sources. |
 | `showreel/editions/editorial-v3/` | Current showreel edit, render report, poster and contact sheet. |
 | `showreel/sources.json`, `fetch-sources.cjs` | Public media source manifest and restoration tool. |
 | `scripts/build-fonts.py` | Offline font preparation. |

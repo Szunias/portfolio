@@ -8,38 +8,25 @@
   var preview = scope.querySelector('[data-preview-video]');
   var launch = scope.querySelector('[data-showreel-play]');
   var close = scope.querySelector('[data-showreel-close]');
-  var cinema = scope.querySelector('[data-showreel]');
   var chapters = scope.querySelector('.hero-reel__chapters');
-  var previewFrame = chapters && chapters.parentNode;
   var cues = [].slice.call(scope.querySelectorAll('[data-showreel-cue]'));
-  var previewToggle = scope.querySelector('[data-preview-toggle]');
   var header = document.querySelector('.site-header');
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   if (!video || !preview || !launch) return;
   var playing = false;
-  var opener = launch;
   var visible = true;
   var covered = false;
   var connection = navigator.connection;
   var previewFailed = false;
   var previewRequestVersion = 0;
-  // The visitor's own pause of the silent loop; it outlives scrolling away.
-  var previewHeld = false;
   video.controls = false;
   preview.muted = true;
 
   function updatePreview() {
     var settled = previewFailed || reduced.matches || !!(connection && connection.saveData);
-    var canPlay = !settled && !previewHeld && !playing && !covered && !document.hidden && visible;
+    var canPlay = !settled && !playing && !covered && !document.hidden && visible;
     var version = ++previewRequestVersion;
     scope.classList.toggle('is-settled', settled);
-    if (previewToggle) {
-      var word = previewHeld ? 'Play' : 'Pause';
-      // A settled preview shows the still frame, so there is nothing to pause.
-      previewToggle.hidden = settled;
-      previewToggle.textContent = word;
-      previewToggle.setAttribute('aria-label', word + ' the silent preview');
-    }
     if (!canPlay) { preview.pause(); return; }
     var attempt = preview.play();
     if (attempt) attempt.catch(function (error) {
@@ -64,8 +51,6 @@
     if (playing) return;
     playing = true;
     scope.classList.add('is-started','is-playing');
-    // Keep the same buttons, timestamps and opener when the film expands.
-    if (chapters) cinema.appendChild(chapters);
     video.controls = true;
     if (close) close.hidden = false;
     updatePreview();
@@ -90,10 +75,7 @@
     if (returnFocus) scope.dispatchEvent(new CustomEvent('hero:reveal'));
     video.pause();
     video.controls = false;
-    if (chapters) {
-      previewFrame.appendChild(chapters);
-      cues.forEach(function (cue) { cue.removeAttribute('aria-current'); });
-    }
+    cues.forEach(function (cue) { cue.removeAttribute('aria-current'); });
     scope.classList.remove('is-started','is-playing');
     if (close) close.hidden = true;
     updatePreview();
@@ -102,8 +84,7 @@
       var shift = work.getBoundingClientRect().top - top;
       if (Math.abs(shift) >= 1) window.scrollBy({ top:shift, behavior:'instant' });
     }
-    if (returnFocus) focusVisible(scope.contains(opener) ? opener : launch);
-    opener = launch;
+    if (returnFocus) focusVisible(launch);
   }
   // A cue passes the second its project starts at; the launch button passes
   // nothing and the film carries on from wherever it was left.
@@ -113,9 +94,8 @@
     // With preload="none" the file has no timeline before the first play.
     if (video.readyState < 1) video.addEventListener('loadedmetadata', apply, { once:true });
   }
-  function open(control, at) {
+  function open(at) {
     if (!playing) {
-      opener = control;
       scope.dispatchEvent(new CustomEvent('hero:reveal'));
       revealPlayer();
       if (close) focusVisible(close);
@@ -125,13 +105,9 @@
     var attempt = video.play();
     if (attempt) attempt.catch(function () { if (playing) video.controls = true; });
   }
-  launch.addEventListener('click', function () { open(launch); });
-  if (previewToggle) previewToggle.addEventListener('click', function () {
-    previewHeld = !previewHeld;
-    updatePreview();
-  });
+  launch.addEventListener('click', function () { open(); });
   cues.forEach(function (cue) {
-    cue.addEventListener('click', function () { open(cue, parseFloat(cue.getAttribute('data-showreel-cue'))); });
+    cue.addEventListener('click', function () { open(parseFloat(cue.getAttribute('data-showreel-cue'))); });
   });
   video.addEventListener('timeupdate', showChapter);
   video.addEventListener('play', function () {

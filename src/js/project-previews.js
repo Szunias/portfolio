@@ -143,7 +143,6 @@
     more.hidden = kind !== 'work' && !expanded;
     more.setAttribute('aria-expanded', String(expanded));
     more.querySelector('[data-label]').textContent = expanded ? 'Back to selection' : 'All ' + cards.length + ' projects';
-    more.querySelector('[aria-hidden]').textContent = expanded ? '↑' : '↓';
     count.textContent = cards.filter(card => !card.hidden).length + ' projects';
     layout();
     if (animate && !reduced.matches && chosen !== kind) {

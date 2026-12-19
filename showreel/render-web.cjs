@@ -6,10 +6,9 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const edition = 'editorial-v3';
 const build = `showreel/editions/${edition}/build`;
-const { delivery: master, settings, resolvedTimeline } = require(`./editions/${edition}/output/render-report.json`);
+const { delivery: master, settings } = require(`./editions/${edition}/output/render-report.json`);
 const delivery = `showreel/output/${path.basename(master.path)}`;
-const preview = 'src/assets/showreel-preview-hero.mp4';
-const poster = 'src/assets/showreel-preview-hero.webp';
+const { renderHero } = require('./render-hero.cjs');
 
 function render(args) {
   execFileSync(process.env.FFMPEG_BIN || 'ffmpeg', [
@@ -36,24 +35,5 @@ if (fs.statSync(path.join(root, delivery)).size > 80 * 1024 * 1024) {
   throw new Error('Website delivery exceeds the 80 MiB per-file build budget.');
 }
 
-// Seconds into each shot, before credits. Use the same first frame as the poster.
-const offsets = {
-  'dsa-glass': 1.35, 'dsa-airlock': 4.5, frankenstahl: 7,
-  'shadow-sequence': 5, 'not-today-sequence': 3, 'pause-full-chase': 11,
-  transientica: 2, audioq: 2, 'akantilado-sequence': 2, ray: 3,
-};
-const heroCuts = resolvedTimeline.filter(shot => shot.id in offsets).map(shot => {
-  const start = Math.round((shot.timelineStart + offsets[shot.id]) * settings.fps);
-  return `between(n,${start},${start + Math.round(1.8 * settings.fps) - 1})`;
-}).join('+');
-render([
-  ...source, '-map', '0:v:0', '-an',
-  '-vf', `select='${heroCuts}',setpts=N/FRAME_RATE/TB,fps=24,scale=854:480:flags=lanczos,setsar=1`,
-  '-c:v', 'libx264', '-preset', 'slow', '-crf', '31',
-  '-pix_fmt', 'yuv420p', '-movflags', '+faststart', preview,
-]);
-render([
-  '-i', preview, '-frames:v', '1', '-vf', 'scale=960:540:flags=lanczos',
-  '-c:v', 'libwebp', '-quality', '80', poster,
-]);
-console.log(`Rendered ${delivery}, ${preview} and ${poster}`);
+renderHero(root, path.join(root, 'src/assets'));
+console.log('Rendered ' + delivery + ' and the silent homepage preview.');

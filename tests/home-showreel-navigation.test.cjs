@@ -5,58 +5,91 @@ const path = require('node:path');
 const { browser, Element } = require('./helpers/browser-fixture.cjs');
 
 const page = fs.readFileSync(path.join(__dirname, '../src/pages/index.html'), 'utf8');
+const { resolvedTimeline, delivery } = require('../showreel/editions/editorial-v3/output/render-report.json');
+const chapterTimes = ['dsa-glass', 'frankenstahl', 'shadow-sequence', 'transientica', 'akantilado-sequence']
+  .map(id => resolvedTimeline.find(cut => cut.id === id).timelineStart);
 
 function fixture() {
   const scope = new Element('section');
+  const cinema = new Element('div', { 'data-showreel': '' });
+  const chapters = new Element('div', { class: 'hero-reel__chapters' });
   const film = new Element('video', { class: 'hero__film' });
   const preview = new Element('video', { 'data-preview-video': '' });
   const launch = new Element('button', { 'data-showreel-play': '' });
   const close = new Element('button', { 'data-showreel-close': '' });
-  const cues = [16, 68].map(at => new Element('button', { 'data-showreel-cue': at }));
+  const cues = chapterTimes.map(at => new Element('button', { 'data-showreel-cue': at }));
   for (const media of [film, preview]) {
     media.readyState = 1;
+    media.currentTime = 0;
     media.play = () => { media.paused = false; return Promise.resolve(); };
     media.pause = () => { media.paused = true; };
   }
-  scope.append(film, preview, launch, close, ...cues);
+  chapters.append(...cues);
+  cinema.append(close, film, chapters);
+  scope.append(preview, launch, cinema);
   const env = browser({ '.hero': [scope] });
   for (const el of [launch, close, ...cues]) el.focus = () => { env.document.activeElement = el; };
   env.run('home-showreel.js');
   return { ...env, film, launch, close, cues };
 }
 
-test('showreel returns focus to the actual opener after Close, Esc or the film ending', async () => {
-  const { close, cues, document, film, launch } = fixture();
-  await cues[0].emit('click');
-  assert.equal(document.activeElement, close);
-  assert.equal(film.currentTime, 16);
-  await close.emit('click');
-  assert.equal(document.activeElement, cues[0]);
+test('chapter selection and playback keep exactly one current cue in the open showreel', async () => {
+  const { cues, film, launch } = fixture();
+  const current = () => cues.map(cue => cue.hasAttribute('aria-current'));
+  await launch.emit('click');
+  assert.deepEqual(current(), [true, false, false, false, false]);
+  film.pause();
+  await cues[3].emit('click');
+  assert.equal(film.currentTime, chapterTimes[3]);
+  assert.equal(film.paused, false);
+  assert.deepEqual(current(), [false, false, false, true, false]);
+  film.currentTime = chapterTimes[4];
+  await film.emit('timeupdate');
+  assert.deepEqual(current(), [false, false, false, false, true]);
+});
 
+test('Close, Escape and the end of the showreel return focus to Play after chapter navigation', async () => {
+  const { close, cues, document, film, launch } = fixture();
+  await launch.emit('click');
+  assert.equal(document.activeElement, close);
+  cues[1].focus();
   await cues[1].emit('click');
-  assert.equal(film.currentTime, 68);
-  await document.emit('keydown', { key: 'Escape' });
-  assert.equal(document.activeElement, cues[1]);
+  assert.equal(film.currentTime, chapterTimes[1]);
+  await close.emit('click');
+  assert.equal(document.activeElement, launch);
+  assert.equal(film.paused, true);
 
   await launch.emit('click');
+  cues[2].focus();
+  await cues[2].emit('click');
+  assert.equal(film.currentTime, chapterTimes[2]);
+  await document.emit('keydown', { key: 'Escape' });
+  assert.equal(document.activeElement, launch);
+  assert.equal(film.paused, true);
+
+  await launch.emit('click');
+  cues[4].focus();
+  await cues[4].emit('click');
   await film.emit('ended');
   assert.equal(document.activeElement, launch);
 });
 
-test('homepage chapter controls match the delivered edit and precede the work link', () => {
+test('Play precedes the work link and the timeline follows the film with the delivered chapter times', () => {
   const launch = page.indexOf('data-showreel-play');
   const work = page.indexOf('class="hero__work-link" href="#work"');
   assert.ok(launch >= 0 && launch < work);
-  const { resolvedTimeline, delivery } = require('../showreel/editions/editorial-v3/output/render-report.json');
   const reel = delivery.path.replace('editions/editorial-v3/', '');
   const file = path.join(__dirname, '..', reel);
   const version = require('node:crypto').hash('sha256', fs.readFileSync(file)).slice(0, 8);
-  assert.ok(page.includes('src="' + reel + '?v=' + version + '"'));
-  const at = segment => resolvedTimeline.find(cut => cut.id === segment).timelineStart;
-  const cues = [...page.slice(launch, work).matchAll(/data-showreel-cue="([0-9.]+)"/g)];
-  assert.deepEqual(cues.map(match => Number(match[1])), [
-    at('dsa-glass'), at('frankenstahl'), at('shadow-sequence'), at('transientica'), at('akantilado-sequence'),
-  ]);
+  const player = page.search(/\sdata-showreel(?=[\s>])/);
+  const source = page.indexOf('src="' + reel + '?v=' + version + '"');
+  const filmEnd = page.indexOf('</video>', source);
+  const timeline = page.indexOf('hero-reel__chapters');
+  const heroEnd = page.indexOf('</section>', player);
+  assert.ok(player >= 0 && player < source && source < filmEnd && filmEnd < timeline && timeline < heroEnd);
+  const cues = [...page.matchAll(/data-showreel-cue="([0-9.]+)"/g)];
+  assert.ok(cues.every(match => timeline < match.index && match.index < heroEnd));
+  assert.deepEqual(cues.map(match => Number(match[1])), chapterTimes);
 });
 
 const rows = [...page.matchAll(/<li class="wcard [^"]+" data-kind="(\w+)"[^>]*>([\s\S]*?)<\/li>/g)]

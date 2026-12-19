@@ -1,56 +1,67 @@
-<!-- The opening states the role, then shows the reel: a silent loop that
-     starts the full film. Only the launcher and chapter buttons start sound. -->
+<!-- The silent preview opens the full film. Only the player exposes chapters. -->
 <div class="home-scene" data-home-scene>
 <div class="home-scene__opening">
 <section class="hero" id="showreel" aria-labelledby="hero-title">
   <div class="hero__editorial">
     <!-- home-transition.js takes covered controls out of the tab order. -->
     <div class="hero__base">
-      <h1 class="hero__statement" id="hero-title">Technical sound designer and <span>audio programmer</span> <em>for games.</em></h1>
-      <p class="hero__service">In <a href="hushabye.html">HUSHABYE</a>, I wrote a C# effect that makes your voice sound like it’s coming through a 1980s baby monitor.</p>
-      <div class="hero-reel">
-        <div class="hero-reel__frame">
-          <button class="hero-reel__launch" type="button" data-showreel-play>
-            <span class="hero-reel__preview" aria-hidden="true">
-              <img src="assets/showreel-preview-hero.webp?v=4fe632ce" width="960" height="540" alt="" aria-hidden="true" decoding="async" fetchpriority="high">
-              <video data-preview-video muted playsinline loop preload="none" poster="assets/showreel-preview-hero.webp?v=4fe632ce" tabindex="-1" aria-hidden="true">
-                <source src="assets/showreel-preview-hero.mp4?v=ef40ffb1" type="video/mp4">
-              </video>
-            </span>
-            <span class="hero-reel__caption">
-              <svg viewBox="0 0 12 14" aria-hidden="true" focusable="false"><path d="M0 0v14l12-7Z"/></svg>
-              <span>Watch showreel</span>
-              <small>2:29, with sound</small>
-            </span>
-          </button>
-          <button class="hero-reel__pause" type="button" data-preview-toggle aria-label="Pause the silent preview" hidden>Pause</button>
-        </div>
-        <div class="hero-reel__chapters" role="group" aria-label="Showreel chapters">
-          <button type="button" data-showreel-cue="0"><span>0:00</span> Dark Side Approaching</button>
-          <button type="button" data-showreel-cue="16"><span>0:16</span> Frankenstahl</button>
-          <button type="button" data-showreel-cue="30"><span>0:30</span> Game audio</button>
-          <button type="button" data-showreel-cue="85.783"><span>1:26</span> Audio programming</button>
-          <button type="button" data-showreel-cue="111.783"><span>1:52</span> Film sound</button>
-        </div>
+      <div class="hero__intro">
+        <h1 class="hero__statement" id="hero-title"><span>Technical sound</span> <span>designer &amp;</span> <span>audio programmer</span></h1>
+        <p class="hero__service">I specialize in sound design for games built in Unity or Unreal Engine, films, sound installations, and more.</p>
       </div>
-      <p class="hero__status">
-        <svg viewBox="0 0 42 32" aria-hidden="true" focusable="false"><path d="M2 13v6m6-11v16m6-22v28m6-18v8m6-14v20m6-17v14m6-10v6"/></svg>
-        <span>Based in Graz, Austria. Open to freelance projects and studio roles.</span>
-      </p>
-      <div class="hero__links">
-        <a class="hero__work-link" href="#work"><span>Projects</span><span aria-hidden="true">&darr;</span></a>
-        <a class="hero__work-link" href="#tools"><span>Audio tools</span><span aria-hidden="true">&darr;</span></a>
+      <div class="hero-reel">
+        <button class="hero-reel__launch" type="button" data-showreel-play aria-label="Play showreel, 2 minutes 29 seconds, with sound">
+          <span class="hero-reel__preview" aria-hidden="true">
+            <img src="assets/showreel-preview-hero.webp?v=72c5b52a" width="1920" height="1080" alt="" aria-hidden="true" decoding="async" fetchpriority="high">
+            <video data-preview-video muted playsinline loop preload="none" poster="assets/showreel-preview-hero.webp?v=72c5b52a" tabindex="-1" aria-hidden="true">
+              <source src="assets/showreel-preview-hero.mp4?v=db0d69bf" type="video/mp4">
+            </video>
+          </span>
+          <span class="hero-reel__mark" aria-hidden="true"><svg width="12" height="14" viewBox="0 0 12 14" fill="currentColor"><path d="M0 0 12 7 0 14Z"/></svg> 02:29</span>
+        </button>
+      </div>
+      <div class="hero__meta">
+        <p class="hero__status">Based in Graz, Austria. Open to freelance projects and studio roles.</p>
+        <div class="hero__links">
+          <a class="hero__work-link" href="#work">Projects</a>
+          <a class="hero__work-link" href="#tools">Audio tools</a>
+        </div>
       </div>
     </div>
   </div>
   <div class="hero__cinema" data-showreel role="region" aria-labelledby="reel-title">
-    <h2 id="reel-title">Showreel</h2>
+    <h2 class="sr-only" id="reel-title">Showreel</h2>
     <button class="hero__close" type="button" data-showreel-close aria-label="Close showreel" hidden>Close <span aria-hidden="true">&times;</span></button>
     <div class="hero__screen">
-      <video class="hero__film" controls playsinline preload="none" poster="assets/showreel-preview-hero.webp?v=4fe632ce" aria-label="Showreel with sound, 2 minutes 29 seconds">
+      <video class="hero__film" controls playsinline preload="none" poster="assets/showreel-preview-hero.webp?v=72c5b52a" aria-label="Showreel with sound, 2 minutes 29 seconds">
         <source src="showreel/output/igor-szuniewicz-showreel-2026-editorial-v3.mp4?v=8b93e266" type="video/mp4">
         Your browser does not support the video element.
       </video>
+    </div>
+    <div class="hero-reel__chapters" role="group" aria-label="Jump to a chapter">
+      <span class="reel-info" aria-hidden="true">Chapters</span>
+      <div class="reel-wave">
+        <button type="button" data-showreel-cue="0" aria-label="Dark Side Approaching, 0:00">
+          <svg aria-hidden="true" focusable="false" viewBox="0 0 64 40" preserveAspectRatio="none"><path d="M1 15v10M3 15v10M5 10v20M7 12v16M9 14v12M11 16v8M13 16v8M15 9v22M17 11v18M19 11v18M21 15v10M23 16v8M25 16v8M27 14v12M29 11v18M31 15v10M33 16v8M35 16v8M37 9v22M39 6v28M41 11v18M43 13v14M45 15v10M47 8v24M49 7v26M51 11v18M53 15v10M55 16v8M57 9v22M59 7v26M61 9v22M63 7v26"/><path class="reel-compact" d="M3 13v14M9 14v12M15 11v18M21 14v12M27 13v14M33 16v8M39 8v24M45 11v18M51 10v20M57 10v20M62 8v24"/></svg>
+          <span aria-hidden="true"><small>0:00</small> Dark Side Approaching</span>
+        </button>
+        <button type="button" data-showreel-cue="16" aria-label="Frankenstahl, 0:16">
+          <svg aria-hidden="true" focusable="false" viewBox="0 0 56 40" preserveAspectRatio="none"><path d="M1 12v16M3 14v12M5 13v14M7 12v16M9 10v20M11 11v18M13 11v18M15 11v18M17 11v18M19 13v14M21 12v16M23 11v18M25 13v14M27 13v14M29 12v16M31 10v20M33 15v10M35 15v10M37 13v14M39 10v20M41 9v22M43 11v18M45 13v14M47 14v12M49 13v14M51 13v14M53 13v14M55 13v14"/><path class="reel-compact" d="M3 13v14M9 11v18M15 11v18M21 12v16M27 13v14M33 13v14M39 11v18M45 13v14M51 13v14M55 13v14"/></svg>
+          <span aria-hidden="true"><small>0:16</small> Frankenstahl</span>
+        </button>
+        <button type="button" data-showreel-cue="30" aria-label="Game audio, 0:30">
+          <svg aria-hidden="true" focusable="false" viewBox="0 0 224 40" preserveAspectRatio="none"><path d="M1 12v16M3 17v6M5 12v16M7 13v14M9 14v12M11 11v18M13 13v14M15 9v22M17 7v26M19 11v18M21 12v16M23 14v12M25 14v12M27 15v10M29 13v14M31 13v14M33 14v12M35 14v12M37 13v14M39 13v14M41 14v12M43 14v12M45 13v14M47 13v14M49 15v10M51 14v12M53 14v12M55 13v14M57 13v14M59 14v12M61 13v14M63 14v12M65 8v24M67 8v24M69 9v22M71 9v22M73 9v22M75 9v22M77 9v22M79 9v22M81 9v22M83 10v20M85 10v20M87 10v20M89 9v22M91 9v22M93 9v22M95 9v22M97 9v22M99 9v22M101 9v22M103 9v22M105 9v22M107 9v22M109 9v22M111 9v22M113 9v22M115 9v22M117 9v22M119 9v22M121 9v22M123 9v22M125 9v22M127 9v22M129 9v22M131 9v22M133 9v22M135 9v22M137 10v20M139 12v16M141 8v24M143 9v22M145 10v20M147 13v14M149 9v22M151 8v24M153 8v24M155 9v22M157 8v24M159 7v26M161 7v26M163 9v22M165 8v24M167 8v24M169 9v22M171 12v16M173 8v24M175 8v24M177 8v24M179 9v22M181 10v20M183 10v20M185 11v18M187 11v18M189 9v22M191 10v20M193 11v18M195 12v16M197 9v22M199 9v22M201 8v24M203 10v20M205 12v16M207 14v12M209 12v16M211 13v14M213 10v20M215 12v16M217 12v16M219 11v18M221 12v16M223 16v8"/><path class="reel-compact" d="M3 13v14M9 13v14M15 9v22M21 12v16M27 14v12M33 14v12M39 13v14M45 13v14M51 14v12M57 13v14M63 11v18M69 9v22M75 9v22M81 9v22M87 10v20M93 9v22M99 9v22M105 9v22M111 9v22M117 9v22M123 9v22M129 9v22M135 9v22M141 10v20M147 11v18M153 8v24M159 7v26M165 8v24M171 10v20M177 8v24M183 10v20M189 10v20M195 11v18M201 9v22M207 13v14M213 12v16M219 12v16M223 16v8"/></svg>
+          <span aria-hidden="true"><small>0:30</small> Game audio</span>
+        </button>
+        <button type="button" data-showreel-cue="85.783" aria-label="Audio programming, 1:26">
+          <svg aria-hidden="true" focusable="false" viewBox="0 0 104 40" preserveAspectRatio="none"><path d="M1 11v18M3 11v18M5 11v18M7 11v18M9 11v18M11 11v18M13 11v18M15 11v18M17 11v18M19 10v20M21 10v20M23 11v18M25 11v18M27 11v18M29 11v18M31 11v18M33 11v18M35 11v18M37 11v18M39 11v18M41 11v18M43 11v18M45 11v18M47 10v20M49 9v22M51 19v2M53 19v2M55 19v2M57 12v16M59 6v28M61 6v28M63 8v24M65 9v22M67 9v22M69 10v20M71 10v20M73 9v22M75 9v22M77 13v14M79 15v10M81 8v24M83 9v22M85 7v26M87 8v24M89 8v24M91 8v24M93 7v26M95 12v16M97 12v16M99 7v26M101 6v28M103 6v28"/><path class="reel-compact" d="M3 11v18M9 11v18M15 11v18M21 10v20M27 11v18M33 11v18M39 11v18M45 11v18M51 14v12M57 11v18M63 8v24M69 10v20M75 10v20M81 10v20M87 8v24M93 9v22M99 8v24M103 6v28"/></svg>
+          <span aria-hidden="true"><small>1:26</small> Audio programming</span>
+        </button>
+        <button type="button" data-showreel-cue="111.783" aria-label="Film sound, 1:52">
+          <svg aria-hidden="true" focusable="false" viewBox="0 0 150 40" preserveAspectRatio="none"><path d="M1 12v16M3 15v10M5 14v12M7 16v8M9 15v10M11 13v14M13 12v16M15 11v18M17 10v20M19 7v26M21 6v28M23 9v22M25 8v24M27 9v22M29 8v24M31 12v16M33 8v24M35 10v20M37 13v14M39 12v16M41 14v12M43 11v18M45 9v22M47 11v18M49 11v18M51 11v18M53 9v22M55 8v24M57 7v26M59 7v26M61 7v26M63 7v26M65 10v20M67 7v26M69 8v24M71 8v24M73 8v24M75 9v22M77 8v24M79 11v18M81 8v24M83 8v24M85 10v20M87 9v22M89 10v20M91 9v22M93 8v24M95 11v18M97 12v16M99 10v20M101 7v26M103 8v24M105 11v18M107 10v20M109 10v20M111 9v22M113 10v20M115 11v18M117 8v24M119 10v20M121 9v22M123 8v24M125 8v24M127 11v18M129 11v18M131 9v22M133 10v20M135 10v20M137 12v16M139 12v16M141 14v12M143 15v10M145 16v8M147 17v6M149 18v4"/><path class="reel-compact" d="M3 14v12M9 15v10M15 11v18M21 7v26M27 8v24M33 10v20M39 13v14M45 10v20M51 10v20M57 7v26M63 8v24M69 8v24M75 8v24M81 9v22M87 10v20M93 9v22M99 9v22M105 10v20M111 10v20M117 10v20M123 8v24M129 10v20M135 11v18M141 14v12M147 17v6"/></svg>
+          <span aria-hidden="true"><small>1:52</small> Film sound</span>
+        </button>
+      </div>
     </div>
   </div>
 </section>
@@ -276,7 +287,7 @@
         <p id="note-sounddesign" class="wcard__desc">I rebuilt a God of War fight and three Baldur’s Gate 3 spells with my own recordings, Foley and synthesis.</p>
       </li>
     </ul>
-    <button class="work-more" type="button" aria-controls="project-list" aria-expanded="false" hidden><span data-label>All projects</span><span aria-hidden="true">&darr;</span></button>
+    <button class="work-more" type="button" aria-controls="project-list" aria-expanded="false" hidden><span data-label>All projects</span></button>
   </div>
 
   <div class="music-cta">
@@ -284,7 +295,7 @@
       <div class="music-cta__body">
         <h2>Music</h2>
         <p>Listen to my film scores and electronic tracks. You can also watch the films I scored.</p>
-        <span class="music-cta__go">Listen to the collection <span aria-hidden="true">&rarr;</span></span>
+        <span class="music-cta__go">Listen to the collection</span>
       </div>
       <ol class="music-cta__list">
         <li><span class="music-cta__name">Frankenstahl</span> <span class="music-cta__note">Animation Workshop 2026</span></li>
@@ -316,8 +327,8 @@
   <p class="closing__note">For freelance work, let me know what you’re making and when you need the audio. I’m also open to relocating for a studio role.</p>
   <div class="closing__actions">
     <button class="closing__copy" type="button" data-copy-mail hidden><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V4H4v12h4"/></svg>Copy email</button>
-    <a href="Igor_Szuniewicz_CV.pdf" download>Download CV <span aria-hidden="true">&darr;</span></a>
-    <a href="contact.html">Contact &amp; profiles <span aria-hidden="true">&rarr;</span></a>
+    <a href="Igor_Szuniewicz_CV.pdf" download>Download CV</a>
+    <a href="contact.html">Contact &amp; profiles</a>
   </div>
   <p class="closing__status" data-copy-status role="status" aria-live="polite"></p>
 </section>

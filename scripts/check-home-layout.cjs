@@ -14,6 +14,7 @@ const root = path.resolve(__dirname, '..');
 const output = path.join(root, 'layout-results');
 const origin = 'http://127.0.0.1:4173';
 const widths = [320, 375, 640, 768, 899, 900, 1024, 1199, 1200, 1440, 1920];
+const chapterSelector = '[data-showreel] .hero-reel__chapters button[data-showreel-cue]';
 const results = [];
 fs.mkdirSync(output, { recursive: true });
 
@@ -171,14 +172,20 @@ async function main() {
       await page.setViewportSize({ width, height: width === 320 ? 568 : 900 });
       await page.goto(origin);
       await page.evaluate(() => document.fonts.ready);
-      const project = page.locator('.hero__service a');
+      assert.equal(await page.locator('.hero__service a').count(), 0);
+      assert.doesNotMatch(await page.locator('#hero-title').innerText(), /\.\s*$/);
+      assert.ok(await page.locator('.hero__work-link').evaluateAll(links =>
+        links.length === 2 && links.every(link => getComputedStyle(link).textDecorationLine === 'none')));
+      const project = page.locator('#project-list .track-hushabye a');
       assert.equal(await project.getAttribute('href'), 'hushabye.html');
       const shortcut = page.locator('.hero__links a[href="#tools"]');
       await shortcut.focus();
       await page.keyboard.press('Enter');
       await page.waitForFunction(() => {
         const heading = document.getElementById('work-title').getBoundingClientRect();
-        return location.hash === '#tools' && heading.top >= document.querySelector('.site-header').getBoundingClientRect().bottom - 1
+        // The URL changes before the hashchange listener applies the filter.
+        return location.hash === '#tools' && document.querySelector('[data-filter="tools"]').getAttribute('aria-pressed') === 'true'
+          && heading.top >= document.querySelector('.site-header').getBoundingClientRect().bottom - 1
           && heading.bottom < innerHeight;
       }, null, { timeout: 5000 });
       assert.equal(await page.locator('.wcard:visible').count(), 3);
@@ -198,35 +205,43 @@ async function main() {
       await page.emulateMedia({ reducedMotion: 'no-preference' });
       await page.setViewportSize({ width: 768, height: 900 });
       await page.goto(origin);
-      const toggle = page.locator('[data-preview-toggle]');
       const preview = page.locator('[data-preview-video]');
+      assert.equal(await page.locator('.hero-reel button').count(), 1);
       await page.waitForFunction(() => document.querySelector('[data-preview-video]').currentTime > 0);
-      // Scroll just into the transition, with the picture and caption still on screen.
-      await page.evaluate(() => {
-        const panel = document.querySelector('#work').getBoundingClientRect();
-        scrollBy({ top: panel.top - innerHeight + 112, behavior: 'instant' });
-      });
-      await toggle.click();
+      assert.equal(await preview.evaluate(v => v.muted), true);
+      assert.deepEqual(await preview.evaluate(v => [v.videoWidth, v.videoHeight]), [1920, 1080]);
+      assert.doesNotMatch(await page.locator('[data-showreel-play]').innerText(), /showreel/i);
+      await page.locator('[data-showreel-play]').click();
       assert.equal(await preview.evaluate(v => v.paused), true);
-      assert.ok((await toggle.boundingBox()).y >= await preview.evaluate(v => v.getBoundingClientRect().bottom));
+      await page.keyboard.press('Escape');
       const held = await preview.evaluate(v => v.currentTime);
-      await toggle.click();
       await page.waitForFunction(t => document.querySelector('[data-preview-video]').currentTime > t + 0.2, held);
-      results.push({ check: 'resume preview below the frame during scroll', width: 768, passed: true });
+      results.push({ check: 'one launch button, silent preview resumes after closing the film', width: 768, passed: true });
       await page.emulateMedia({ reducedMotion: 'reduce' });
       for (const width of [320, 1440]) {
         await page.setViewportSize({ width, height: 720 });
         await page.goto(origin);
-        for (const chapter of await page.locator('[data-showreel-cue]').all()) {
+        const launch = page.locator('[data-showreel-play]');
+        const chapters = page.locator(chapterSelector);
+        assert.equal(await chapters.count(), 5);
+        assert.equal(await page.locator('[data-showreel-cue]:visible').count(), 0);
+        for (const chapter of await chapters.all()) {
           const at = Number(await chapter.getAttribute('data-showreel-cue'));
+          await launch.press('Enter');
+          assert.equal(await page.locator(chapterSelector + ':visible').count(), 5);
           await chapter.focus();
           await page.keyboard.press('Enter');
           await page.waitForFunction(start => {
             const film = document.querySelector('.hero__film');
             return !film.paused && film.readyState >= 2 && film.currentTime >= start - 0.01 && film.currentTime < start + 2;
           }, at);
-          await page.keyboard.press('Escape');
+          const current = page.locator(chapterSelector + '[aria-current]:not([aria-current="false"])');
+          assert.equal(await current.count(), 1);
+          assert.equal(Number(await current.getAttribute('data-showreel-cue')), at);
           assert.equal(await chapter.evaluate(el => el === document.activeElement), true);
+          await page.keyboard.press('Escape');
+          assert.equal(await launch.evaluate(el => el === document.activeElement), true);
+          assert.equal(await page.locator('[data-showreel-cue]:visible').count(), 0);
           assert.equal(await page.locator('.hero__film').evaluate(el => el.paused), true);
           results.push({ check: 'reel chapter playback and focus', width, at, passed: true });
         }
@@ -240,9 +255,12 @@ async function main() {
       assert.ok(bounds.y >= 0 && bounds.y + bounds.height <= height + 1, 'Prologue fits landscape');
       await page.goto(origin);
       await page.locator('[data-showreel-play]').click();
-      for (const cue of await page.locator('[data-showreel-cue]').all()) {
+      const chapters = page.locator(chapterSelector);
+      assert.equal(await chapters.count(), 5);
+      for (const cue of await chapters.all()) {
         const rect = await cue.boundingBox();
-        assert.ok(rect.x >= 0 && rect.x + rect.width <= width + 1
+        assert.ok(rect && rect.width > 0 && rect.height > 0
+          && rect.x >= 0 && rect.x + rect.width <= width + 1
           && rect.y >= 0 && rect.y + rect.height <= height + 1, 'Chapter fits landscape');
       }
       results.push({ check: 'landscape player and chapters', width, passed: true });
@@ -301,6 +319,7 @@ async function main() {
     await fallback.goto(origin);
     assert.equal(await fallback.locator('.hero-reel').isVisible(), false);
     assert.equal(await fallback.locator('.hero__film[controls]').isVisible(), true);
+    assert.equal(await fallback.locator('[data-showreel-cue]:visible').count(), 0);
     assert.equal(await fallback.locator('.wcard a:visible').count(), 19);
     assert.equal(await fallback.locator('.work-filters').isVisible(), false);
     assert.equal(await fallback.locator('.music-cta__link').isVisible(), true);
