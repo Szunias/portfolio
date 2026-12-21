@@ -94,7 +94,6 @@ test('published portfolio search metadata', async t => {
         assert.equal(nodes.size, 0, expected);
       }
     }
-    assert.match(read('trip/index.html'), /<meta\b[^>]*name="robots"[^>]*content="noindex\b/i);
   });
 
   await t.test('public documents have distinct rendered titles, descriptions and named headings', () => {

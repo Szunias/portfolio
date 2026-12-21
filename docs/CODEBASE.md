@@ -59,7 +59,8 @@ The files in the page's `css` array follow in exactly that order.
   component's owner unless it is intentionally part of the shared theme.
 - `home.css` owns the filterable project list, its preview stage and category transitions, music, the about and contact closing band, plus the 404
   content. `home-hero.css` owns the opening: the role
-  statement, the showreel loop that launches the film, the full player and its chapter waveform. The header uses `_chrome.css`.
+  statement over the silent loop, the player and the frames that choose what it
+  plays. It also sets the homepage to one typeface and the shared header to black.
   Homepage order is `home`, `portfolio`, `home-hero`.
 - `cine.css` styles the public project pages.
 - `feature.css` is the opt-in long-form project layout (Not Today, Darling! first):
@@ -76,10 +77,9 @@ The files in the page's `css` array follow in exactly that order.
 - `music.css` owns the library (the published list of finished tracks and sketch
   notebook, and the review pages' cover shelf) and the player. `music-stage.css`
   owns the listening stage: the turntable and selected tracks of `music.html` and the cover
-  stage of the music-alt review page. `music-crate.css` and `music-reel.css` are
-  review layouts.
+  stage of the retired music-alt review page.
 - `contact.css`, `contact-time.css` and `contact-wind.css` compose the public
-  contact page. Other `contact-*` styles belong to their registered review pages.
+  contact page.
 
 Keep component selectors scoped. Do not append a second historical version of
 the same component at the end of another file. Test responsive changes at 320 px,
@@ -89,7 +89,7 @@ an intermediate width and desktop, including long titles and player controls.
 
 | File under `src/js/` | Responsibility |
 | --- | --- |
-| `home-showreel.js` | Silent showreel loop, full showreel, in-player chapter navigation, close and focus restoration. |
+| `home-showreel.js` | Homepage player: silent cover loop, launch button, frame selection, local or YouTube playback, close and focus restoration. |
 | `home-transition.js` | Scroll-driven hero exit, whole-wave transforms and showreel coverage state. |
 | `image-viewer.js` | Original-image dialog, zoom and focus restoration on project screenshots; inside a `[data-image-group]` (the HUSHABYE house gallery) it adds Previous/Next buttons and the arrow keys, wrapping at the ends. |
 | `project-previews.js` | Selected projects, full list, shareable category links and lazy, silent previews on hover or keyboard focus. |
@@ -101,7 +101,6 @@ an intermediate width and desktop, including long titles and player controls.
 | `contact-actions.js` | Contact-page actions and progressive enhancement. |
 | `clock-face.js` | Shared Vienna time parts and UTC offset, the sun over Graz (altitude and phase of the day), hand transforms and SVG ticks for contact clocks. |
 | `contact-clock.js` | Windable contact clock: daylight face, crown, caption (with the visitor's own clock), hold after release, ratchet click and interaction state. |
-| `contact-time.js` | Clock treatment on the separate contact-time review page. |
 | `colophon-clock.js` | Time display in the shared footer. |
 | `cine.js` | One-shot reveals for `[data-reveal]` (no page uses them at present). |
 | `src/assets/dark-side-approaching/prologue.mp4` | Local prologue with a synchronised effects mix. It ends as the bedside monitors come into view. The project page uses `local-video.js` and also links to YouTube. |
@@ -140,8 +139,8 @@ selects an artwork variant; `scripts/build/music-catalog.cjs` fills the page’s
 The browser still reads `#trackData .track-card`. The `data-src-e` values encode
 local media paths, not secrets. Catalog edits also update sitemap lastmod.
 
-`default` serves music and music-alt. `review` preserves the gradient-only
-Electronic sketch and Miss You artwork in music-crate and music-reel. Overrides
+`default` serves music. No page uses `review` since the review layouts were
+removed; it keeps gradient-only Electronic sketch and Miss You artwork. Overrides
 may change artwork only; titles, dates and audio paths stay shared. Featured
 selections and their order remain authored in each page.
 
@@ -160,25 +159,25 @@ metadata; selection, filtering and event handlers stay in the player. Keep this
 order in `site.config.cjs`; the interaction tests execute each configured bundle.
 See [browser maintenance notes](../src/js/README.md) for state and async boundaries.
 
-The public pages and 404 use the light palette in `_tokens.css`. The noindex
-review variants retain dark controls and chrome. `chromeTokens` in `build.cjs`
+The public pages and 404 use the light palette in `_tokens.css`. `chromeTokens` in `build.cjs`
 sets the layout theme, browser colour scheme and theme colour together.
 `feature.css` owns the shared print layout for the title and media. Each
 project stylesheet sets its ink and accent and builds the media frame.
 For Music, `music-player.js` maps elapsed playback to the tonearm. CSS keeps
 the label stationary and skips the arm travel with reduced motion enabled.
 
-The homepage's `[data-preview-video]` loops `assets/showreel-preview-hero.mp4` inside
-the showreel launch button at every viewport size. It observes reduced motion, data
-saving and page visibility, and pauses while the separate `.hero__film` plays.
-The cover has one launch button. The five `[data-showreel-cue]` buttons stay
-inside the player, after the video. Their offsets follow the editorial-v3 render
-report. Each inline SVG represents that chapter’s mono RMS envelope at two bars
-per second. The compact path groups three bars for smaller screens. Refresh both
-paths when replacing the film. On close, return focus to the launch button.
+The homepage opens with a player. Its cover, `[data-preview-video]`, silently loops
+`assets/frankenstahl/preview.mp4`. It observes reduced motion, data saving and page
+visibility, and pauses while `.hero__film` plays. The launch button plays the first
+frame. Each `a[data-clip]` under the stage names a recording in `href`, its starting
+second in `data-t`, the project in `data-page` and one sentence in `data-note`. A
+YouTube recording carries `data-yt`. Repeat `data-t` as `#t=` in a local `href`, so
+the link works without JavaScript. The cover, `.hero__film`, the launch button and
+the first frame must describe the same film. The showreel is the second frame. Its
+`?v=` is the start of the file's SHA-256. Closing returns to the cover and focuses
+the control that opened the film.
 
-The opening has no backdrop picture: the reel's own frame is its image. Every
-control of the cover sits inside `.hero__base`, which `home-transition.js`
+Every control of the cover sits inside `.hero__base`, which `home-transition.js`
 makes inert while the work section covers it. `home-transition.js` changes only whole-layer
 transforms and hero opacity as projects cover the opening. It has no continuous
 drawing loop. Reduced motion uses normal document flow without the transforms.
@@ -257,7 +256,6 @@ These checks do not certify third-party embeds, all codecs or Safari/iOS behavio
 | `showreel/sources.json`, `fetch-sources.cjs` | Public media source manifest and restoration tool. |
 | `scripts/build-fonts.py` | Offline font preparation. |
 | `scripts/make-*-cover*.py`, `replace-ai-covers.py` | Manual artwork preparation, outside the website build. |
-| `src/static/trip.html` | Standalone page explicitly copied by configuration. |
 
 Media renderers and preparation scripts have their own external requirements;
 the website build itself only needs Node. Some original source recordings are

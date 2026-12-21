@@ -78,7 +78,7 @@ function clockFixture(file, { reduced = false, AudioContext } = {}) {
   return { ...fixture, root, svg, second, caption, intervals, media };
 }
 
-for (const file of ['contact-clock.js', 'contact-time.js']) {
+for (const file of ['contact-clock.js']) {
   test(file + ' responds to live motion preferences without accumulating timers', async () => {
     const fixture = clockFixture(file);
     assert.equal(fixture.second.hasAttribute('visibility'), false);

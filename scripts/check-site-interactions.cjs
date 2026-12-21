@@ -510,7 +510,7 @@ async function main() {
       for (const entry of projects) {
         await record({ check: 'project motion', page: entry.slug, width }, () => projectMotion(context, entry, width));
       }
-      for (const entry of pages.filter(entry => (entry.js || []).some(script => script === 'contact-clock' || script === 'contact-time'))) {
+      for (const entry of pages.filter(entry => (entry.js || []).includes('contact-clock'))) {
         await record({ check: 'clock motion', page: entry.slug, width }, () => clockMotion(context, entry, width));
       }
       for (const entry of pages.filter(entry => entry.js.includes('music-visualizer'))) {

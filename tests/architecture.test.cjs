@@ -32,16 +32,12 @@ test('music helpers precede the player and the visualizer follows it', () => {
   }
 });
 
-test('a route never registers competing writers for the contact clock hands', () => {
+test('the contact clock loads its shared face first', () => {
   for (const page of pages) {
-    assert.ok(!(page.js.includes('contact-clock') && page.js.includes('contact-time')),
-      page.slug + ': select one clock controller, not both');
-    for (const controller of ['contact-clock', 'contact-time']) {
-      const index = page.js.indexOf(controller);
-      if (index !== -1) {
-        assert.ok(page.js.indexOf('clock-face') !== -1 && page.js.indexOf('clock-face') < index,
-          page.slug + ': clock-face must load before ' + controller);
-      }
+    const index = page.js.indexOf('contact-clock');
+    if (index !== -1) {
+      assert.ok(page.js.indexOf('clock-face') !== -1 && page.js.indexOf('clock-face') < index,
+        page.slug + ': clock-face must load before contact-clock');
     }
   }
 });

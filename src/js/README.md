@@ -36,9 +36,8 @@ lost capture, including devices with both touch and mouse input.
 ## Contact clocks
 
 `clock-face.js` supplies the read-only `PortfolioClockFace` lexical API. Load it
-before `contact-clock.js` or `contact-time.js`. Controllers retain their own
-timers, motion preferences, audio and winding state. Never load both controllers
-on the same route.
+before `contact-clock.js`, which keeps its own timers, motion preferences, audio
+and winding state.
 
 ## Editing and checking
 

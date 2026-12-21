@@ -34,9 +34,9 @@ Tests and fixtures may repeat markup on purpose; they are not deployed code.
 
 | Family | Actual overlap | Safe next step |
 | --- | --- | --- |
-| Contact clock face | `src/js/clock-face.js` supplies the shared face/time API to both controllers. | Keep winding, pointer ownership, audio, timers and rewind state in the controllers; register the helper before each controller. |
+| Contact clock face | `src/js/clock-face.js` supplies the face/time API to `contact-clock.js`. | Keep winding, pointer ownership, audio, timers and rewind state in the controllers; register the helper before each controller. |
 | Contact identity and time zone | The shared clock face, `contact-actions.js` and `colophon-clock.js` repeat the Vienna zone. `contact-actions.js` also contains the mail destination while page HTML contains visible mail links. | A zone or email change is cross-file today. Compare the visible address, generated mailto target and all time labels; do not assume changing one HTML string updates the scripts. Avoid a generic global utility merely to remove a constant. |
-| Music catalogue | `src/data/music-tracks.json` supplies all four music pages, with explicit artwork variants. | Edit shared records there. Preserve the two gradient-only artwork overrides in `review` and the featured selections authored in each page. |
+| Music catalogue | `src/data/music-tracks.json` supplies the music page, with explicit artwork variants. | Edit shared records there. Preserve the two gradient-only artwork overrides in `review` and the featured selections authored in each page. |
 | Repeated page styling and markup | Review variants and responsive/theme overrides intentionally share selectors and some structure. | Distinguish a repeated rule from an intentional later override. Do not delete a selector because it appears twice, or replace different review bodies with one generic template. |
 
 The follow-up cleanup shares the clock face and music catalogue, removes unused
@@ -62,7 +62,7 @@ not unused, private, safe to delete, or guaranteed absent from every tool output
 
 `tests/architecture.test.cjs` checks that every registered browser script has
 an ownership-table entry, that music dependencies precede their consumers and
-that a route never loads both contact-clock controllers. These are structural
+that the contact clock loads after its shared face. These are structural
 contracts, not a semantic clone detector or a proof that documentation is true.
 
 `tests/site-map-scope.test.cjs` covers root-study discovery, bounded traversal,

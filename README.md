@@ -38,7 +38,7 @@ The current compact showreel thumbnail is a separate output. Rebuild it with
 | Change | Source |
 | --- | --- |
 | Homepage content and project order | `src/pages/index.html` |
-| Opening appearance and showreel controls | `src/css/home-hero.css`, `src/js/home-showreel.js` |
+| Opening player and its frames | `src/css/home-hero.css`, `src/js/home-showreel.js` |
 | Project-card video previews | `src/js/project-previews.js`, `src/assets/previews/` |
 | Homepage sections below the film | `src/css/home.css` |
 | CV text, layout and fonts | `src/cv/cv.html`, `scripts/build-cv.cjs`; see [CV instructions](src/cv/README.md) |

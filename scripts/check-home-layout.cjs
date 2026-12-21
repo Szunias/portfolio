@@ -14,7 +14,6 @@ const root = path.resolve(__dirname, '..');
 const output = path.join(root, 'layout-results');
 const origin = 'http://127.0.0.1:4173';
 const widths = [320, 375, 640, 768, 899, 900, 1024, 1199, 1200, 1440, 1920];
-const chapterSelector = '[data-showreel] .hero-reel__chapters button[data-showreel-cue]';
 const results = [];
 fs.mkdirSync(output, { recursive: true });
 
@@ -107,7 +106,7 @@ async function main() {
       await page.setViewportSize({ width, height: 1000 });
       await page.goto(origin, { waitUntil: 'load' });
       await loadImages(page);
-      await assertTextFits(page, '.hero__editorial, #work, #about, #contact');
+      await assertTextFits(page, '.hero__copy, .hero__now, #work, #about, #contact');
       assert.equal(await page.locator('a.prow--featured').count(), 8);
       const rows = page.locator('.wgrid > li:not([hidden])');
       assert.deepEqual(await rows.evaluateAll(items => items.map(row => row.querySelector('a').getAttribute('href'))),
@@ -174,23 +173,11 @@ async function main() {
       await page.evaluate(() => document.fonts.ready);
       assert.equal(await page.locator('.hero__service a').count(), 0);
       assert.doesNotMatch(await page.locator('#hero-title').innerText(), /\.\s*$/);
-      assert.ok(await page.locator('.hero__work-link').evaluateAll(links =>
-        links.length === 2 && links.every(link => getComputedStyle(link).textDecorationLine === 'none')));
       const project = page.locator('#project-list .track-hushabye a');
       assert.equal(await project.getAttribute('href'), 'hushabye.html');
-      const shortcut = page.locator('.hero__links a[href="#tools"]');
-      await shortcut.focus();
-      await page.keyboard.press('Enter');
-      await page.waitForFunction(() => {
-        const heading = document.getElementById('work-title').getBoundingClientRect();
-        // The URL changes before the hashchange listener applies the filter.
-        return location.hash === '#tools' && document.querySelector('[data-filter="tools"]').getAttribute('aria-pressed') === 'true'
-          && heading.top >= document.querySelector('.site-header').getBoundingClientRect().bottom - 1
-          && heading.bottom < innerHeight;
-      }, null, { timeout: 5000 });
-      assert.equal(await page.locator('.wcard:visible').count(), 3);
-      assert.equal(await page.locator('[data-filter="tools"]').getAttribute('aria-pressed'), 'true');
-      results.push({ check: 'keyboard shortcut to audio tools', width, passed: true });
+      assert.equal(await page.locator('.clip').count(), 7);
+      // The frames may scroll sideways in their own row, never the page.
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       await page.goto(origin + '/#games');
       await page.reload({ waitUntil: 'load' });
       await page.waitForFunction(() => {
@@ -206,44 +193,43 @@ async function main() {
       await page.setViewportSize({ width: 768, height: 900 });
       await page.goto(origin);
       const preview = page.locator('[data-preview-video]');
-      assert.equal(await page.locator('.hero-reel button').count(), 1);
+      assert.equal(await page.locator('.hero__stage button').count(), 1);
       await page.waitForFunction(() => document.querySelector('[data-preview-video]').currentTime > 0);
       assert.equal(await preview.evaluate(v => v.muted), true);
-      assert.deepEqual(await preview.evaluate(v => [v.videoWidth, v.videoHeight]), [1920, 1080]);
-      assert.doesNotMatch(await page.locator('[data-showreel-play]').innerText(), /showreel/i);
       await page.locator('[data-showreel-play]').click();
       assert.equal(await preview.evaluate(v => v.paused), true);
       await page.keyboard.press('Escape');
       const held = await preview.evaluate(v => v.currentTime);
-      await page.waitForFunction(t => document.querySelector('[data-preview-video]').currentTime > t + 0.2, held);
-      results.push({ check: 'one launch button, silent preview resumes after closing the film', width: 768, passed: true });
+      await page.waitForFunction(t => document.querySelector('[data-preview-video]').currentTime !== t, held);
+      results.push({ check: 'silent preview resumes after closing the film', width: 768, passed: true });
       await page.emulateMedia({ reducedMotion: 'reduce' });
       for (const width of [320, 1440]) {
         await page.setViewportSize({ width, height: 720 });
         await page.goto(origin);
         const launch = page.locator('[data-showreel-play]');
-        const chapters = page.locator(chapterSelector);
-        assert.equal(await chapters.count(), 5);
-        assert.equal(await page.locator('[data-showreel-cue]:visible').count(), 0);
-        for (const chapter of await chapters.all()) {
-          const at = Number(await chapter.getAttribute('data-showreel-cue'));
-          await launch.press('Enter');
-          assert.equal(await page.locator(chapterSelector + ':visible').count(), 5);
-          await chapter.focus();
+        await launch.press('Enter');
+        await page.waitForFunction(() => document.querySelector('.hero__film').currentTime > 0);
+        await page.keyboard.press('Escape');
+        assert.equal(await launch.evaluate(el => el === document.activeElement), true);
+        // The YouTube frame needs the network, so its embed is covered by the unit tests.
+        for (const clip of await page.locator('.clip:not([data-yt])').all()) {
+          const at = Number(await clip.getAttribute('data-t'));
+          const href = (await clip.getAttribute('href')).split('#')[0];
+          await clip.focus();
           await page.keyboard.press('Enter');
-          await page.waitForFunction(start => {
+          await page.waitForFunction(({ start, file }) => {
             const film = document.querySelector('.hero__film');
-            return !film.paused && film.readyState >= 2 && film.currentTime >= start - 0.01 && film.currentTime < start + 2;
-          }, at);
-          const current = page.locator(chapterSelector + '[aria-current]:not([aria-current="false"])');
-          assert.equal(await current.count(), 1);
-          assert.equal(Number(await current.getAttribute('data-showreel-cue')), at);
-          assert.equal(await chapter.evaluate(el => el === document.activeElement), true);
+            return film.currentSrc.endsWith(file) && !film.paused && film.readyState >= 2
+              && film.currentTime > start && film.currentTime < start + 5;
+          }, { start: at, file: href });
+          assert.equal(await page.locator('.clip[aria-current]').count(), 1);
+          assert.equal(await clip.getAttribute('aria-current'), 'true');
+          const box = await page.locator('.hero__film').boundingBox();
+          assert.ok(box.y >= 0 && box.y + box.height <= 721, 'The film is in view');
           await page.keyboard.press('Escape');
-          assert.equal(await launch.evaluate(el => el === document.activeElement), true);
-          assert.equal(await page.locator('[data-showreel-cue]:visible').count(), 0);
+          assert.equal(await clip.evaluate(el => el === document.activeElement), true);
           assert.equal(await page.locator('.hero__film').evaluate(el => el.paused), true);
-          results.push({ check: 'reel chapter playback and focus', width, at, passed: true });
+          results.push({ check: 'frame playback and focus', width, href, at, passed: true });
         }
       }
     }
@@ -255,15 +241,9 @@ async function main() {
       assert.ok(bounds.y >= 0 && bounds.y + bounds.height <= height + 1, 'Prologue fits landscape');
       await page.goto(origin);
       await page.locator('[data-showreel-play]').click();
-      const chapters = page.locator(chapterSelector);
-      assert.equal(await chapters.count(), 5);
-      for (const cue of await chapters.all()) {
-        const rect = await cue.boundingBox();
-        assert.ok(rect && rect.width > 0 && rect.height > 0
-          && rect.x >= 0 && rect.x + rect.width <= width + 1
-          && rect.y >= 0 && rect.y + rect.height <= height + 1, 'Chapter fits landscape');
-      }
-      results.push({ check: 'landscape player and chapters', width, passed: true });
+      const film = await page.locator('.hero__film').boundingBox();
+      assert.ok(film.height > 100 && film.y >= 0 && film.y + film.height <= height + 1, 'Film fits landscape');
+      results.push({ check: 'landscape player', width, passed: true });
     }
     for (const route of ['autotrim.html', '404.html']) {
       for (const width of [320, 768, 1440]) {
@@ -317,15 +297,14 @@ async function main() {
     const noJS = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 375, height: 1000 } });
     const fallback = await noJS.newPage();
     await fallback.goto(origin);
-    assert.equal(await fallback.locator('.hero-reel').isVisible(), false);
+    assert.equal(await fallback.locator('.hero__play').isVisible(), false);
     assert.equal(await fallback.locator('.hero__film[controls]').isVisible(), true);
-    assert.equal(await fallback.locator('[data-showreel-cue]:visible').count(), 0);
+    assert.equal(await fallback.locator('.clip:visible').count(), 7);
     assert.equal(await fallback.locator('.wcard a:visible').count(), 19);
     assert.equal(await fallback.locator('.work-filters').isVisible(), false);
     assert.equal(await fallback.locator('.music-cta__link').isVisible(), true);
     assert.equal(await fallback.locator('[data-mail-link]').isVisible(), true);
     assert.equal(await fallback.locator('[data-copy-mail]').isVisible(), false);
-    await fallback.locator('a[href="#tools"]').click();
     assert.equal(await fallback.locator('#tools a').getAttribute('href'), 'autotrim.html');
     results.push({ check: 'no-JavaScript navigation and archive', passed: true });
     assert.deepEqual(errors, [], 'Browser scripts emitted runtime errors');

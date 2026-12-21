@@ -1,5 +1,8 @@
-/* Looping preview, an explicitly opened, separately controlled showreel, and
-   cues that open it at the second a project starts. */
+/* The homepage player: a silent looping cover, one film with sound, and the
+   frames under it. Each a[data-clip] names a recording: a local file in href,
+   or a YouTube id in data-yt, and data-t, the second it starts from. The launch
+   button plays the first clip, and closing the film returns to its cover.
+   Without JavaScript the frames open the recordings themselves. */
 (function () {
   'use strict';
   var scope = document.querySelector('.hero');
@@ -8,12 +11,17 @@
   var preview = scope.querySelector('[data-preview-video]');
   var launch = scope.querySelector('[data-showreel-play]');
   var close = scope.querySelector('[data-showreel-close]');
-  var chapters = scope.querySelector('.hero-reel__chapters');
-  var cues = [].slice.call(scope.querySelectorAll('[data-showreel-cue]'));
+  var clips = [].slice.call(scope.querySelectorAll('[data-clip]'));
+  var nowName = scope.querySelector('[data-now-name]');
+  var nowNote = scope.querySelector('[data-now-note]');
+  var nowLink = scope.querySelector('[data-now-link]');
   var header = document.querySelector('.site-header');
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   if (!video || !preview || !launch) return;
   var playing = false;
+  var loaded = clips[0] ? file(clips[0]) : null;
+  var frame = null;
+  var opener = launch;
   var visible = true;
   var covered = false;
   var connection = navigator.connection;
@@ -36,16 +44,46 @@
       updatePreview();
     });
   }
-  function showChapter() {
-    if (!playing || !chapters) return;
-    var active = cues[0];
-    cues.forEach(function (cue) {
-      if (video.currentTime >= Number(cue.getAttribute('data-showreel-cue'))) active = cue;
+  function file(clip) { return clip.getAttribute('href').split('#')[0]; }
+  function nameOf(clip) { return clip.querySelector('.clip__name').lastChild.textContent.trim(); }
+  // The line under the stage and the marked frame always describe one clip.
+  function describe(clip) {
+    clips.forEach(function (item) {
+      if (item === clip) item.setAttribute('aria-current', 'true');
+      else item.removeAttribute('aria-current');
     });
-    if (active && !active.hasAttribute('aria-current')) {
-      cues.forEach(function (cue) { cue.removeAttribute('aria-current'); });
-      active.setAttribute('aria-current', 'true');
+    if (nowName) nowName.textContent = nameOf(clip);
+    if (nowNote) nowNote.textContent = clip.getAttribute('data-note');
+    if (nowLink) {
+      nowLink.href = clip.getAttribute('data-page');
+      nowLink.textContent = clip.getAttribute('data-page').charAt(0) === '#' ? 'All projects' : 'How I made it';
     }
+  }
+  function removeFrame() {
+    if (frame) frame.remove();
+    frame = null;
+    video.hidden = false;
+  }
+  function load(clip) {
+    var id = clip.getAttribute('data-yt');
+    removeFrame();
+    if (id) {
+      video.pause();
+      video.hidden = true;
+      frame = document.createElement('iframe');
+      frame.src = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&rel=0&start=' + Math.floor(clip.getAttribute('data-t'));
+      frame.title = nameOf(clip) + ', with sound';
+      frame.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+      frame.setAttribute('allow', 'autoplay; encrypted-media; picture-in-picture');
+      frame.setAttribute('allowfullscreen', '');
+      video.parentElement.appendChild(frame);
+      return;
+    }
+    if (loaded === file(clip)) return;
+    loaded = file(clip);
+    video.removeAttribute('poster');
+    video.setAttribute('aria-label', nameOf(clip) + ', with sound');
+    video.src = loaded;
   }
   function revealPlayer() {
     if (playing) return;
@@ -75,7 +113,8 @@
     if (returnFocus) scope.dispatchEvent(new CustomEvent('hero:reveal'));
     video.pause();
     video.controls = false;
-    cues.forEach(function (cue) { cue.removeAttribute('aria-current'); });
+    removeFrame();
+    if (clips[0]) describe(clips[0]);
     scope.classList.remove('is-started','is-playing');
     if (close) close.hidden = true;
     updatePreview();
@@ -84,32 +123,43 @@
       var shift = work.getBoundingClientRect().top - top;
       if (Math.abs(shift) >= 1) window.scrollBy({ top:shift, behavior:'instant' });
     }
-    if (returnFocus) focusVisible(launch);
+    if (returnFocus) focusVisible(opener);
+    opener = launch;
   }
-  // A cue passes the second its project starts at; the launch button passes
-  // nothing and the film carries on from wherever it was left.
   function seek(at) {
     function apply() { try { video.currentTime = at; } catch (error) { /* not seekable yet */ } }
     apply();
     // With preload="none" the file has no timeline before the first play.
     if (video.readyState < 1) video.addEventListener('loadedmetadata', apply, { once:true });
   }
-  function open(at) {
+  // The launch button passes no clip: the first film carries on from where it was left.
+  function open(clip) {
+    var target = clip || clips[0];
+    var resume = !clip && target && loaded === file(target);
+    if (target) { load(target); describe(target); }
     if (!playing) {
+      opener = clip || launch;
       scope.dispatchEvent(new CustomEvent('hero:reveal'));
       revealPlayer();
-      if (close) focusVisible(close);
+      if (close && !clip) focusVisible(close);
+    } else if (clip) {
+      opener = clip;
+      // On a phone held sideways the frames sit below the film.
+      scope.dispatchEvent(new CustomEvent('hero:reveal'));
     }
-    if (typeof at === 'number' && isFinite(at)) seek(at);
-    showChapter();
+    if (frame) return;
+    if (target && !resume) seek(Number(target.getAttribute('data-t')));
     var attempt = video.play();
     if (attempt) attempt.catch(function () { if (playing) video.controls = true; });
   }
   launch.addEventListener('click', function () { open(); });
-  cues.forEach(function (cue) {
-    cue.addEventListener('click', function () { open(parseFloat(cue.getAttribute('data-showreel-cue'))); });
+  clips.forEach(function (clip) {
+    clip.addEventListener('click', function (event) {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      open(clip);
+    });
   });
-  video.addEventListener('timeupdate', showChapter);
   video.addEventListener('play', function () {
     // A queued play event may arrive after Close has already paused the video.
     if (!video.paused) revealPlayer();
