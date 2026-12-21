@@ -172,7 +172,8 @@ project stylesheet sets its accent and builds the media frame.
 For Music, `music-player.js` maps elapsed playback to the tonearm. CSS keeps
 the label stationary and skips the arm travel with reduced motion enabled.
 
-The homepage opens with a player. Its cover, `[data-preview-video]`, silently loops
+The homepage opens with a player: the role beside a loop, stacked below 900 px. A playing
+film takes the whole stage. Its cover, `[data-preview-video]`, silently loops
 `assets/frankenstahl/preview.mp4`. It observes reduced motion, data saving and page
 visibility, and pauses while `.hero__film` plays. The launch button plays the first
 frame. Each `a[data-clip]` under the stage names a recording in `href`, its starting
