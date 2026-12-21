@@ -292,11 +292,12 @@ function renderPartial(name, tokens) {
  */
 function chromeTokens(page) {
   const root = page.layout === 'error' ? '/' : '';
-  const paper = !page.noindex || page.layout === 'error';
+  const isPublic = !page.noindex || page.layout === 'error';
   return {
     ROOT: root,
-    COLOR_SCHEME: paper ? 'light' : 'dark',
-    THEME_COLOR: paper ? '#f5f1e7' : '#101012',
+    COLOR_SCHEME: 'dark',
+    THEME: isPublic ? 'graphite' : 'dark',
+    THEME_COLOR: isPublic ? '#17181a' : '#101012',
     HOME: page.slug === 'index' ? '' : '/',
     CURRENT_MUSIC: page.layout === 'music' ? ' aria-current="page"' : '',
     // Contact shares the generic page shell with review routes; match the slug.
@@ -393,7 +394,7 @@ function buildPage(page) {
   // OG/CSS/SCHEMA placeholders, the accessibility passes) sees one document
   // rather than a layout with holes in it.
   const tokens = chromeTokens(page);
-  let html = read(layoutPath).replace('{{COLOR_SCHEME}}', tokens.COLOR_SCHEME);
+  let html = read(layoutPath).replace('{{THEME}}', tokens.THEME);
   for (const [marker, partial] of CHROME_PARTIALS) {
     const occurrences = html.split(marker).length - 1;
     if (occurrences !== 1) {

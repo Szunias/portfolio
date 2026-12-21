@@ -72,7 +72,7 @@ The files in the page's `css` array follow in exactly that order.
   porthole, Mówik's key, the Pause & Deserve pause sign); other pictures get no
   decorative frame. A page opts in with `feature` in its `css` list (after
   `portfolio`) and `class="ft <slug>"` on its article; its own stylesheet then
-  sets only the `--ft-*` palette on `:root` and its motif. The accent colours
+  sets only `--ft-accent` on `:root` and its motif. The accent colours
   play marks, timestamps and data, not buttons. The block list and tokens are
   documented at the top of the file.
 - Every other project page also owns a stylesheet named after its slug
@@ -95,7 +95,7 @@ an intermediate width and desktop, including long titles and player controls.
 | File under `src/js/` | Responsibility |
 | --- | --- |
 | `home-showreel.js` | Homepage player: silent cover loop, launch button, frame selection, local or YouTube playback, close and focus restoration. |
-| `home-transition.js` | Scroll-driven hero exit, whole-wave transforms and showreel coverage state. |
+| `home-transition.js` | Dims the opening's picture as it scrolls away and tells the player when it has left. |
 | `image-viewer.js` | Original-image dialog, zoom and focus restoration on project screenshots; inside a `[data-image-group]` (the HUSHABYE house gallery) it adds Previous/Next buttons and the arrow keys, wrapping at the ends. |
 | `project-previews.js` | Selected projects, full list, shareable category links and lazy, silent previews on hover or keyboard focus. |
 | `copy-email.js` | Copies the visible address on the homepage and contact pages and marks the clicked button and the status with `data-copy-state` for 4 s. |
@@ -164,10 +164,11 @@ metadata; selection, filtering and event handlers stay in the player. Keep this
 order in `site.config.cjs`; the interaction tests execute each configured bundle.
 See [browser maintenance notes](../src/js/README.md) for state and async boundaries.
 
-The public pages and 404 use the light palette in `_tokens.css`. `chromeTokens` in `build.cjs`
-sets the layout theme, browser colour scheme and theme colour together.
+The public pages and 404 use the graphite palette in `_tokens.css` (`data-theme="graphite"`).
+`chromeTokens` in `build.cjs` sets the layout theme, browser colour scheme and theme colour together.
+Project pages take the same background and ink from `feature.css`.
 `feature.css` owns the shared print layout for the title and media. Each
-project stylesheet sets its ink and accent and builds the media frame.
+project stylesheet sets its accent and builds the media frame.
 For Music, `music-player.js` maps elapsed playback to the tonearm. CSS keeps
 the label stationary and skips the arm travel with reduced motion enabled.
 
@@ -182,11 +183,9 @@ the first frame must describe the same film. The showreel is the second frame. I
 `?v=` is the start of the file's SHA-256. Closing returns to the cover and focuses
 the control that opened the film.
 
-Every control of the cover sits inside `.hero__base`, which `home-transition.js`
-makes inert while the work section covers it. `home-transition.js` changes only whole-layer
-transforms and hero opacity as projects cover the opening. It has no continuous
-drawing loop. Reduced motion uses normal document flow without the transforms.
-Coverage changes pause the thumbnail or close a completely covered full player.
+The opening scrolls away with the page. `home-transition.js` only dims its picture
+on the way out, not with reduced motion, and tells the player when the opening has
+left the screen, which pauses the thumbnail loop or closes the full player.
 
 The music analyser sits next to Play and reads the
 existing audio element. It draws only during playback while the bridge or the

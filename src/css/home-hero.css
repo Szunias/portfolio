@@ -4,23 +4,13 @@
 .home-scene {
   position: relative;
   isolation: isolate;
-  background: #000;
+  background: var(--c-bg-1);
 }
 .home-scene__opening { position: relative; z-index: 0; }
 .home-scene .panel { position: relative; z-index: 2; background: var(--c-bg-1); }
-/* The panel supplies its own heading space and should cover the whole opening. */
+/* The panel supplies its own heading space. */
 .work-anchor { position: absolute; top: 0; left: 0; }
 .home-scene :is(#work, .work-anchor) { scroll-margin-top: calc(var(--site-header-height) - var(--anchor-offset)); }
-/* Two composited layers; the work section covers the complete opening. */
-@media (prefers-reduced-motion: no-preference) {
-  .home-scene.has-cinematic-transition .home-scene__opening {
-    position: sticky;
-    top: var(--hero-pin-top, var(--site-header-height));
-  }
-  .home-scene.has-cinematic-transition .hero {
-    will-change: transform, opacity;
-  }
-}
 /* One typeface on the homepage. The shared header and footer keep theirs. */
 .home-page main {
   --f-display: var(--f-print);
@@ -29,21 +19,10 @@
   --body: var(--f-print);
   font-family: var(--f-print);
 }
-/* The bar continues the player. Only its colour tokens change here. */
-.home-page .site-header {
-  --c-glass: #000;
-  --header-scrolled: #000;
-  --c-bg-1: #000;
-  --c-line: transparent;
-  --c-ink: #fff;
-  --c-ink-2: #d6d6d6;
-  --c-accent: #fff;
-}
-
 .hero {
   position: relative;
   isolation: isolate;
-  background: #000;
+  background: var(--c-bg-1);
   color: #fff;
 }
 .hero__base {
@@ -71,7 +50,7 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(transparent 35%, #000c);
+  background: linear-gradient(transparent 35%, #0f1011d9);
 }
 .hero__copy {
   position: absolute;
@@ -183,7 +162,7 @@
   .hero__copy { bottom: 92px; max-width: none; }
   .hero__play { right: auto; left: var(--page-gutter); }
   .hero__statement { font-size: clamp(36px, 10.4vw, 72px); }
-  .hero__preview::after { background: linear-gradient(transparent 12%, #000d 78%); }
+  .hero__preview::after { background: linear-gradient(transparent 12%, #0f1011e6 78%); }
   .hero__now { flex-wrap: wrap; padding-block: 14px 6px; }
   .hero__now p { flex-basis: 100%; }
   /* The next frame shows at the edge, so the row reads as scrollable. */
