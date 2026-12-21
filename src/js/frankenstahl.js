@@ -65,9 +65,7 @@
     const cue = cues[index];
     if (resized || index !== current) {
       current = index;
-      const trackNumber = document.createElement('span');
-      trackNumber.textContent = 'Track ' + cue.trackId;
-      find('.reaper-track').replaceChildren(walkthrough === 'music' ? 'Music' : 'Sound effects', ' ', trackNumber);
+      find('.reaper-track').textContent = (walkthrough === 'music' ? 'Music' : 'Effects') + ' track ' + cue.trackId;
       menu.parentElement.querySelector('.reaper-title').textContent = cue.title;
       find('.reaper-detail').textContent = cue.detail;
       menu.selectedIndex = index;
