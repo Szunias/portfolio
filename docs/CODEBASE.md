@@ -63,13 +63,18 @@ The files in the page's `css` array follow in exactly that order.
   plays. It also sets the homepage to one typeface and the shared header to black.
   Homepage order is `home`, `portfolio`, `home-hero`.
 - `cine.css` styles the public project pages.
-- `feature.css` is the opt-in long-form project layout (Not Today, Darling! first):
-  a full-bleed hero loop that becomes the player, poster-scale section heads,
-  pull-out lines, a 12-column grid whose media can bleed off either edge, and
-  tinted bands. A page opts in with `feature` in its `css` list (after
+- `feature.css` is the shared project layout: a title beside a large picture that
+  becomes the player, one heading and button style in Archivo, body text in
+  Inter, and a 12-column grid whose media can bleed off either edge. Sections
+  sit on the plain page, without tinted bands. Below 900 px the title comes
+  before the picture. Add `ft-hero--object` when the picture is an object from
+  the project (HUSHABYE's monitor, the Shadow Frames print, the Dark Side
+  porthole, Mówik's key, the Pause & Deserve pause sign); other pictures get no
+  decorative frame. A page opts in with `feature` in its `css` list (after
   `portfolio`) and `class="ft <slug>"` on its article; its own stylesheet then
-  sets only the `--ft-*` palette on `:root` and its motif. The block list and
-  tokens are documented at the top of the file.
+  sets only the `--ft-*` palette on `:root` and its motif. The accent colours
+  play marks, timestamps and data, not buttons. The block list and tokens are
+  documented at the top of the file.
 - Every other project page also owns a stylesheet named after its slug
   (`shadowframes.css`, `ray.css` and so on). It holds that page's motif and
   overrides colour tokens for that page only; `cine.css` and `portfolio.css`
@@ -114,7 +119,7 @@ an intermediate width and desktop, including long titles and player controls.
 | `transientica.js` | Transientica: a button that jumps the 2025 prototype video straight to its live-demo timestamp. |
 | `mowik.js` | Mówik: the cue table, which plays each built-in sound cue. |
 | `ai-audio-research.js` | AI Audio Research: the sample table's play buttons, one sample at a time. |
-| `sounddesign.js` | Three sound redesigns: the second stage (Baldur's Gate 3) turns into its clip in place, and only one clip plays at a time. |
+| `sounddesign.js` | Two sound redesigns: the second stage (Baldur's Gate 3) turns into its clip in place, and only one clip plays at a time. |
 | `ifmc.js` | Drives both IFMC score reels (play/pause, scrub, cues against a pre-measured loudness trace) and keeps the reels, the hero film (feature.js) and the second film (video-facade.js) from playing together. |
 | `hushabye.js` | HUSHABYE: the CAM 1-6 switcher in the monitor section. Turns the no-JS grid of six camera views into one view chosen with six `aria-pressed` buttons (arrow keys move between them) and announces the camera through a polite live region. |
 | `richter.js` | Richter: the main-theme player, which keeps the theme and the film from playing at once. |

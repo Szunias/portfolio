@@ -16,7 +16,7 @@
     </div>
   </header>
 
-  <section class="ft-sec ft-band ft-band--alt" aria-labelledby="ar-listen-title">
+  <section class="ft-sec" aria-labelledby="ar-listen-title">
     <h2 class="ft-head" id="ar-listen-title">Four ways to make the same sound</h2>
     <p class="ft-cap">Start at low volume. These examples vary in level and length, and the MMAudio clips don’t identify the model size. For the thesis ratings below, I matched levels and tested both sizes separately.</p>
     <div role="status" aria-live="polite" data-ar-status></div>
@@ -83,8 +83,9 @@
 
   <section class="ft-sec" aria-labelledby="ar-run-title">
     <h2 class="ft-head" id="ar-run-title">From the forest to the chapel</h2>
+    <p class="ft-body">This run uses the ElevenLabs API. The server log shows each request and its generation time.</p>
     <ol class="ft-chapters ar-chapters">
-      <li><a class="ft-cue" href="UnrealEngineDemo.mp4" data-ft-play data-t="0"><b><span class="sr-only">Play from </span>0:00</b> <span>Footsteps</span></a><p>An AnimNotify in the running animation requests each footstep with the prompt &ldquo;footstep crushing soft grass&rdquo;. Only the first step on a surface waits for the model. A physics event triggers the landing sound.</p></li>
+      <li><a class="ft-cue" href="UnrealEngineDemo.mp4" data-ft-play data-t="0"><b><span class="sr-only">Play from </span>0:00</b> <span>Footsteps</span></a><p>An AnimNotify in the running animation requests a footstep for the current surface, such as &ldquo;footstep on hard stone floor&rdquo; or &ldquo;footstep crushing soft grass&rdquo;. Only the first step on a surface waits for the model. A physics event triggers the landing sound.</p></li>
       <li><a class="ft-cue" href="UnrealEngineDemo.mp4#t=12" data-ft-play data-t="12"><b><span class="sr-only">Play from </span>0:12</b> <span>Forest ambience</span></a><p>When the player enters the forest trigger volume, Unreal requests the ambience. The crossfade gives the model a few seconds to generate it.</p></li>
       <li><a class="ft-cue" href="UnrealEngineDemo.mp4#t=20" data-ft-play data-t="20"><b><span class="sr-only">Play from </span>0:20</b> <span>The chapel door</span></a><p>Unreal requests the opening and closing sounds as the player approaches. Both requests appear in the server log before the player reaches the door.</p></li>
       <li><a class="ft-cue" href="UnrealEngineDemo.mp4#t=28" data-ft-play data-t="28"><b><span class="sr-only">Play from </span>0:28</b> <span>Inside the chapel</span></a><p>I used the prompt &ldquo;dark castle ambience&rdquo; for the chapel interior.</p></li>
@@ -145,9 +146,9 @@
         <figcaption class="ft-cap">The player is still on the path, and the server log already lists request&nbsp;6, &ldquo;wooden door creaking open&rdquo;.</figcaption>
       </figure>
       <div class="ft-body">
-        <p>AudioGen took 3.2&nbsp;seconds to deliver a 3-second ambience preview on the first request. The same sound took 120&nbsp;ms to play from the cache. When I generated it before the player reached the zone, the delay fell below 20&nbsp;ms. If the sound is still loading when the player arrives, Unreal plays a procedural sound.</p>
+        <p>AudioGen took 3.2&nbsp;seconds to deliver a 3-second ambience preview on the first request. The same sound took 120&nbsp;ms to play from the cache. When I generated it before the player reached the zone, the delay fell below 20&nbsp;ms.</p>
         <p>My C++ WebSocket client sends text prompts to a Python server running AudioGen, MMAudio or the ElevenLabs API. The PCM audio arrives on a network thread. I use Unreal’s task graph to create the <code>USoundWave</code> on the game thread.</p>
-        <p>The server uses a <span class="ar-nw">SHA-256</span> hash of the prompt, model, length and sample rate as the cache key. It keeps up to 500&nbsp;MB in RAM and the rest on disk. Unreal varies the pitch by up to 2&nbsp;semitones and the level by up to 3&nbsp;dB on playback. It also applies a low-pass filter for occlusion and the reverb for the current zone.</p>
+        <p>The server uses a <span class="ar-nw">SHA-256</span> hash of the prompt, model, length and sample rate as the cache key. It keeps up to 500&nbsp;MB in RAM, with a copy on disk. Unreal varies the pitch by up to 2&nbsp;semitones and the level by up to 3&nbsp;dB on playback. It also applies a low-pass filter for occlusion and the reverb for the current zone.</p>
       </div>
     </div>
 
@@ -159,11 +160,11 @@
           <li>Retry once with a new seed</li>
           <li>Try another model</li>
           <li>Play a procedural sound</li>
+          <li>Skip the sound and log it</li>
         </ol>
       </div>
       <div class="ft-body">
         <p>Unreal already used 4 to 5&nbsp;GB of the laptop&rsquo;s GPU memory. To fit the local models in the remaining space, I made the server load and unload them on demand. The game can play a cached or procedural sound while a model loads.</p>
-        <p>I couldn’t run TangoFlux because the stable release of PyTorch 2.4 had no prebuilt kernels for the laptop&rsquo;s Blackwell GPU (sm_120).</p>
       </div>
     </div>
   </section>

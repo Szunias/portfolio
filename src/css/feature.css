@@ -8,8 +8,6 @@
 
    The page's own stylesheet sets only the palette, on :root:
      --ft-bg        page background
-     --ft-band      first tinted band (.ft-band)
-     --ft-band-2    second tinted band (.ft-band--alt)
      --ft-ink       body text and the deck
      --ft-ink-2     secondary text
      --ft-ink-3     captions and facts
@@ -38,14 +36,11 @@
      .ft-cap, .ft-links
                      a short caption; a row of links to captures
      .ft-toggle      the pause button of a silent loop (poster-loop.js)
-     .ft-band        a section on a tinted background (--alt: the second tint)
    The close is the shared nav.cine-close, set on the same text edge.
    ========================================================= */
 
 :root {
   --ft-bg: #101012;
-  --ft-band: #17171a;
-  --ft-band-2: #1c1c20;
   --ft-ink: #f1f0eb;
   --ft-ink-2: #d2d2ce;
   --ft-ink-3: #acb1b4;
@@ -85,6 +80,8 @@ body:has(.ft)::before { background: none; }
   --ft-col: calc((var(--page-max) - 11 * var(--ft-gap)) / 12);
   --ft-space: clamp(56px, 6vw, 96px);
   --ft-rule: color-mix(in srgb, var(--ft-ink) 18%, transparent);
+  /* Titles, headings and buttons share one face; running text stays in Inter. */
+  --f-display: var(--f-print);
   display: block;
   color: var(--ft-ink);
   font-family: var(--f-body);
@@ -120,14 +117,6 @@ body:has(.ft)::before { background: none; }
 }
 .ft-sec > * { grid-column: content; min-width: 0; margin: 0; }
 
-.ft-band {
-  margin-top: var(--ft-space);
-  padding-bottom: var(--ft-space);
-  background: var(--ft-band);
-}
-.ft-band--alt { background: var(--ft-band-2); }
-.ft-hero + .ft-band { margin-top: 0; padding-top: clamp(40px, 4.4vw, 64px); }
-
 .ft-details > summary {
   width: fit-content;
   min-height: 44px;
@@ -143,8 +132,9 @@ body:has(.ft)::before { background: none; }
 .ft-head {
   grid-column: content-start / c 11;
   color: var(--ft-head);
-  font: 500 clamp(28px, 3.5vw, 54px)/1.1 var(--f-display);
-  letter-spacing: -.04em;
+  font: 600 clamp(30px, 3.2vw, 52px)/1.05 var(--f-display);
+  font-stretch: 86%;
+  letter-spacing: -.025em;
   text-wrap: balance;
 }
 /* A heading right after the opening facts starts a new part of the band, as far
@@ -154,7 +144,7 @@ body:has(.ft)::before { background: none; }
   grid-column: content-start / c 8;
   color: var(--ft-ink);
   font: 500 clamp(20px, 1.9vw, 28px)/1.3 var(--f-display);
-  letter-spacing: -.022em;
+  letter-spacing: -.015em;
   text-wrap: pretty;
 }
 .ft-facts {
@@ -213,6 +203,9 @@ body:has(.ft)::before { background: none; }
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
+/* In a sentence the cue is a word, so the full stop after it stays on its line. */
+.ft p > a.ft-cue { display: inline; }
+.ft p > a.ft-cue::before { display: inline-block; margin-right: .4em; }
 .ft-cue::before,
 .ft-watch::before {
   content: "";
@@ -297,7 +290,7 @@ body:has(.ft)::before { background: none; }
   display: grid;
   grid-template-columns: subgrid;
   row-gap: 24px;
-  align-items: end;
+  align-items: start;
 }
 .ft-row > * { min-width: 0; margin: 0; }
 .ft-row > .ft-body p:not(.ft-pull) { font-size: 17.5px; }
@@ -318,14 +311,13 @@ body:has(.ft)::before { background: none; }
   min-height: 36px;
   padding: 0 12px;
   border: 1px solid #b1aea8;
-  border-radius: 36px;
   background: #1c1b19;
   color: #fffaf0;
   font: 500 13px/1 var(--f-body);
   cursor: pointer;
   transition: border-color var(--dur) var(--ease);
 }
-/* The pill stays 36px tall; this invisible margin makes the target 44px. */
+/* The button stays 36px tall; this invisible margin makes the target 44px. */
 .ft-toggle::after { content: ""; position: absolute; inset: -5px 0; }
 .ft-toggle:hover { border-color: #fffaf0; }
 .ft .ft-toggle:focus-visible { outline-color: #fffaf0; box-shadow: 0 0 0 6px #1c1b19; }
@@ -338,7 +330,6 @@ body:has(.ft)::before { background: none; }
   isolation: isolate;
   background: var(--ft-fade);
 }
-.ft-hero:has(+ .ft-band) { --ft-fade: var(--ft-band); }
 .ft-hero__stage {
   position: relative;
   height: clamp(460px, calc(82svh - var(--site-header-height)), 52vw);
@@ -405,10 +396,9 @@ body:has(.ft)::before { background: none; }
   gap: 12px;
   min-height: 52px;
   padding: 0 24px 0 20px;
-  border-radius: 48px;
-  background: var(--ft-accent);
-  color: var(--ft-accent-ink);
-  font: 600 17px/1 var(--f-display);
+  background: var(--ft-ink);
+  color: var(--ft-bg);
+  font: 650 17px/1 var(--f-display);
   letter-spacing: 0;
   text-decoration: none;
   transition: opacity var(--dur) var(--ease);
@@ -460,7 +450,6 @@ body:has(.ft)::before { background: none; }
   letter-spacing: -.025em;
 }
 .ft > .cine-close .cine-close__next:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .16em; }
-.ft-band + .cine-close { margin-top: 0; border-top: 0; }
 
 /* ---------- Medium: media still runs off one edge, text goes under it ---------- */
 @media (max-width: 1099px) {
@@ -543,11 +532,19 @@ body:has(.ft)::before { background: none; }
 .ft-hero--print { background: var(--ft-bg); }
 .ft-hero--print:not(.is-film) {
   display: grid;
+  grid-template-columns: minmax(0, 34fr) minmax(0, 62fr);
+  gap: 4%;
+  align-items: end;
+  margin-inline: max(var(--page-gutter), calc((100% - var(--page-max)) / 2));
+  padding-block: clamp(28px, 2.8vw, 44px) 0;
+}
+/* The picture is an object from the project (a monitor, a print, a porthole):
+   it keeps air around it and stands level with the title. */
+.ft-hero--object:not(.is-film) {
   grid-template-columns: minmax(0, 40fr) minmax(0, 55fr);
   gap: 5%;
   align-items: center;
-  margin-inline: max(var(--page-gutter), calc((100% - var(--page-max)) / 2));
-  padding-block: clamp(52px, 6vw, 94px);
+  padding-block: clamp(40px, 4.4vw, 72px) 0;
 }
 :where(.ft-hero--print:not(.is-film)) .ft-hero__stage {
   grid-area: 1 / 2;
@@ -577,12 +574,12 @@ body:has(.ft)::before { background: none; }
   .ft-hero--print:not(.is-film) {
     grid-template-columns: minmax(0, 1fr);
     gap: clamp(26px, 5vw, 40px);
-    padding-block: clamp(30px, 5vw, 44px);
+    padding-block: clamp(26px, 4vw, 40px) 0;
   }
-  :where(.ft-hero--print:not(.is-film)) .ft-hero__stage { grid-area: 1 / 1; }
-  :where(.ft-hero--print:not(.is-film)) .ft-hero__text { grid-area: 2 / 1; }
-  .ft-hero--print .ft-hero__text { align-items: center; text-align: center; }
-  .ft-hero--print .ft-hero__acts { justify-content: center; }
+  /* The name comes before the picture on a narrow screen. */
+  :where(.ft-hero--print:not(.is-film)) .ft-hero__text { grid-area: 1 / 1; }
+  :where(.ft-hero--print:not(.is-film)) .ft-hero__stage { grid-area: 2 / 1; }
+  .ft-hero--print .ft-hero__acts { width: 100%; }
   .ft-hero--print h1 { font-size: clamp(44px, 13vw, 82px); margin-bottom: 18px; }
-  .ft-hero--print .ft-hero__who { margin-bottom: 20px; text-wrap: balance; }
+  .ft-hero--print .ft-hero__who { margin-bottom: 20px; }
 }

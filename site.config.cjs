@@ -430,7 +430,7 @@ module.exports = {
       css: ['cine', 'portfolio', 'feature', 'sounddesign'],
       js: ['prefetch', 'colophon-clock', 'poster-loop', 'cine', 'sounddesign', 'feature', 'page-motion'],
       title: 'Two Sound Redesigns | God of War and Baldur’s Gate 3',
-      description: 'Practice redesigns by Igor Szuniewicz: the audio of a God of War fight and three Baldur’s Gate 3 spells, rebuilt from his own recordings, Foley and synthesis.',
+      description: 'Practice redesigns by Igor Szuniewicz: the audio of a God of War fight and two Baldur’s Gate 3 spells, rebuilt from his own recordings, Foley and synthesis.',
       canonical: `${SITE}/sounddesign.html`,
       ogImage: `${SITE}/old/public/assets/images/projects-sounddesign/frames/bg3-spells-tc0224-1280.webp`,
       ogImageAlt: 'Ice Storm spell landing in the Baldur’s Gate 3 clip that Igor Szuniewicz redesigned',
