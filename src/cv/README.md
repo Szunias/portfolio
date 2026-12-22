@@ -40,7 +40,7 @@ Assets:
   older XR Labs still, and a 300 px grayscale crop of `portrait.png`.
 - The first two project rows reference the original site images directly,
   `src/assets/frankenstahl/poster-small.webp` and
-  `src/assets/dark-side-approaching/airlock-card-640.webp`.
+  `src/assets/tailwater/b02-640.webp`.
 - `portrait.png` and `portfolio-qr.png` were extracted unchanged from the earlier
   public CV. The QR links to the portfolio.
 

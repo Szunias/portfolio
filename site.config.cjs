@@ -211,7 +211,7 @@ module.exports = {
       ogImageHeight: 630,
       ogImageType: 'image/jpeg',
     },
-    // Not listed on the homepage. The CV and earlier links still open this page.
+    // Not listed on the homepage. Older copies of the CV and earlier links still open this page.
     {
       slug: 'dark-side-approaching',
       layout: 'project',
