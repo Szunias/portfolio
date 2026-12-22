@@ -110,7 +110,7 @@ async function main() {
       assert.equal(await page.locator('a.prow--featured').count(), 8);
       const rows = page.locator('.wgrid > li:not([hidden])');
       assert.deepEqual(await rows.evaluateAll(items => items.map(row => row.querySelector('a').getAttribute('href'))),
-        ['dark-side-approaching.html', 'hushabye.html', 'frankenstahl.html', 'autotrim.html', 'shadowframes.html', 'ai-audio-research.html']);
+        ['tailwater.html', 'hushabye.html', 'frankenstahl.html', 'autotrim.html', 'shadowframes.html', 'ai-audio-research.html']);
       const more = page.locator('.work-more');
       assert.equal(await more.getAttribute('aria-expanded'), 'false');
       await more.press('Enter');
@@ -123,7 +123,7 @@ async function main() {
       assert.equal(await rows.count(), 6);
       assert.equal(await page.locator('[data-filter=work]').evaluate(button => button === document.activeElement), true);
       assert.equal(await page.getByRole('link', { name: 'Frankenstahl Animation Workshop 2026', exact: true }).isVisible(), true);
-      assert.equal(await page.getByRole('link', { name: 'Dark Side Approaching Horror game', exact: true }).isVisible(), true);
+      assert.equal(await page.getByRole('link', { name: 'Tailwater Horror game', exact: true }).isVisible(), true);
       assert.equal(await page.locator('.work-stage').isVisible(), width >= 900);
       for (const [kind, size] of [['games', 10], ['film', 6], ['tools', 3], ['work', 6]]) {
         const button = page.locator('[data-filter="' + kind + '"]');
@@ -235,10 +235,10 @@ async function main() {
     }
     for (const [width, height] of [[568, 320], [900, 520], [960, 540]]) {
       await page.setViewportSize({ width, height });
-      await page.goto(origin + '/dark-side-approaching.html');
-      await page.locator('.dsa .ft-watch').click();
-      const bounds = await page.locator('#dsa-prologue video').boundingBox();
-      assert.ok(bounds.y >= 0 && bounds.y + bounds.height <= height + 1, 'Prologue fits landscape');
+      await page.goto(origin + '/tailwater.html');
+      await page.locator('.tw .ft-watch').click();
+      const bounds = await page.locator('#tw-walk video').boundingBox();
+      assert.ok(bounds.y >= 0 && bounds.y + bounds.height <= height + 1, 'Walk fits landscape');
       await page.goto(origin);
       await page.locator('[data-showreel-play]').click();
       const film = await page.locator('.hero__film').boundingBox();
@@ -262,7 +262,7 @@ async function main() {
     const interactive = await browser.newPage({ viewport: { width: 1440, height: 900 } });
     interactive.setDefaultTimeout(8000);
     await interactive.goto(origin + '/#work');
-    for (const [kind, name] of [['games','Dark Side Approaching'], ['film','Frankenstahl'], ['tools','AutoTrim Exporter']]) {
+    for (const [kind, name] of [['games','Tailwater'], ['film','Frankenstahl'], ['tools','AutoTrim Exporter']]) {
       await interactive.locator('[data-filter="' + kind + '"]').click();
       assert.equal(await interactive.locator('.stage-title').textContent(), name);
       await interactive.locator('.work-browser').evaluate(el => Promise.all(el.getAnimations().map(anim => anim.finished)));
@@ -291,7 +291,7 @@ async function main() {
     assert.equal(await touch.locator('.wcard:visible').count(), 19);
     await touch.locator('[data-filter="games"]').tap();
     await touch.locator('.wcard:visible a').first().tap();
-    await touch.waitForURL('**/dark-side-approaching.html', { timeout: 8000 });
+    await touch.waitForURL('**/tailwater.html', { timeout: 8000 });
     await touch.close();
     results.push({ check: 'touch filter and single tap to project', passed: true });
     const noJS = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 375, height: 1000 } });

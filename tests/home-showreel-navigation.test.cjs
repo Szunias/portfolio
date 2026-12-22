@@ -116,7 +116,7 @@ const rows = [...page.matchAll(/<li class="wcard [^"]+" data-kind="(\w+)"[^>]*>(
   .map(([, group, body]) => ({ group, body, slug: body.match(/href="([a-z0-9-]+)\.html"/)[1] }));
 
 test('the first three projects lead the portfolio and the complete Next sequence', () => {
-  assert.deepEqual(rows.slice(0, 3).map(row => row.slug), ['dark-side-approaching', 'hushabye', 'frankenstahl']);
+  assert.deepEqual(rows.slice(0, 3).map(row => row.slug), ['tailwater', 'hushabye', 'frankenstahl']);
   assert.equal(new Set(rows.map(row => row.slug)).size, 19);
   rows.forEach(({slug}, i) => {
     const source = fs.readFileSync(path.join(__dirname, '../src/pages', slug + '.html'), 'utf8');

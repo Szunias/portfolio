@@ -108,7 +108,8 @@ an intermediate width and desktop, including long titles and player controls.
 | `contact-clock.js` | Windable contact clock: daylight face, crown, caption (with the visitor's own clock), hold after release, ratchet click and interaction state. |
 | `colophon-clock.js` | Time display in the shared footer. |
 | `cine.js` | One-shot reveals for `[data-reveal]` (no page uses them at present). |
-| `src/assets/dark-side-approaching/prologue.mp4` | Local prologue with a synchronised effects mix. It ends as the bedside monitors come into view. The project page uses `local-video.js` and also links to YouTube. |
+| `src/assets/tailwater/walk.mp4` | Tailwater walk with the sound captured from Wwise, played at 32 fps to match it. The project page uses `local-video.js`; the homepage player opens the same file. |
+| `src/assets/dark-side-approaching/prologue.mp4` | Local prologue with a synchronised effects mix. It ends as the bedside monitors come into view. Its project page is unlisted (`noindex`) and kept for links from the CV. It uses `local-video.js` and also links to YouTube. |
 | `local-video.js` | Local-video enhancement on configured project pages. |
 | `video-facade.js` | Click-to-load YouTube embeds on the pages that configure it: the poster button is replaced by the player (`autoplay=1&rel=0&enablejsapi=1`), so a page script can pause it through postMessage. |
 | `poster-loop.js` | Silent gameplay loops (`video[data-poster-loop]`): load once on screen, play while half visible, never under reduced motion, data saving or a hidden tab. Inside a YouTube facade's poster the facade click removes them; on feature pages a `button[data-loop-toggle]` (its `aria-controls` names the loop) pauses and resumes one and is hidden while loops may not run. |

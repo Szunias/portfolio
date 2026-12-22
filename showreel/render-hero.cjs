@@ -5,11 +5,11 @@ const os = require('node:os');
 const path = require('node:path');
 
 function renderHero(root, output) {
-  const prologue = 'src/assets/dark-side-approaching/prologue.mp4';
+  const walk = 'src/assets/tailwater/walk.mp4';
   const montage = 'src/assets/hero-motion.mp4';
   const shots = [
-    [prologue, 8.04],
-    [prologue, 40.85],
+    [walk, 7.6],
+    [walk, 27.4],
     ['src/assets/frankenstahl/frankenstahl.mp4', 20.5],
     [montage, 5.3],  // Shadow Frames
     [montage, 9.85], // Akantilado
@@ -32,7 +32,7 @@ function renderHero(root, output) {
   try {
     run([...picture, '-pass', '1', '-f', 'null', '-']);
     run([...picture, '-pass', '2', '-movflags', '+faststart', loop]);
-    run(['-ss', String(shots[0][1]), '-i', prologue, '-frames:v', '1', '-c:v', 'libwebp', '-quality', '90', poster]);
+    run(['-ss', String(shots[0][1]), '-i', walk, '-frames:v', '1', '-c:v', 'libwebp', '-quality', '90', poster]);
   } finally {
     fs.rmSync(scratch, { recursive: true, force: true });
   }

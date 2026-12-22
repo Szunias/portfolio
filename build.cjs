@@ -614,7 +614,7 @@ function validateConfig(cfg) {
     }
   }
   const projectSlugs = cfg.pages
-    .filter(page => page.layout === 'project')
+    .filter(page => page.layout === 'project' && !page.noindex)
     .map(page => page.slug);
   const projectSlugSet = new Set(projectSlugs);
   const homeSource = read(path.join(SRC, 'pages', 'index.html'));

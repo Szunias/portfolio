@@ -1,0 +1,55 @@
+/* The amber of the B-02 door rim. */
+:root {
+  --ft-accent: #e09a45;
+}
+
+/* Keep the whole picture and its controls in view after the jump. */
+.tw-film {
+  width: min(100%, 1280px, (100svh - var(--anchor-offset, 100px) - 8px) * 16 / 9);
+  justify-self: start;
+}
+.tw-film video { background: #080808; object-fit: contain; }
+
+/* Each bar is the decay time, drawn to one scale. The hall is the full width. */
+.tw-rooms {
+  grid-column: content-start / c 9;
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.tw-rooms caption {
+  padding-bottom: 12px;
+  color: var(--ft-ink-3);
+  font-size: 15px;
+  text-align: left;
+}
+.tw-rooms thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.tw-rooms tbody tr { border-top: 1px solid var(--ft-rule); }
+.tw-rooms tbody th,
+.tw-rooms td { padding: 11px 0; font-weight: 400; vertical-align: middle; }
+.tw-rooms tbody th { width: 11em; padding-right: 16px; color: var(--ft-ink); text-align: left; }
+.tw-rooms td { color: var(--ft-ink-2); white-space: nowrap; }
+.tw-rooms td::before {
+  content: "";
+  display: inline-block;
+  width: calc((100% - 5em) * var(--s) / 4.28);
+  height: 6px;
+  margin-right: 12px;
+  background: var(--ft-accent);
+  vertical-align: middle;
+}
+
+.tw-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px var(--ft-gap);
+}
+.tw-credits .ft-body p { color: var(--ft-ink-2); }
+
+@media (max-width: 1099px) {
+  .tw-rooms { grid-column: content; }
+}
+@media (max-width: 699px) {
+  .tw-pair { grid-template-columns: minmax(0, 1fr); }
+  .tw-rooms tbody th { width: 8.6em; padding-right: 10px; }
+}

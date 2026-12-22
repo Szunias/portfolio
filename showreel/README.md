@@ -55,22 +55,31 @@ It is minutes 2:43-3:45 of Igor's own 1920x1080 60 fps capture from
 reel needs real gameplay and its real mix. Re-cut it from the original capture
 rather than expecting `showreel:sources` to restore it.
 
-The second local source is the Dark Side Approaching evacuation. Use the
-Pods capture from game revision 13383841. Both shots end before Medical. From the portfolio root, set `$take` to the game's `Saved/WardPass` folder, then run
+The second local source is the Tailwater walk, `assets/source/tailwater-walk.mp4`.
+It joins the 1440p30 picture and Wwise capture kept with the game's art sources
+(`Hands/unreal/recording`, `partial.mp4` and `walk.wav`). That capture ran
+one sixteenth fast against the picture, so the sound is slowed to match:
 
-```powershell
-ffmpeg -n -i "$take/DSA-Pods-Medical-1080p60.mp4" -t 48.5 -map 0:v:0 -map 0:a:0 -c copy -movflags +faststart showreel/assets/source/dsa-pods.mp4
-npm run showreel:render -- --edition editorial-v3
+```sh
+ffmpeg -i partial.mp4 -i walk.wav -map 0:v -map 1:a -c:v copy -af "asetrate=45000,aresample=48000" -t 35.6 -c:a flac -strict -2 showreel/assets/source/tailwater-walk.mp4
 ```
 
-The two game shots cover the glass break and emergency closure. Their upper
-credits leave the PA subtitles readable. Frankenstahl uses the film in
+The website film `src/assets/tailwater/walk.mp4` instead plays the picture at
+32 fps and keeps the sound at its original speed.
+
+The other source mirrors were missing when Tailwater replaced the first 16
+seconds. Only 0–20.117 s of the website delivery was encoded again, ending on an
+existing keyframe with matching stream parameters. The rest of the picture is
+the original stream. Restore the mirrors before running a full render.
+
+The two shots cover the lift gate and the B-02 door. Their credits sit
+at the top. Frankenstahl uses the film in
 `src/assets/frankenstahl/`, from the arm pivot through the conveyor.
 Keep the edition build directory until the web encode has finished.
 
 ## Website previews
 
-Five segments of the waveform jump to the prologue, Frankenstahl, game
+Five segments of the waveform jump to Tailwater, Frankenstahl, game
 audio, audio programming and film sound. Match their offsets to the current
 edition's render report.
 

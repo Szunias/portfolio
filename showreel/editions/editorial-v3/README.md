@@ -4,8 +4,8 @@ The 149.25-second cut opens with two projects. The timing below is in seconds.
 
 | Reel | Source | Action |
 | --- | --- | --- |
-| 0–6.2 | Dark Side Approaching, 6.35–12.55 | The alarm continues as the player strikes the glass twice and falls. |
-| 6.2–16 | Dark Side Approaching, 36.35–46.15 | The player jumps, catches the handles and pulls the airlock shut. |
+| 0–7.2 | Tailwater, 7.5–14.7 | The lift gate opens and the player walks through the hanging cables. |
+| 7.2–16 | Tailwater, 26.2–35 | The player leaves the rock tunnel, B-02 opens and the pump hall appears. |
 | 16–30 | Frankenstahl, 13.50–27.50 | The arm pivots, the robot turns and parts fall onto the conveyor. |
 
 The second shot continues the first credit. Its end time is measured from the

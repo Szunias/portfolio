@@ -12,7 +12,7 @@ const origin = new URL(home).origin;
 // Keep this independent of the registry. Flipping noindex and sitemap together
 // must not silently retire a project or publish an alternative layout.
 const published = [
-  'index', 'music', 'contact', 'frankenstahl', 'hushabye', 'dark-side-approaching',
+  'index', 'music', 'contact', 'frankenstahl', 'hushabye', 'tailwater',
   'shadowframes', 'nottoday', 'ray', 'akantilado', 'transientica',
   'ai-audio-research', 'autotrim', 'audioq', 'amorak', 'pausedeserve', 'richter',
   'ifmc', 'sounddesign', 'wwiseprojects', 'mowik', 'xrlabs',
