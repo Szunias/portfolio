@@ -206,7 +206,7 @@ module.exports = {
       description: 'Igor Szuniewicz’s solo Unreal Engine 5.8 horror game, set in a flooded pumping station. Walk from the lift to the pump hall and hear each room’s reverb in Wwise.',
       canonical: `${SITE}/tailwater.html`,
       ogImage: `${SITE}/assets/tailwater/og-1200.jpg`,
-      ogImageAlt: 'An open round pressure door marked B-02 with an amber rim, looking into a dark pump hall',
+      ogImageAlt: 'A dark pump hall with a green valve, a cable drum beside a work lamp and yellow fungus spreading down the far wall',
       ogImageWidth: 1200,
       ogImageHeight: 630,
       ogImageType: 'image/jpeg',

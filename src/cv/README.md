@@ -38,9 +38,9 @@ Assets:
 - `img/` holds the frames at the size they print (700 x 312 JPEG): HUSHABYE's
   nursery from `src/assets/hushabye/hushabye-film-1280.webp`, Shadow Frames and the
   older XR Labs still, and a 300 px grayscale crop of `portrait.png`.
-- The first two project rows reference the original site images directly,
-  `src/assets/frankenstahl/poster-small.webp` and
-  `src/assets/tailwater/b02-640.webp`.
+- `img/tailwater.jpg` is the pump hall at 520 x 268, lifted slightly for print.
+- The Frankenstahl row references the original site image directly,
+  `src/assets/frankenstahl/poster-small.webp`.
 - `portrait.png` and `portfolio-qr.png` were extracted unchanged from the earlier
   public CV. The QR links to the portfolio.
 
