@@ -445,6 +445,15 @@ Skrypt `showreel/render-paper.cjs` sam przerywa teraz pracę, gdy obraz mignie n
 
 **Następny krok.** Publikacja na `main`. Igor zgodził się na nią na sam koniec, gdy wszystko będzie gotowe. Do tej chwili `main` stoi na `366a288`. Wynik wdrożenia będzie w osobnym wpisie.
 
+## Etap 20. Nowa strona jest na żywo
+
+23.12.2026, 03:30 UTC. `main` przeszedł z `366a288` na `a187f34`.
+
+- Pierwsza próba (`aa67c08`) się zatrzymała, a stara strona działała dalej. Jeden sprawdzian z 1603 nie przeszedł na wolniejszym komputerze GitHuba: dźwięk kroków na stronie AI Audio Research trwa dwie sekundy i skończył się, zanim sprawdzian nacisnął pauzę. Odtwarzacz działał dobrze. Sprawdzian zapętla teraz dźwięk na czas próby i nadal sprawdza to samo.
+- Druga próba przeszła w całości: testy, build, kontrola w przeglądarce, wdrożenie.
+- Pod adresem igorszuniewicz.com wszystkie 27 plików HTML zgadza się co do bajtu z lokalnym buildem. Showreel, oba CV, stare adresy i strona 404 odpowiadają.
+- Showreel uruchomiono na żywej stronie w Chromium w rozmiarze komputera i telefonu. Gest „wstecz” zamyka film i zostawia stronę.
+
 ## Pytania do Igora, wszystkie w jednym miejscu
 
 Stan na 23.12.2026. Lista zastępuje pytania z etapów 15–18. Żadne nie wstrzymuje publikacji.
