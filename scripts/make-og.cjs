@@ -52,6 +52,8 @@ async function home(sheet) {
   await new Promise(resolve => { server.once('listening', resolve); });
   await sheet.goto(`http://127.0.0.1:${server.address().port}/`);
   await sheet.addStyleTag({ content: '.bar, .me .play, .skip-link { display: none !important; } .me { top: 9cqh !important; } .me h1 { --h: min(17cqh, 8cqw) !important; } .me .snips__line + .snips__line { --h: min(13cqh, 6.4cqw) !important; } .me p { font-size: 1.9rem !important; }' });
+  // The card stays online for years, so it leaves out that he is looking for work now.
+  await sheet.locator('.me p').evaluate(line => { line.textContent = 'I make sound and music for games and animated films.'; });
   await sheet.screenshot({ path: path.join(OUT, 'index.jpg'), type: 'jpeg', quality: 84 });
   server.close();
 }

@@ -22,6 +22,7 @@ needs and are not part of the build.
 | Which page uses which file | `site-map.cjs`, `inspect-site.cjs` |
 | Previews | `dev-server.cjs` (live), `serve-dist.cjs` (built) |
 | Browser check | `check-site.cjs` |
+| Newspaper dots for soft cut-outs | `print-cutout.py` |
 
 ## Keep it this way
 

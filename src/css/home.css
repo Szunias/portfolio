@@ -34,18 +34,20 @@
   .tile--shadowframes { clip-path: polygon(57.1% 53%, 74.4% 51.6%, 75% 100%, 56.1% 100%); z-index: 2; }
   .tile--all { clip-path: polygon(74% 78.9%, 100% 76.4%, 100% 100%, 74.7% 100%); z-index: 1; }
 
-  .me { position: absolute; left: 2.8cqw; top: 11cqh; width: 38cqw; }
+  .me { position: absolute; left: 2.8cqw; top: 10.4cqh; width: 38cqw; }
   .me h1 { --h: min(12.4cqh, 7.2cqw); margin-left: -.2cqw; }
   .me .snips { gap: 0; }
-  .me .snips__line + .snips__line { --h: min(12cqh, 6.9cqw); margin-top: 0; }
-  .me p { margin: .6cqh 0 1.8cqh; max-width: 24em; font-size: clamp(1.05rem, min(2.9cqh, 1.8cqw), 2.4rem); line-height: 1.28; }
+  .me .snips__line + .snips__line { --h: min(11cqh, 6.9cqw); margin-top: 0; }
+  .me p { margin: .4cqh 0 1.6cqh; max-width: 24em; font-size: clamp(1.05rem, min(2.9cqh, 1.8cqw), 2.4rem); line-height: 1.28; }
+  /* The button grows with the window and keeps clear of the seam below it. */
+  .me .play { font-size: clamp(1.0625rem, min(2.35cqh, 1.5cqw), 1.9rem); min-height: 0; padding-block: .72em .78em; }
 
   .tile--frankenstahl .tile__name { margin: 4cqh 0 0 46.2cqw; --h: min(6.6cqh, 4.1cqw); }
   .tile--frankenstahl .figure { left: 41.5%; bottom: 45.5%; width: 34cqw; height: 38cqh; object-fit: contain; object-position: bottom; }
   .tile--nottoday .tile__name { margin: 4cqh 0 0 75cqw; --h: min(5.4cqh, 3.3cqw); }
   .tile--nottoday .figure { right: 1.6cqw; bottom: 59.8%; height: 29cqh; max-width: 15cqw; object-fit: contain; object-position: bottom right; }
   .tile--hushabye .tile__name { margin: 56.5cqh 0 0 2.8cqw; --h: min(7.4cqh, 4.6cqw); }
-  .tile--hushabye .figure { left: 12cqw; bottom: 0; height: 38cqh; width: 28cqw; object-fit: contain; object-position: bottom; }
+  .tile--hushabye .figure { left: 12cqw; bottom: 0; height: 36.5cqh; width: 28cqw; object-fit: contain; object-position: bottom; }
   .tile--tailwater .tile__name { margin: 58cqh 0 0 43cqw; --h: min(5cqh, 2.9cqw); }
   .tile--tailwater .figure { left: 41.5cqw; bottom: 0; height: 30cqh; width: 14cqw; object-fit: contain; object-position: bottom; }
   .tile--shadowframes .tile__name { margin: 57cqh 0 0 58.8cqw; --h: min(5cqh, 2.9cqw); }
@@ -55,8 +57,8 @@
   .tile--all .tile__name { margin: 82cqh 0 0 77cqw; width: 20.5cqw; --h: min(6.4cqh, 4cqw); }
   .tile--frankenstahl .tile__kind { max-width: 25cqw; }
   .tile--nottoday .tile__kind { max-width: 15.4cqw; }
-  .tile--tailwater .tile__kind { max-width: 13.4cqw; }
-  .tile--shadowframes .tile__kind { max-width: 15cqw; }
+  .tile--tailwater .tile__kind { max-width: max(12.5cqw, 9em); }
+  .tile--shadowframes .tile__kind { max-width: max(12.5cqw, 9em); }
 }
 
 @media (max-width: 60rem), (max-aspect-ratio: 11/10) {
@@ -80,6 +82,7 @@
   .tile--ray .figure { height: 25cqh; }
   .tile--all .tile__name { margin-top: 80cqh; }
   .tile--ray .tile__kind { max-width: 13cqw; }
+  .me { top: 11cqh; }
   .me h1 { --h: min(10.6cqh, 7.2cqw); }
   .me .snips__line + .snips__line { --h: min(9.4cqh, 6.4cqw); }
   .me p { margin-bottom: 1.4cqh; }
@@ -123,7 +126,7 @@
   .tile.tile--frankenstahl { margin-top: 0; padding-left: calc(var(--edge) + .8rem); clip-path: polygon(1.2rem 0, 100% 0, 100% 100%, 0 100%); }
 }
 @media (min-width: 40.01rem) and (max-width: 60rem) and (max-height: 30rem) {
-  .tile { min-height: 12rem; }
+  .tile:not(.tile--all) { min-height: 12rem; }
   .tile--me { padding-top: 3.9rem; padding-bottom: 1.5rem; }
   .me h1 { --h: 10cqw; }
   .me .snips__line + .snips__line { --h: 7.6cqw; }

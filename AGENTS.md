@@ -29,7 +29,8 @@ what a page is made of, `--file <path>` which pages use a file.
 4. Letters: `node scripts/make-letters.cjs "Name"`. In `{{title:…}}` a `/`
    starts a line and `~` breaks one inside a word.
 5. Cut-out: `src/assets/cut/<slug>.webp` and a small `<slug>-s.webp`.
-   Transparent, black and white, pale cut edge.
+   Transparent, black and white, pale cut edge. A soft photo or render goes
+   through `scripts/print-cutout.py`, which prints it with newspaper dots.
 6. Link picture: `node scripts/make-og.cjs <slug>`.
 
 ## Design rules

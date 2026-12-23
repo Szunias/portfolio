@@ -73,7 +73,9 @@ body { --own: var(--field); }
 .second { display: none; }
 @media (min-width: 85rem) {
   .story { position: relative; }
-  .second { display: block; position: absolute; z-index: 3; left: var(--sx, 3vw); bottom: var(--sy, -1.8vw); width: var(--sw, 30vw); max-width: none; filter: drop-shadow(.5rem .55rem 0 var(--own)); }
+  .second { display: block; position: absolute; z-index: 3; pointer-events: none; left: var(--sx, 3vw); bottom: var(--sy, -1.8vw); width: var(--sw, 30vw); max-width: none; filter: drop-shadow(.5rem .55rem 0 var(--own)); }
+  /* A figure that is cut off at the bottom stands flat on the strip. */
+  .second--cut { clip-path: inset(-1rem -1rem 0 0); }
 }
 @media (min-width: 85rem) and (max-width: 109.99rem) { .second--wide { display: none; } }
 
