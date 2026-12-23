@@ -365,3 +365,48 @@ Safari i Firefox nie były sprawdzane.
 - Czy sześć filmów po zmianie głośności brzmi dobrze? Prosimy o jedno odsłuchanie.
 
 Pytania z etapów 15 i 16 są nadal otwarte.
+
+## 23.12.2026, etap 18: ostatnia kontrola przed publikacją
+
+**Zrobione.** Stronę sprawdziły cztery osobne recenzje, a cztery kolejne kontrole próbowały obalić każde znalezisko:
+
+| Kto patrzył | Ocena |
+|---|---|
+| Kod | 9 |
+| Fakty | 9 |
+| Wygląd | 9 |
+| Goście | 8,7 |
+
+Znalezisk było 33. Potwierdzono 31, dwa obalono. Żadne nie blokowało publikacji. Poprawki są w `966a69e`.
+
+**Najważniejsze poprawki.**
+- Gest „wstecz” zamyka film. Wcześniej wychodził ze strony, a kto otworzył ją z wiadomości, wypadał z niej całkiem.
+- Szybkie drugie naciśnięcie filtra projektów działa. Wcześniej przez pół sekundy nic nie reagowało.
+- Na liście 46 utworów każdy wiersz ma trójkąt, więc widać, że można go nacisnąć.
+- „See the film” przy When The Clapping Stops prowadzi do opisu tego filmu, a nie na górę strony z innym filmem.
+- Film z YouTube ma odnośnik „Open on YouTube”, na wypadek gdyby nie chciał zagrać na stronie.
+- Demo AI Audio Research zaczyna się od 6,5 sekundy, tuż przed pierwszym dźwiękiem. Początek nagrania to prawie osiem sekund ciszy.
+- Filtr projektów ma widoczną obwódkę, gdy ktoś używa klawiatury.
+- Dark Side Approaching ma czarny plakat. Była to jedyna strona projektu bez pola koloru.
+
+**Kadry.** Cztery obrazki (Richter, XR Labs i dwa z Wwise Exercises) miały w sobie przyciemnienie ze starej strony. Zastąpiono je jasnymi.
+
+**Lżejsze filmy.** Pięć nagrań ekranu ważyło razem 155 MB, teraz 79 MB: demo AI Audio Research, oba klipy z Sound Redesigns, prolog Dark Side Approaching i Stomach Aches. Na słabym łączu te filmy się zacinały. Rozmiar obrazu i długość są te same, a dźwięk jest identyczny, co protokolant sprawdził sumą kontrolną. Build waży dzięki temu 560,27 MB zamiast 651,22 MB.
+
+**Sprostowanie.** Strona AI Audio Research podawała 2,4 sekundy tuż po akapicie o ElevenLabs. Ten wynik dotyczył innego modelu, AudioGen (tabela 5.3 w pracy dyplomowej). Teraz jest: „In my tests, a new sound usually took more than two seconds to arrive.” Potwierdza to tabela 5.1, w której ElevenLabs potrzebował od 1,8 do 3,5 sekundy.
+
+**Transientica.** Na ekranie gry widać tytuł „The Hand That Feeds”. Strona ma mówić, że ta piosenka nie jest Igora. Zmiana jest w plikach, jeszcze bez commita. Wykonawca nie jest potwierdzony.
+
+**Sprawdzone.**
+- Kontrola w przeglądarce sprawdza teraz także, czy wczytuje się każdy film i utwór. Zapisany raport: 1603 sprawdzenia, 0 problemów. Protokolant tym razem jej nie powtarzał.
+- W czystej kopii `966a69e` przeszło 259 z 259 testów.
+
+**W toku.**
+- Showreel w papierowym stylu jest renderowany jeszcze raz, po uwagach krytyków. Dostanie osobny wpis.
+- `main` dalej stoi na `366a288`.
+
+**Nowe pytania do Igora.**
+- Czy jego wersja Amoraka zachowuje muzykę Nacho Martineza, także pod napisami końcowymi?
+- Kto wykonuje „The Hand That Feeds” w demo Transientica? Recenzent podejrzewa po tytule Nine Inch Nails. To uściśla pytanie z etapu 16.
+
+Pytania z etapów 15, 16 i 17 są nadal otwarte.

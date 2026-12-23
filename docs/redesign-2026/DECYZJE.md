@@ -40,7 +40,7 @@ Nowa strona powstaje na gałęzi roboczej i nie jest skończona. Tabele opisują
 | Muzyka: najpierw 6–8 utworów, reszta pod „All tracks”. | 46 pozycji naraz to za dużo. | badania |
 | Trzy widoki do wysłania: Sound, Music, Code. | Każde zgłoszenie dostaje właściwy odnośnik. | badania |
 | Dźwięk rusza po kliknięciu i gra tylko jedno źródło naraz. | Gość ma kontrolę. | badania |
-| Kliknięte pole rozkłada się w stronę projektu, a powrót składa ją z powrotem do pola. Film otwiera się od kadru i składa do naciśniętego przycisku. Inne animacje tylko odpowiadają na ruch gościa. Przy ustawieniu „ogranicz ruch” wszystko się wyłącza. | Efekt nie może psuć widoku. | Igor, badania |
+| Kliknięte pole rozkłada się w stronę projektu, a powrót składa ją z powrotem do pola. Film otwiera się od kadru i składa do naciśniętego przycisku, a gest „wstecz” zamyka film, nie stronę. Inne animacje tylko odpowiadają na ruch gościa. Przy ustawieniu „ogranicz ruch” wszystko się wyłącza. | Efekt nie może psuć widoku. | Igor, badania |
 | Telefon dostaje własny układ: figury wychodzą poza pola i stoją raz po prawej, raz po lewej. | Zmniejszony arkusz z komputera byłby nieczytelny, a sześć takich samych pasków nudzi. | badania, krytyka |
 | Shadow Frames stoi przed Tailwater na liście projektów, na telefonie i w „Next”. | To skończona gra zespołowa, a Tailwater jeszcze powstaje. | krytyka |
 | Poziom filmów wyrównuje się samą zmianą głośności, bez limitera i bez ruszania obrazu. | Różnice między stronami słychać od razu, a dźwięk to praca Igora. | krytyka, test |
@@ -85,11 +85,11 @@ Nowa strona powstaje na gałęzi roboczej i nie jest skończona. Tabele opisują
 
 - Długość showreela. Obecny ma 2:29. Jedno źródło radzi 2–3 minuty, badanie portfoliów audio poleca 90–150 sekund.
 - Nazwiska do potwierdzenia: animatorzy Akantilado, scenarzysta i kompozytor Shadow Frames. Do tego czasu strony podają ich szkoły.
-- Pozostałe pytania do Igora są na końcu etapów 15, 16 i 17 w dzienniku.
+- Pozostałe pytania do Igora są na końcu etapów 15, 16, 17 i 18 w dzienniku.
 
 ## Rozstrzygnięte 23 grudnia
 
 - Każdy projekt ma własną wycinankę. AudioQ, AutoTrim, Mówik, Transientica i XR Labs mają rysowane, bo nie ma w nich postaci do wycięcia.
-- Waga buildu z pełną treścią to 651 MB przy limicie 700 MB. Najwięcej ważą filmy.
+- Waga buildu z pełną treścią to 560 MB przy limicie 700 MB. Najwięcej ważą filmy. Pięć nagrań ekranu zakodowano lżej, bez zmiany dźwięku.
 - Przycisk showreela stoi pod zdaniem o Igorze, a odnośnik „About” jest w menu.
 - W wersji roboczej na stronie głównej została szóstka ze szkicu. XR Labs, Transientica i AudioQ są w pierwszych dwóch rzędach listy projektów.
