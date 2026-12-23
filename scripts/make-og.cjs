@@ -24,7 +24,7 @@ const OTHER = {
   about: { title: 'I’m Igor', field: 'green', figures: ['igor'] },
   music: { title: 'Music', field: 'pink', figures: ['music'] },
   contact: { title: 'Hello', field: 'yellow', figures: ['contact'] },
-  404: { title: 'Nothing/here', field: 'red', figures: ['autotrim'] },
+  404: { title: 'Nothing/here', field: 'red', figures: ['ray'] },
 };
 
 function titleOf(slug, fallback) {
