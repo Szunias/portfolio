@@ -23,9 +23,9 @@ Media inside HTML and CSS is found by the build, not by the inspector.
 
 | File in `src/data/` | Holds |
 | --- | --- |
-| `projects.json` | Order, name (`short` for tight places), field colour, kind and `did` (sound, music, code) of each project. |
+| `projects.json` | Order, name (`short` for tight places, `/` starts a line), field colour, kind and `did` (sound, music, code) of each project. |
 | `music-tracks.json` | All tracks and the `picks` shown first. `src-e` is a file address in base64, which hides nothing. |
-| `letters.json` | Letter shapes. Written by `scripts/make-letters.cjs`, never by hand. |
+| `letters.json` | Letter shapes. Written by `scripts/make-letters.cjs`. A word marked `"hand": true` was corrected by hand and is left alone. |
 
 ## Styles
 
@@ -67,7 +67,7 @@ output, look at the difference and then run
 `UPDATE_BASELINE=1 node --test tests/build-output.test.cjs`.
 
 `npm run check:site` serves `dist/` to a real browser. It measures every page in
-five sizes (overflow, text size, contrast, text over figures, room to press,
+seven sizes (overflow, text size, contrast, text over figures, room to press,
 height) and tries films, tapes, filters, focus, reduced motion and pages without
 scripts. It needs Playwright, installed anywhere outside the repository:
 
@@ -91,7 +91,7 @@ when the build and `site-checks.yml` pass.
 | `npm run dev` | `scripts/dev-server.cjs`: pages assembled from `src/` on every reload, http://127.0.0.1:4200. |
 | `npm run preview` | `scripts/serve-dist.cjs`: the built site, http://127.0.0.1:4173. |
 | `node scripts/make-letters.cjs "Words"` | Cuts new letters. |
-| `node scripts/make-og.cjs [page …]` | Draws the 1200 × 630 link pictures in `src/assets/og/`. |
+| `node scripts/make-og.cjs [page …]` | Draws the 1200 × 630 link pictures in `src/assets/og/`. The one of the home page is a picture of `dist/`, so build first. |
 | `node scripts/build-cv.cjs` | Makes the CV files. See [src/cv/README.md](../src/cv/README.md). |
 | `npm run showreel:*` | The showreel. See [showreel/README.md](../showreel/README.md). |
 
