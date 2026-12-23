@@ -266,3 +266,61 @@ Wcześniej kontrola wykryła tekst nachodzący na wycinanki w niskich oknach lap
 - Kto napisał scenariusz i muzykę do Shadow Frames?
 - Skąd pochodzi muzyka w Not Today, Darling!?
 - Na jakiej licencji jest AutoTrim? Do czasu odpowiedzi strona nie pisze, że jest darmowy.
+
+## 23.12.2026, etap 16: druga runda krytyki i poprawki
+
+**Zrobione.** Stronę oceniło siedem osobnych spojrzeń, w skali do 10:
+
+| Kto patrzył | Ocena |
+|---|---|
+| Osoba rekrutująca | 7 |
+| Redaktor | 7 |
+| Jury | 7,5 |
+| Telefon | 7,5 |
+| Zwykli goście | 8,3 |
+| Dostępność i ruch | 7,5 |
+| Kod | 6 |
+
+Telefon, redaktor oraz dostępność i ruch dały o pół punktu więcej niż w pierwszej rundzie, osoba rekrutująca o pół punktu mniej. Kod oceniono pierwszy raz.
+
+**Najważniejszy błąd.** Ostateczne wycinanki dziecka (Hushabye) i zaworu (Tailwater) zasłaniały tekst na komputerze: na Hushabye od szerokości 1360 px, na Tailwater od 1600 px. Kontrola w przeglądarce tego nie wykryła. Pomijała drugą wycinankę na stronie, a podstron nie otwierała szerzej niż 1440 px. Wynik „0 problemów” z etapu 15 był więc prawdziwy tylko dla tego, co kontrola mierzyła.
+
+**Poprawka.** Obie wycinanki są mniejsze, a na Tailwater widać ją dopiero od 1760 px. Kontrola mierzy teraz obie wycinanki i ma ósmy rozmiar okna, 1920 × 1080. Protokolant policzył też osobno słowa, które wycinanka choć trochę zakrywa, w sześciu szerokościach od 1360 do 2560 px. Przed poprawką było ich 50 ze 131 na Hushabye (przy 1440 px) i 48 ze 156 na Tailwater (przy 1920 px). Po poprawce nie ma ani jednego.
+
+**Co się zmieniło (`7abbc7f`).**
+- Przejścia między stronami: plakat projektu nie znika już, gdy ktoś wychodzi przez menu, a powrót składa stronę do pola, z którego się wyszło. Lista projektów rozkłada się z pola „All projects” cała.
+- Film otwiera się od kadru, dopiero potem rusza, a po zamknięciu składa się do naciśniętego przycisku.
+- Strona główna na telefonie: figury wychodzą poza swoje pola i stoją raz po prawej, raz po lewej. Strona jest przez to o 100 px dłuższa (1654 px przy szerokości 390).
+- Shadow Frames stoi przed Tailwater na liście projektów, na telefonie i w odnośnikach „Next”. To skończona gra zespołowa, a Tailwater jeszcze powstaje. Na komputerze układ pól strony głównej został ten sam.
+- Frankenstahl, Shadow Frames, Indie Film Music Contest i Wwise Exercises mają drugą wycinankę, razem osiem stron. Każda leży na papierze w kolorze strony.
+- Strona 404 pokazuje dziurę po wyciętej postaci z Ray. Nożyczki AutoTrim na komputerze leżą na boku, więc te dwa czerwone plakaty nie są już podobne.
+- Wwise Exercises mówi wprost, że gry były szkolnymi ćwiczeniami, a Igor podłączał w nich dźwięki.
+- Na liście muzyki przy cudzych utworach stoi autor: Plastic Bertrand, Erik Satie, The Rolling Stones.
+- Shadow Frames wymienia scenarzystę i kompozytora jako studentów RITCS i konserwatorium w Gandawie, na razie bez nazwisk.
+
+**Głośność.** Sześć filmów miało bardzo różny poziom, od −28,7 do −11,9 LUFS (to miara głośności). Teraz jest to od −21,6 do −16,4. Zmieniono sam poziom, bez limitera. Protokolant porównał pliki: obraz jest identyczny, a głośność i szczyty przesunęły się o tyle samo. Stare wersje są w historii gita. Z filmów zapisanych na stronie (bez tych z YouTube) najcichszy jest teraz zwiastun Pause & Deserve, −23,2 LUFS. Jego szczyty sięgają −2,3 dB, więc bez limitera nie da się go wyraźnie podgłośnić.
+
+**Zmiana zdania.**
+- Pierwsza runda odrzuciła zdanie o szukaniu pracy na stronie głównej jako ogólnik. Teraz tam jest: „and I’m looking for new work”. Wiele osób zobaczy tylko tę stronę.
+- Podpisy pod projektami miały mówić, co zrobił Igor. „My horror game” powtarzało się trzy razy, więc teraz mówią też, o czym jest projekt, na przykład „My horror game about a babysitter”.
+- Prosta wersja CV zniknęła ze strony kontaktu, bo „CV” i „Plain CV” obok siebie były niejasne. Plik zostaje pod swoim adresem.
+
+**Sprawdzone.** Protokolant zbudował czystą kopię `7abbc7f`:
+- 258 testów, wszystkie przeszły.
+- Kontrola w przeglądarce: 26 stron, osiem rozmiarów okna, 1582 sprawdzenia, 0 problemów.
+- Build waży 650,58 MB przy limicie 700 MB.
+- Przejścia obejrzano w zwolnieniu, tylko w Chromium.
+
+**W toku.**
+- Wspólna lista z drugiej rundy.
+- Showreel w papierowym stylu, jeszcze bez commita.
+- `main` dalej stoi na `366a288`.
+
+**Nowe pytania do Igora.**
+- Czy XR Labs było praktyką w ramach studiów?
+- Czy w CV wolno podać nazwę studia, z którym obowiązuje umowa o poufności?
+- Czyje nagranie słychać w demo Transientica?
+- Kto zrobił trzy gry z ćwiczeń Wwise?
+- Czyim utworem jest „That’s It”? Na liście ma tylko dopisek „a cover”.
+
+Pytania z etapu 15 są nadal otwarte.

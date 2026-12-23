@@ -1,6 +1,6 @@
 'use strict';
 
-/* Looks at the built site in a real browser: every registered page in five
+/* Looks at the built site in a real browser: every registered page in eight
    window sizes, then the parts that move, play or filter.
 
      npm run build

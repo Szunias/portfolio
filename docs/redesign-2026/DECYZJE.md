@@ -2,7 +2,7 @@
 
 Stan na 23 grudnia 2026. Historia i powody szerzej: [DZIENNIK.md](DZIENNIK.md). Źródła: [RESEARCH.md](RESEARCH.md).
 
-Kolumna „Skąd”: **Igor** to jego życzenie, **badania** to wniosek ze źródeł, **test** to rzecz sprawdzona na stronie lub plikach, **projekt** to wybór projektowy bez osobnego źródła.
+Kolumna „Skąd”: **Igor** to jego życzenie, **badania** to wniosek ze źródeł, **test** to rzecz sprawdzona na stronie lub plikach, **krytyka** to uwaga z rund krytyki, **projekt** to wybór projektowy bez osobnego źródła.
 Nowa strona powstaje na gałęzi roboczej i nie jest skończona. Tabele opisują cel. Co już działa, mówi ostatni wpis w dzienniku.
 
 ## Praca
@@ -23,6 +23,7 @@ Nowa strona powstaje na gałęzi roboczej i nie jest skończona. Tabele opisują
 | Drobny tekst: na czerwonym, żółtym i różowym tusz, na niebieskim i zielonym papier. | Te pary mają co najmniej 4,5:1. Papier na czerwonym ma 3,79:1, więc nadaje się tylko do dużych tytułów. | test (obliczone) |
 | Tytuły wyglądają jak wycięte z papieru; litery tnie skrypt z kroju Passion One. Tekst jest w kroju Poltawski Nowy. | Charakter w tytułach, spokój w czytaniu. Krój tekstu ma polski rodowód. | Igor (przyjął szkic) |
 | Litery mają pod spodem prawdziwy tekst dla czytników ekranu. | Wycięte tytuły to rysunki. | projekt |
+| Druga wycinanka na stronie projektu leży na papierze w kolorze strony i nigdy nie zasłania tekstu. | Na Hushabye i Tailwater zasłaniała go, a kontrola tego nie mierzyła. Teraz mierzy, także przy 1920 px. | krytyka, test |
 | Bez fal dźwiękowych, mierników, suwaków i konsolet. | To klisza, a Igor jej nie chce. | Igor, badania |
 | Bez etykiet nad nagłówkami, numerków 01/02/03, pigułek z tagami, tabel ze statystykami i cienkich linijek. | Najczęstsze oznaki szablonu. | badania |
 
@@ -38,8 +39,10 @@ Nowa strona powstaje na gałęzi roboczej i nie jest skończona. Tabele opisują
 | Muzyka: najpierw 6–8 utworów, reszta pod „All tracks”. | 46 pozycji naraz to za dużo. | badania |
 | Trzy widoki do wysłania: Sound, Music, Code. | Każde zgłoszenie dostaje właściwy odnośnik. | badania |
 | Dźwięk rusza po kliknięciu i gra tylko jedno źródło naraz. | Gość ma kontrolę. | badania |
-| Kliknięte pole rozkłada się w stronę projektu. Inne animacje tylko odpowiadają na ruch gościa. Przy ustawieniu „ogranicz ruch” wszystko się wyłącza. | Efekt nie może psuć widoku. | Igor, badania |
-| Telefon dostaje własny układ. | Zmniejszony arkusz z komputera byłby nieczytelny. | badania |
+| Kliknięte pole rozkłada się w stronę projektu, a powrót składa ją z powrotem do pola. Film otwiera się od kadru i składa do naciśniętego przycisku. Inne animacje tylko odpowiadają na ruch gościa. Przy ustawieniu „ogranicz ruch” wszystko się wyłącza. | Efekt nie może psuć widoku. | Igor, badania |
+| Telefon dostaje własny układ: figury wychodzą poza pola i stoją raz po prawej, raz po lewej. | Zmniejszony arkusz z komputera byłby nieczytelny, a sześć takich samych pasków nudzi. | badania, krytyka |
+| Shadow Frames stoi przed Tailwater na liście projektów, na telefonie i w „Next”. | To skończona gra zespołowa, a Tailwater jeszcze powstaje. | krytyka |
+| Poziom filmów wyrównuje się samą zmianą głośności, bez limitera i bez ruszania obrazu. | Różnice między stronami słychać od razu, a dźwięk to praca Igora. | krytyka, test |
 
 ## Teksty
 
@@ -48,12 +51,15 @@ Nowa strona powstaje na gałęzi roboczej i nie jest skończona. Tabele opisują
 | Kolejność: co to jest, z kim i kiedy, co zrobił Igor, gdzie obejrzeć lub posłuchać. | Zrozumie to każdy. | Igor, badania |
 | Pierwsza osoba: „I” o jego pracy, „we” o pracy zespołu. | Brzmi jak człowiek i nie myli zasług. | badania |
 | Bez technicznych uzasadnień, nazw obiektów i liczb dla ozdoby. Szczegóły techniczne najwyżej pod osobnym odnośnikiem. | Nic nie mówią osobie spoza branży. | Igor |
+| Podpis pod tytułem mówi, czym jest projekt i o czym, na przykład „My horror game about a babysitter”. | Same role powtarzały się i nie odróżniały projektów. | krytyka |
+| Strona główna mówi jednym zdaniem, co robi Igor i że szuka pracy. | Wiele osób zobaczy tylko tę stronę. Pierwsza runda to odrzuciła, druga przywróciła. | krytyka |
 | 40–150 słów na projekt, bez podpisów twórców. | Krótka strona, łatwe czytanie. Liczby są zaleceniem, nie wynikiem badań. | badania |
 | Najwyżej jedna anegdota na stronę, potwierdzona przez Igora. Na polach strony głównej żadnej. | Powtarzany chwyt widać jako szablon. | badania |
 | Projekty zespołowe mają nazwiska i role zgodne z napisami końcowymi. | Uczciwe zasługi. | Igor, badania |
 | Nie przypisywać Igorowi cudzej pracy: w Akantilado muzykę napisał Noah Bots, w Ray sound design zrobili Tijn Valcke i Charlie Vervaecke, w Shadow Frames muzykę napisał kompozytor z konserwatorium w Gandawie. | Tak podają napisy końcowe i strony projektów sprzed przebudowy. | badania |
 | Przeróbki i ćwiczenia (Amorak, God of War, Baldur's Gate 3, Walter, When The Clapping Stops) są opisane jako nowe udźwiękowienie lub nowa muzyka do cudzego obrazu. | Gość nie może pomylić ich ze zleceniem. | badania |
-| Reguły tekstu w `AGENTS.md` i `HUMANIZE-GUIDE.md` będą napisane od nowa. Uczciwość faktów, brak wymyślonych danych i zwykłe nagłówki zostają. | Stare wymagały technicznego dowodu przy każdym twierdzeniu. | Igor, badania |
+| Covery i remiksy na liście muzyki mają obok tytułu autora. Gry z Wwise Exercises są nazwane szkolnymi ćwiczeniami. | Gość nie może wziąć cudzej pracy za pracę Igora. | krytyka |
+| Reguły tekstu w `AGENTS.md` i `HUMANIZE-GUIDE.md` są napisane od nowa (`b9d32ff`). Uczciwość faktów, brak wymyślonych danych i zwykłe nagłówki zostają. | Stare wymagały technicznego dowodu przy każdym twierdzeniu. | Igor, badania |
 
 ## Strona „O mnie”
 
@@ -69,7 +75,7 @@ Nowa strona powstaje na gałęzi roboczej i nie jest skończona. Tabele opisują
 
 | Decyzja | Powód | Skąd |
 |---|---|---|
-| Dwie wersje CV: prosta do formularzy (jedna kolumna, bez zdjęcia i grafik) i zaprojektowana. | Systemy rekrutacyjne gubią kolumny i grafiki, a człowiek chętnie zobaczy ładną wersję. | Igor, badania |
+| Dwie wersje CV: prosta do formularzy (jedna kolumna, bez zdjęcia i grafik) i zaprojektowana. Strona prowadzi tylko do zaprojektowanej, prosta zostaje pod swoim adresem. | Systemy rekrutacyjne gubią kolumny i grafiki, a człowiek chętnie zobaczy ładną wersję. Dwa odnośniki obok siebie były niejasne. | Igor, badania, krytyka |
 | XR Labs stoi nad projektami własnymi. | Praca w studiu waży najwięcej. | badania |
 | Bez pasków umiejętności i ocen własnych. | Nic nie znaczą i wyglądają szablonowo. | badania |
 | Bez ściany logotypów. Miejsca nazwane słowami, z rokiem i tym, co się tam wydarzyło. | Uczelnie mogą zabraniać użycia logo, a rząd logotypów może wyglądać na tani chwyt. | badania, na pytanie Igora |
@@ -77,7 +83,8 @@ Nowa strona powstaje na gałęzi roboczej i nie jest skończona. Tabele opisują
 ## Do rozstrzygnięcia
 
 - Długość showreela. Obecny ma 2:29. Jedno źródło radzi 2–3 minuty, badanie portfoliów audio poleca 90–150 sekund.
-- Nazwiska do potwierdzenia: animatorzy Akantilado, scenarzysta i kompozytor Shadow Frames.
+- Nazwiska do potwierdzenia: animatorzy Akantilado, scenarzysta i kompozytor Shadow Frames. Do tego czasu strony podają ich szkoły.
+- Pozostałe pytania do Igora są na końcu etapów 15 i 16 w dzienniku.
 
 ## Rozstrzygnięte 23 grudnia
 
