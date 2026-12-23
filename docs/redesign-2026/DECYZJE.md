@@ -35,6 +35,7 @@ Nowa strona powstaje na gałęzi roboczej i nie jest skończona. Tabele opisują
 | Strona główna mieści się na jednym ekranie komputera, każde pole projektu jest w całości klikalne. | Nikt nie lubi długiego przewijania i ma być jasne, gdzie kliknąć. | Igor, badania |
 | Tytuł projektu jest widoczny bez najeżdżania myszą. | Na telefonie nie ma najeżdżania. | badania |
 | Przycisk showreela jest na pierwszym ekranie, z podaną długością. Bez ekranu „wejdź”. | Studia audio zaczynają ocenę od showreela. | badania |
+| Showreel wygląda jak strona: przy każdym projekcie jedno zdanie o pracy Igora i podpis cudzej muzyki lub dźwięku. Nie mówi, że Igor szuka pracy. | Film ogląda się też bez strony i krąży latami. | projekt, krytyka |
 | Menu to słowa, w tym samym miejscu na każdej stronie, także na telefonie. | Ukryte menu są używane rzadziej. | badania |
 | Strona projektu ma najwyżej około dwóch ekranów: film, co to jest, co zrobił Igor, z kim, następny projekt. | Krótko i zawsze jest dokąd pójść dalej. | Igor, badania |
 | Muzyka: najpierw 6–8 utworów, reszta pod „All tracks”. | 46 pozycji naraz to za dużo. | badania |
@@ -83,13 +84,13 @@ Nowa strona powstaje na gałęzi roboczej i nie jest skończona. Tabele opisują
 
 ## Do rozstrzygnięcia
 
-- Długość showreela. Obecny ma 2:29. Jedno źródło radzi 2–3 minuty, badanie portfoliów audio poleca 90–150 sekund.
 - Nazwiska do potwierdzenia: animatorzy Akantilado, scenarzysta i kompozytor Shadow Frames. Do tego czasu strony podają ich szkoły.
-- Pozostałe pytania do Igora są na końcu etapów 15, 16, 17 i 18 w dzienniku.
+- Wszystkie pytania do Igora są w jednym miejscu, na końcu dziennika.
 
 ## Rozstrzygnięte 23 grudnia
 
 - Każdy projekt ma własną wycinankę. AudioQ, AutoTrim, Mówik, Transientica i XR Labs mają rysowane, bo nie ma w nich postaci do wycięcia.
-- Waga buildu z pełną treścią to 560 MB przy limicie 700 MB. Najwięcej ważą filmy. Pięć nagrań ekranu zakodowano lżej, bez zmiany dźwięku.
+- Showreel ma 2:29. Mieści się w obu zaleceniach: 2–3 minuty i 90–150 sekund.
+- Waga buildu z pełną treścią to 536 MB przy limicie 700 MB. Najwięcej ważą filmy. Pięć nagrań ekranu zakodowano lżej, bez zmiany dźwięku.
 - Przycisk showreela stoi pod zdaniem o Igorze, a odnośnik „About” jest w menu.
 - W wersji roboczej na stronie głównej została szóstka ze szkicu. XR Labs, Transientica i AudioQ są w pierwszych dwóch rzędach listy projektów.

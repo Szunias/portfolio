@@ -353,7 +353,7 @@ Pytania z etapu 15 są nadal otwarte.
 - Kontrola w przeglądarce: 26 stron, 1582 sprawdzenia, 0 problemów.
 - Build waży 651,22 MB przy limicie 700 MB.
 
-Safari i Firefox nie były sprawdzane.
+Tych zmian nikt nie sprawdził w Safari ani w Firefoksie.
 
 **W toku.**
 - Ostatnia kontrola przed publikacją: kod, fakty, wygląd i goście. Każde znalezisko sprawdza druga osoba.
@@ -410,3 +410,62 @@ Znalezisk było 33. Potwierdzono 31, dwa obalono. Żadne nie blokowało publikac
 - Kto wykonuje „The Hand That Feeds” w demo Transientica? Recenzent podejrzewa po tytule Nine Inch Nails. To uściśla pytanie z etapu 16.
 
 Pytania z etapów 15, 16 i 17 są nadal otwarte.
+
+## 23.12.2026, etap 19: showreel w papierowym stylu
+
+**Zrobione.** Przycisk na stronie głównej otwiera nowy showreel (`cf4092e`). Trwa 2:29, a montaż i dźwięk są takie same jak w poprzedniej wersji (v3). Zmieniło się to, co leży na obrazie:
+- Nazwisko jest od pierwszej klatki, potem dochodzą usta i ręka z klawiszami.
+- Każdy projekt dostaje panel w swoim kolorze, z jednym zdaniem o tym, co zrobił Igor.
+- Po kilku sekundach panel zwykle zmienia się w małą kartkę z nazwą. Jeśli muzyka lub dźwięk są cudze, jest tam podpis.
+- Na końcu stoi adres strony, a pięć wycinanek kłania się jak obsada.
+
+![Pierwsze sekundy showreela: nazwisko, usta i ręka z klawiszami obok kadru z gry](../../showreel/output/paper-poster.webp)
+
+**Poprawione po krytyce.** Pierwsza wersja ważyła 94,7 MB, więcej niż limit 80 MB na plik. Dwóch krytyków zgłosiło kilkanaście uwag:
+- Karta końcowa znikała na dwie klatki.
+- Litery „cz” w nazwisku wymagały poprawki w pierwszej klatce.
+- Paski były za szerokie, a zdania za małe na telefon.
+- Usta w Transientice nie ruszały się w rytmie gry.
+- Brakowało podpisu, że piosenka w Transientice jest cudza.
+
+Skrypt `showreel/render-paper.cjs` sam przerywa teraz pracę, gdy obraz mignie na klatkę lub dwie.
+
+**Decyzje.**
+- Showreel nie mówi, że Igor szuka pracy, bo film krąży latami. Zdanie zostaje na stronie głównej.
+- Piosenka w Transientice jest podpisana tylko tytułem z ekranu gry. Wykonawca dojdzie, gdy Igor go potwierdzi.
+
+**Ograniczenia.**
+- Oryginałów pięciu klipów nie ma w repozytorium i nie udało się ich pobrać z YouTube. Odtworzono je z wcześniejszych wersji filmu, więc są trochę mniej ostre, niż mogłyby być.
+- Pełne renderowanie od zera trwa około godziny. Nikt nie uruchomił go jeszcze jednym poleceniem od początku do końca.
+
+**Sprawdzone.** Protokolant obejrzał klatki z całego filmu, porównał sumę kontrolną dźwięku i liczbę klatek z v3 i zbudował czystą kopię `cf4092e`:
+- 259 z 259 testów.
+- Kontrola w przeglądarce: 26 stron, 1603 sprawdzenia, 0 problemów.
+- Build waży 536,45 MB. Największy plik to showreel, 54,54 MB.
+
+**Następny krok.** Publikacja na `main`. Igor zgodził się na nią na sam koniec, gdy wszystko będzie gotowe. Do tej chwili `main` stoi na `366a288`. Wynik wdrożenia będzie w osobnym wpisie.
+
+## Pytania do Igora, wszystkie w jednym miejscu
+
+Stan na 23.12.2026. Lista zastępuje pytania z etapów 15–18. Żadne nie wstrzymuje publikacji.
+
+**Kto to zrobił**
+1. Shadow Frames: kto napisał scenariusz, a kto muzykę?
+2. Akantilado: kto animował?
+3. Not Today, Darling!: skąd pochodzi muzyka?
+4. Transientica: kto wykonuje „The Hand That Feeds” w demo? Po tytule wygląda na Nine Inch Nails.
+5. Amorak: czy Twoja wersja zachowuje muzykę Nacho Martineza, także pod napisami końcowymi?
+6. Wwise Exercises: kto zrobił trzy gry, do których powstał dźwięk?
+7. „That’s It” na liście muzyki: czyj to utwór? Teraz ma tylko dopisek „a cover”.
+
+**Co wolno napisać**
+
+8. XR Labs: czy to była praktyka w ramach studiów?
+9. CV: czy wolno podać nazwę studia, z którym masz umowę o poufności?
+10. AutoTrim: na jakiej licencji jest i czy można napisać, że jest darmowy?
+11. Indie Film Music Contest: czy PDF z uwagami jurora ma zostać dostępny?
+
+**Do sprawdzenia**
+
+12. Posłuchaj raz sześciu filmów po zmianie głośności: demo AI Audio Research, Amorak, klip z God of War, XR Labs, Boney Boogaloo i Stomach Aches.
+13. Otwórz stronę na prawdziwym iPhonie, także trzymanym poziomo. Silnik Safari i Firefox sprawdzono raz, w drugiej rundzie krytyki, na komputerze i przed późniejszymi zmianami.
