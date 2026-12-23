@@ -78,10 +78,10 @@ Nowa strona powstaje na gałęzi roboczej i nie jest skończona. Tabele opisują
 
 - Długość showreela. Obecny ma 2:29. Jedno źródło radzi 2–3 minuty, badanie portfoliów audio poleca 90–150 sekund.
 - Nazwiska do potwierdzenia: animatorzy Akantilado, scenarzysta i kompozytor Shadow Frames.
-- Osobne wycinanki dla AudioQ, AutoTrim, Mówika i Transientiki. Teraz mają zastępcze.
-- Waga buildu po dodaniu treści na 18 stronach projektów. Limit to 700 MB, 23 grudnia było 384,17 MB.
 
 ## Rozstrzygnięte 23 grudnia
 
+- Każdy projekt ma własną wycinankę. AudioQ, AutoTrim, Mówik, Transientica i XR Labs mają rysowane, bo nie ma w nich postaci do wycięcia.
+- Waga buildu z pełną treścią to 650 MB przy limicie 700 MB. Najwięcej ważą filmy.
 - Przycisk showreela stoi pod zdaniem o Igorze, a odnośnik „About” jest w menu.
 - W wersji roboczej na stronie głównej została szóstka ze szkicu. XR Labs, Transientica i AudioQ są w pierwszych dwóch rzędach listy projektów.

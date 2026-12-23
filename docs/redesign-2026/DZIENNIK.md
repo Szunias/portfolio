@@ -188,3 +188,81 @@ Co już działa, sprawdzone w przeglądarce na buildzie z `540dbf6`:
 - CV w dwóch wersjach. Odnośnik „CV” na stronie prowadzi jeszcze do starego pliku.
 - Testy i kontrole. Stare testy dotyczą usuniętej strony i trzeba je napisać od nowa.
 - Dokumentacja projektu, w tym reguły tekstu. `AGENTS.md` i `HUMANIZE-GUIDE.md` są jeszcze bez zmian.
+
+## 23.12.2026, etap 11: wszystkie strony mają treść
+
+**Zrobione.** Od `1e2e11c` każdy z 20 projektów ma swoją stronę z nowym tekstem oraz filmem lub innym materiałem. W `b9d32ff` napisano od nowa testy, kontrolę w przeglądarce oraz reguły w `AGENTS.md` i `HUMANIZE-GUIDE.md`. Reguły nie wymagają już technicznego dowodu przy każdym zdaniu.
+
+**Długość.** Przy 1440 × 900 strony projektów mają od 1,7 do 2,1 ekranu. Na telefonie jest to od 1,9 do 2,9.
+
+**Waga buildu.** Wzrosła do 650,04 MB, tak jak zapowiadał wpis z etapu 8. Zostało 50 MB do własnego limitu. Plik showreela ma 78,36 MB przy limicie 80 MB na jeden plik.
+
+## 23.12.2026, etap 12: pierwsza runda krytyki
+
+**Zrobione.** Strony oceniło sześć osobnych spojrzeń, w skali do 10:
+
+| Kto patrzył | Ocena |
+|---|---|
+| Kierownik artystyczny | 7,5 |
+| Telefon | 7 |
+| Pierwsza wizyta | 7,5 |
+| Osoba rekrutująca | 7,5 |
+| Redaktor | 6,5 |
+| Dostępność i ruch | 7 |
+
+Uwagi zebrano w jedną listę 40 zmian: 14 koniecznych, 19 zalecanych i 7 drobnych. Prawie wszystkie wprowadzono (`3575f64`). Najważniejsze:
+- Przyciski i paski wyraźnie wyglądają na klikalne.
+- Pod tytułem projektu jest zwykłym językiem napisane, co zrobił Igor, na przykład „My horror game” albo „Film music and sound”.
+- Okno filmu otwiera się z naciśniętego przycisku.
+- Wielowierszowe tytuły mają jeden, ciaśniejszy odstęp i czytają się jak jeden kawałek papieru.
+- W stopce stron projektów jest „See all projects”.
+- Shadow Frames otwiera się zwiastunem 0:55. Pełna rozgrywka, 14:03, jest niżej.
+- Podpis „Made with” zniknął tam, gdzie sugerował współpracę, której nie było, na przykład przy God of War i Baldur's Gate 3.
+
+**Lista projektów.** Frankenstahl, jako pierwszy, zajmuje dwa pola, więc ostatni rząd jest pełny. Dwa pola w tym samym kolorze nie stykają się, także po wybraniu Sound, Music lub Code. Protokolant sprawdził to w ośmiu szerokościach okna i czterech widokach.
+
+**Odrzucone.** 19 uwag, między innymi:
+- wszystkie wolne pola dla pierwszego projektu, bo przy trzech kolumnach zająłby prawie cały rząd,
+- czarny przycisk do listy projektów na stronie głównej, bo konkurowałby z showreelem,
+- zdanie o miksie kinowym w Akantilado, bo nie potwierdza go żadne źródło.
+
+**Zmiana zdania.** Zbiorcza lista odradzała podpisy z rolą na wszystkich 19 polach. Ostatecznie są na każdym.
+
+## 23.12.2026, etap 13: ostateczne wycinanki
+
+**Zrobione.** Pracowały trzy osoby wykonujące, potem był przegląd artystyczny i druga tura. W repozytorium jest 38 wycinanek: 9 rysowanych, 27 z klatek i grafik projektów oraz 2 portrety Igora. Zastępcze obrazki z etapu 8 zniknęły.
+
+**Metoda.** Uśrednione klatki filmu, maski robione ręcznie, szarości jak w druku i kanciasty papierowy margines. Rysunki powstały jako SVG. Według wykonawców nie użyto żadnego generatora obrazów.
+
+**Co się zmieniło.**
+- XR Labs to teraz gogle VR, a nie żołnierze.
+- Richter pokazuje statek z boku.
+- Sound Redesigns to topór.
+- Transientica ma troje ust: dla stopy, werbla i hi-hatu.
+- Shadow Frames to ręka wychodząca z polaroidu.
+
+## 23.12.2026, etap 14: CV i obrazki odnośników
+
+**Zrobione.**
+- Dwie wersje CV, każda na jednej stronie A4 (`d74daf7`). Rysowana jest w stylu strony, z portretem i wycinankami. Prosta ma jedną kolumnę i żadnych obrazów.
+- W obu XR Labs stoi nad projektami. Menu prowadzi do wersji rysowanej, a strona kontaktu także do prostej.
+- Oba pliki robi `scripts/build-cv.cjs`. Podmienia je tylko wtedy, gdy przejdą kontrolę.
+- Każda z 26 stron ma własny obrazek, który widać po wysłaniu odnośnika (`scripts/make-og.cjs`). Obrazkiem strony głównej jest ona sama.
+
+## 23.12.2026, etap 15: kontrola przed drugą rundą
+
+**Sprawdzone.** Protokolant zbudował stronę z czystej kopii `3575f64` i powtórzył obie kontrole:
+- 255 testów, wszystkie przeszły.
+- Kontrola w przeglądarce: 26 stron, siedem rozmiarów okna, 1407 sprawdzeń, 0 problemów.
+
+Wcześniej kontrola wykryła tekst nachodzący na wycinanki w niskich oknach laptopów. Poprawiono to, a taki rozmiar okna jest teraz sprawdzany zawsze.
+
+**W toku lub następne.**
+- Plansze tytułowe showreela w papierowym stylu. Pliki są w katalogu roboczym, jeszcze bez commita.
+- Druga runda krytyki.
+- Podmiana strony na `main`. Do tej chwili `main` stoi na `366a288`.
+
+**Pytania do Igora.**
+- Kto napisał scenariusz i muzykę do Shadow Frames?
+- Skąd pochodzi muzyka w Not Today, Darling!?
+- Na jakiej licencji jest AutoTrim? Do czasu odpowiedzi strona nie pisze, że jest darmowy.
