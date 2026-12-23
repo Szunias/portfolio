@@ -38,10 +38,11 @@ function enhanceImageAccessibility(html) {
     const isFirstImage = imageIndex === 0;
     imageIndex += 1;
     if (!hasAttr(next, 'alt')) next = ` alt=""${next}`;
-    if (!hasAttr(next, 'decoding')) next = ` decoding="async"${next}`;
     // An image the author marked fetchpriority="high" is above the fold, so it
-    // is never deferred, wherever it sits in the document.
+    // is never deferred, wherever it sits in the document, and the page does not
+    // unfold with an empty field.
     const isPriority = /\bfetchpriority\s*=\s*["']?high\b/i.test(next);
+    if (!hasAttr(next, 'decoding')) next = ` decoding="${isPriority ? 'sync' : 'async'}"${next}`;
     if (!isFirstImage && !isPriority && !hasAttr(next, 'loading')) next = ` loading="lazy"${next}`;
     return `<img${next}>`;
   });

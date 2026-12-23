@@ -46,6 +46,10 @@
     document.dispatchEvent(new CustomEvent('site:quiet'));
     cinema.querySelector('b').textContent = link.dataset.film;
     cinema.append(screen(link));
+    // The window opens from whatever was pressed.
+    const box = link.getBoundingClientRect();
+    const at = (x, y) => `${(x / innerWidth * 100).toFixed(1)}% ${(y / innerHeight * 100).toFixed(1)}%`;
+    cinema.style.setProperty('--from', `polygon(${at(box.left, box.top)}, ${at(box.right, box.top)}, ${at(box.right, box.bottom)}, ${at(box.left, box.bottom)})`);
     cinema.showModal();
     const video = cinema.querySelector('video');
     video?.play().catch(() => { /* the controls stay visible */ });

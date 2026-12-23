@@ -99,7 +99,8 @@ function validateGeneratedHtml(htmlFiles, { dist, config }) {
       if (localFile.endsWith('.html') && !htmlFileSet.has(localFile)) {
         issues.push(`${file}: broken local page link ${href}`);
       }
-      if (hash) {
+      // The views of the projects page are opened by quilt.js, not scrolled to.
+      if (hash && !/\bdata-view=/.test(match[0])) {
         const targetId = decodeFragment(hash);
         if ((!localFile || localFile === file) && !fragmentTargets.has(targetId)) {
           issues.push(`${file}: missing same-page fragment ${href}`);

@@ -3,6 +3,7 @@
  * the page's field colour, its cut letters and its cut-out.
  *   node scripts/make-og.cjs            every page
  *   node scripts/make-og.cjs ray music  only these
+ * The card of the home page is the page itself, so build the site first.
  * Needs Playwright with Chromium. Results go to src/assets/og/. */
 const fs = require('node:fs');
 const path = require('node:path');
@@ -10,6 +11,7 @@ const { pathToFileURL } = require('node:url');
 const { chromium } = require('playwright');
 const { loadLetters, snipHtml } = require('./build/lettering.cjs');
 const { loadProjects } = require('./build/project-index.cjs');
+const { createPreviewServer } = require('./serve-dist.cjs');
 const { pages } = require('../site.config.cjs');
 
 const ROOT = path.join(__dirname, '..');
@@ -18,7 +20,6 @@ const css = ['_tokens', '_chrome'].map(name => fs.readFileSync(path.join(ROOT, `
 
 // Pages that are not projects. Extra figures stand in a row, back to front.
 const OTHER = {
-  index: { title: 'Igor/Szuniewicz', field: 'red', figures: ['nottoday', 'frankenstahl'] },
   projects: { title: 'Projects', field: 'yellow', figures: ['tailwater', 'ray', 'nottoday'] },
   about: { title: 'I’m Igor', field: 'green', figures: ['igor'] },
   music: { title: 'Music', field: 'pink', figures: ['music'] },
@@ -45,6 +46,16 @@ function card(slug, projects, letters) {
   </style><body class="field--${field}"><div class="cast">${images}</div>${snipHtml(title, letters)}`;
 }
 
+/** The home page without its menu and button. */
+async function home(sheet) {
+  const server = createPreviewServer(path.join(ROOT, 'dist')).listen(0, '127.0.0.1');
+  await new Promise(resolve => { server.once('listening', resolve); });
+  await sheet.goto(`http://127.0.0.1:${server.address().port}/`);
+  await sheet.addStyleTag({ content: '.bar, .me .play, .skip-link { display: none !important; } .me { top: 9cqh !important; } .me h1 { --h: min(17cqh, 8cqw) !important; } .me .snips__line + .snips__line { --h: min(13cqh, 6.4cqw) !important; } .me p { font-size: 1.9rem !important; }' });
+  await sheet.screenshot({ path: path.join(OUT, 'index.jpg'), type: 'jpeg', quality: 84 });
+  server.close();
+}
+
 async function main() {
   const wanted = process.argv.slice(2);
   const projects = loadProjects();
@@ -56,6 +67,7 @@ async function main() {
     const sheet = await browser.newPage({ viewport: { width: 1200, height: 630 } });
     for (const { slug } of pages) {
       if (wanted.length && !wanted.includes(slug)) continue;
+      if (slug === 'index') { await home(sheet); continue; }
       fs.writeFileSync(temporary, card(slug, projects, letters));
       await sheet.goto(pathToFileURL(temporary).href);
       await sheet.screenshot({ path: path.join(OUT, `${slug}.jpg`), type: 'jpeg', quality: 82 });

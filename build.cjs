@@ -285,10 +285,12 @@ function chromeTokens(page) {
     SLUG: page.slug === '404' ? 'error' : page.slug,
     FIELD: field,
     THEME_COLOR: FIELD_COLOURS[field],
-    CURRENT_PROJECTS: current('projects'),
+    CURRENT_PROJECTS: page.layout === 'project' ? ' aria-current="true"' : current('projects'),
     CURRENT_MUSIC: current('music'),
     CURRENT_ABOUT: current('about'),
     CURRENT_CONTACT: current('contact'),
+    // At the end of a project the way back to all of them is at hand.
+    FOOT_START: page.layout === 'project' ? '<a class="foot__all" href="projects.html">See all projects</a>' : '<span>Igor Szuniewicz, Graz</span>',
   };
 }
 
@@ -426,7 +428,7 @@ function buildPage(page) {
   html = html.replace('<!-- CSS -->', () => `<link rel="stylesheet" href="${escAttr(pageCssHref)}">`);
   html = markDecorativeImages(html.replace('<!-- CONTENT -->', () => content));
   html = html.replace('<!-- JS -->', () => jsSrc
-    ? `<script src="${escAttr(page.layout === 'error' ? `/${jsSrc}` : jsSrc)}" defer></script>`
+    ? `<script src="${escAttr(page.layout === 'error' ? `/${jsSrc}` : jsSrc)}" defer blocking="render"></script>`
     : '');
 
   // 6. Structured data
@@ -603,14 +605,14 @@ function validateConfig(cfg) {
 // The CV keeps one public filename, so phones that opened or downloaded an
 // earlier PDF kept showing it from their cache. A content hash in the query
 // string gives every new CV a new URL; the file on disk stays where it was.
-const CV_FILE = 'Igor_Szuniewicz_CV.pdf';
+const CV_FILES = ['Igor_Szuniewicz_CV.pdf', 'Igor_Szuniewicz_CV_plain.pdf'];
 
 function fileVersion(file) {
   return crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex').slice(0, 10);
 }
 
-function versionCvLinks(html, version) {
-  return html.replace(/(href=["'](?:\/)?Igor_Szuniewicz_CV\.pdf)(["'])/g, `$1?v=${version}$2`);
+function versionCvLinks(html, versions) {
+  return html.replace(/(href=["']\/?)(Igor_Szuniewicz_CV(?:_plain)?\.pdf)(["'])/g, (_, before, file, quote) => `${before}${file}?v=${versions[file]}${quote}`);
 }
 
 // Staged build orchestration; publication is the final step.
@@ -634,10 +636,10 @@ function main() {
   const htmlOutputs = [];
 
   // Build templated pages
-  const cvVersion = fileVersion(path.join(__dirname, CV_FILE));
+  const cvVersions = Object.fromEntries(CV_FILES.map(file => [file, fileVersion(path.join(__dirname, file))]));
   for (const page of config.pages) {
     try {
-      const html = versionCvLinks(buildPage(page), cvVersion);
+      const html = versionCvLinks(buildPage(page), cvVersions);
       const outPath = safeDistPath(`${page.slug}.html`);
       if (!outPath) throw new Error(`Unsafe page output path for slug: ${page.slug}`);
       fs.writeFileSync(outPath, html, 'utf8');
@@ -735,7 +737,7 @@ function main() {
     'UnrealEngineDemo.mp4',
     'PythonPrototypeDemo.mp4',
     'szuniewicz-ai-audio-thesis-2026.pdf',
-    'Igor_Szuniewicz_CV.pdf',
+    ...CV_FILES,
     'aithesiscover.png',
   ];
   for (const f of rootAssets) {

@@ -26,7 +26,7 @@ function validateMusic(catalog) {
 const label = track => track.name || track.title;
 
 function button(track, className, inner) {
-  return `<button class="${className}" type="button" data-tape="${escAttr(label(track))}" data-artist="${escAttr(track.artist)}" data-src-e="${escAttr(track['src-e'])}">${inner}</button>`;
+  return `<button class="${className}" type="button" data-tape="${escAttr(label(track))}" data-artist="${escAttr(track.artist)}" data-src-e="${escAttr(track['src-e'])}"${track.page ? ` data-page="${escAttr(track.page)}"` : ''}>${inner}</button>`;
 }
 
 function pick({ title, field }, catalog) {

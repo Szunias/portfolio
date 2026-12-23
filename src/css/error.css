@@ -1,7 +1,11 @@
 .lost { position: relative; min-height: 100svh; display: flex; flex-direction: column; justify-content: center; gap: 1.3rem; padding: 6rem var(--edge) 3rem; background: var(--field); color: var(--on); font-size: var(--lead); overflow: hidden; }
 .lost > :not(.figure) { position: relative; z-index: 1; }
-.lost .snips { --h: min(19vw, 26svh); gap: 0; }
+.lost .snips { --h: min(15vw, 26svh); gap: 0; }
 .lost .figure { position: absolute; right: 0; bottom: 0; width: 46vw; height: 80%; object-fit: contain; object-position: bottom right; }
 .lost__go { display: flex; flex-wrap: wrap; gap: .4rem 1.8rem; font-weight: 700; }
 .lost__go a { padding: .5rem 0; }
-@media (max-width: 60rem) { .lost { justify-content: flex-start; } .lost .figure { width: 100%; height: min(46%, calc(100% - 26rem)); } }
+@media (max-width: 60rem) {
+  .lost { justify-content: flex-start; padding-bottom: 0; }
+  .lost .snips { --h: min(19vw, 26svh); }
+  .lost .figure { position: relative; order: 9; width: 100%; height: auto; max-height: 46svh; margin-top: auto; }
+}

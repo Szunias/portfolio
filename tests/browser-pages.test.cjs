@@ -87,13 +87,13 @@ const doing = work => projects.filter(project => project.did.includes(work)).map
 test('a shared address opens its view, and an unknown one shows everything', () => {
   for (const work of ['sound', 'music', 'code']) {
     const { slugs, $ } = quilt(`#${work}`);
-    assert.deepEqual(slugs(), doing(work));
+    assert.deepEqual(slugs().sort(), doing(work).sort());
     assert.equal($('[aria-current]').dataset.view, work);
     assert.equal($('[data-quilt-status]').textContent, `${doing(work).length} projects`);
   }
   for (const hash of ['', '#contact']) {
     const { slugs, $ } = quilt(hash);
-    assert.deepEqual(slugs(), projects.map(project => project.slug));
+    assert.deepEqual(slugs().sort(), projects.map(project => project.slug).sort());
     assert.equal($('[aria-current]').dataset.view, 'all');
   }
 });
@@ -101,7 +101,7 @@ test('a shared address opens its view, and an unknown one shows everything', () 
 test('pressing a view filters in place and keeps the address shareable', () => {
   const { $, $$, slugs, window } = quilt();
   assert.equal($('[data-view="music"]').click().defaultPrevented, true);
-  assert.deepEqual(slugs(), doing('music'));
+  assert.deepEqual(slugs().sort(), doing('music').sort());
   assert.equal(window.location.hash, '#music');
   assert.equal($$('[aria-current]').length, 1);
   $('[data-view="all"]').click();
@@ -109,27 +109,47 @@ test('pressing a view filters in place and keeps the address shareable', () => {
   assert.equal(window.location.href, 'https://example.test/projects.html');
 });
 
-test('hand-cut neighbours still meet and the outer edge stays straight', () => {
-  // Every corner is written as its distance from the corner of the grid cell.
-  const corners = item => {
-    const pairs = item.querySelector('a').style.clipPath.match(/^polygon\((.*)\)$/)[1].split(', ')
-      .map(pair => pair.match(/calc\([^)]*\)|\S+/g).map(value => (value.startsWith('calc') ? 26 - parseFloat(value.split('- ')[1]) : parseFloat(value) - 26).toFixed(1)));
-    return { topLeft: pairs[0], topRight: pairs[1], bottomRight: pairs[2], bottomLeft: pairs[3] };
+test('hand-cut neighbours still meet, the outer edge stays straight and no two alike touch', () => {
+  // Every corner is written as its distance from a corner of the grid cells.
+  const corners = (item, row, column, span) => {
+    const pairs = item.querySelector('a').style.clipPath.match(/^polygon\((.*)\)$/)[1].split(', ').map(pair => pair.match(/calc\([^)]*\)|\S+/g));
+    const bottom = pairs.slice(span + 1).reverse();
+    const at = (pair, step, edge) => {
+      const x = pair[0].startsWith('calc') ? 26 - parseFloat(pair[0].split('- ')[1]) : parseFloat(pair[0]) - 26 - step * 1400 / at.columns;
+      const y = pair[1].startsWith('calc') ? 26 - parseFloat(pair[1].split('- ')[1]) : parseFloat(pair[1]) - 26;
+      return [`${row + edge},${column + step}`, x.toFixed(1), y.toFixed(1)];
+    };
+    at.columns = corners.columns;
+    return [...pairs.slice(0, span + 1).map((pair, step) => at(pair, step, 0)), ...bottom.map((pair, step) => at(pair, step, 1))];
   };
   for (const columns of [5, 4, 3, 2]) {
+    corners.columns = columns;
+    const seen = new Map();
+    const colours = [];
     const items = quilt('', columns).shown();
-    items.forEach((item, index) => {
-      const at = `${columns} columns, field ${index}`;
-      const own = corners(item);
-      const right = (index + 1) % columns && items[index + 1];
-      const below = items[index + columns];
-      if (right) assert.deepEqual([own.topRight, own.bottomRight], [corners(right).topLeft, corners(right).bottomLeft], at);
-      if (below) assert.deepEqual(own.bottomLeft, corners(below).topLeft, at);
-      if (index % columns === 0) assert.equal(Number(own.topLeft[0]), 0, at);
-      if (index < columns) assert.equal(Number(own.topLeft[1]), 0, at);
-    });
-    const last = items.at(-1).style.gridColumn;
-    assert.equal(last, columns - (items.length - 1) % columns > 1 ? `span ${columns - (items.length - 1) % columns}` : '', 'the last field fills its row');
+    let cell = 0;
+    for (const item of items) {
+      const span = Number(/span (\d)/.exec(item.style.gridColumn || '')?.[1] || 1);
+      const row = Math.floor(cell / columns);
+      const column = cell % columns;
+      assert.ok(column + span <= columns, 'a field stays in its row');
+      const colour = /field--(\w+)/.exec(item.querySelector('a').className)[1];
+      for (let step = 0; step < span; step += 1) {
+        assert.notEqual(colour, colours[cell + step - columns], `${columns} columns, cell ${cell}`);
+        if (!step && column) assert.notEqual(colour, colours[cell - 1], `${columns} columns, cell ${cell}`);
+      }
+      for (let step = 0; step < span; step += 1) colours[cell + step] = colour;
+      for (const [place, x, y] of corners(item, row, column, span)) {
+        if (seen.has(place)) assert.deepEqual([x, y], seen.get(place), `${columns} columns, corner ${place}`);
+        seen.set(place, [x, y]);
+        const [r, c] = place.split(',').map(Number);
+        if (c === 0 || c === columns) assert.equal(Number(x), 0, `${columns} columns, corner ${place}`);
+        if (r === 0) assert.equal(Number(y), 0, `${columns} columns, corner ${place}`);
+      }
+      cell += span;
+    }
+    assert.equal(cell % columns, 0, 'the last row is full');
+    assert.equal(items[0].querySelector('a').getAttribute('href'), 'frankenstahl.html');
   }
 });
 

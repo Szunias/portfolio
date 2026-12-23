@@ -32,23 +32,37 @@
       column === 0 || column === columns ? 0 : shift(row, column, 1) * reachX,
       row === 0 || row === rows ? 0 : shift(row, column, 2) * PAD * .62,
     ];
-    shown.forEach((item, index) => {
-      const row = Math.floor(index / columns);
-      const column = index % columns;
-      // The last field stretches over whatever is left of its row.
-      const last = index === shown.length - 1;
-      const span = last ? columns - column : 1;
+    // Spare cells go to the first project, and to the last one if there are many.
+    // A project whose colour equals its left or upper neighbour waits for a later cell.
+    const spare = rows * columns - shown.length;
+    const first = Math.min(spare, 1);
+    const colour = item => /field--(\w+)/.exec(item.firstElementChild.className)[1];
+    const taken = [];
+    let cell = 0;
+    for (let i = 0; i < shown.length; i += 1) {
+      const span = i === 0 ? 1 + first : i === shown.length - 1 ? rows * columns - cell : 1;
+      const near = [cell % columns ? taken[cell - 1] : '', ...Array.from({ length: span }, (_, k) => taken[cell + k - columns])];
+      const next = shown.findIndex((item, k) => k >= i && !near.includes(colour(item)) && !(cell >= (rows - 1) * columns && rows > 1 && colour(item) === 'ink'));
+      if (i && next > i) shown.splice(i, 0, shown.splice(next, 1)[0]);
+      const item = shown[i];
+      const row = Math.floor(cell / columns);
+      const column = cell % columns;
+      for (let k = 0; k < span; k += 1) taken[cell + k] = colour(item);
+      cell += span;
       item.style.gridColumn = span > 1 ? `span ${span}` : '';
+      item.classList.toggle('is-wide', span > 1);
+      const point = (r, c, bottom) => {
+        const [x, y] = corner(r, c);
+        const left = c === column + span ? `calc(100% - ${(PAD - x).toFixed(1)}px)` : `${(PAD + (c - column) * width + x).toFixed(1)}px`;
+        return `${left} ${bottom ? `calc(100% - ${(PAD - y).toFixed(1)}px)` : `${(PAD + y).toFixed(1)}px`}`;
+      };
+      const steps = Array.from({ length: span + 1 }, (_, k) => column + k);
       const field = item.firstElementChild;
-      const right = column + span;
-      const [ax, ay] = corner(row, column);
-      const [bx, by] = corner(row, right);
-      const [cx, cy] = corner(row + 1, right);
-      const [dx, dy] = corner(row + 1, column);
-      const near = (n, a) => `${(n + a).toFixed(1)}px`;
-      const far = (n, a) => `calc(100% - ${(n - a).toFixed(1)}px)`;
-      field.style.clipPath = `polygon(${near(PAD, ax)} ${near(PAD, ay)}, ${far(PAD, bx)} ${near(PAD, by)}, ${far(PAD, cx)} ${far(PAD, cy)}, ${near(PAD, dx)} ${far(PAD, dy)})`;
-    });
+      field.style.clipPath = `polygon(${[...steps.map(c => point(row, c, false)), ...steps.reverse().map(c => point(row + 1, c, true))].join(', ')})`;
+      field.style.paddingLeft = `${(PAD + 21 + Math.max(0, corner(row, column)[0], corner(row + 1, column)[0])).toFixed(1)}px`;
+    }
+    // Put the pages in the order they are seen, for the keyboard, but only when it changed.
+    if ([...quilt.children].filter(item => !item.hidden).some((item, i) => item !== shown[i])) quilt.append(...shown);
     quilt.classList.add('is-cut');
   }
 

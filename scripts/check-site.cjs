@@ -23,8 +23,8 @@ const ROOT = path.join(__dirname, '..');
 const RESULTS = path.join(ROOT, 'layout-results');
 const DESKTOP = [1440, 900];
 const PHONE = [390, 844];
-const SIZES = [DESKTOP, [1024, 768], [768, 1024], PHONE, [320, 640]];
-const HOME_SIZES = [[1100, 760], [1280, 720], [1920, 1080], [2560, 1080]];
+const SIZES = [DESKTOP, [1366, 650], [1024, 768], [768, 1024], [844, 390], PHONE, [320, 640]];
+const HOME_SIZES = [[1100, 760], [1280, 600], [1280, 720], [1920, 1080], [2560, 1080]];
 // How many windows tall a page may be, so that pages stay short.
 const TALLEST = { '1440x900': 2.6, '390x844': 3.6 };
 
@@ -85,7 +85,13 @@ function measure({ phone, oneWindow, tallest, targetsOnly }) {
     .map(value => (value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4))
     .reduce((sum, value, index) => sum + value * [.2126, .7152, .0722][index], 0);
   const contrast = (a, b) => { const [low, high] = [light(a), light(b)].sort((x, y) => x - y); return (high + .05) / (low + .05); };
-  const paints = element => rgba(getComputedStyle(element).backgroundColor)[3] > 250;
+  // A slanted field is painted by the ::before of the element.
+  const paper = element => {
+    const own = getComputedStyle(element).backgroundColor;
+    const before = getComputedStyle(element, '::before');
+    return rgba(own)[3] > 250 || before.content === 'none' || before.position !== 'absolute' || before.zIndex !== '-1' ? own : before.backgroundColor;
+  };
+  const paints = element => rgba(paper(element))[3] > 250;
 
   /* the cut-outs: which points of the page are really covered by the figure */
   const figures = [...document.querySelectorAll('img.figure')].filter(image => image.naturalWidth).map(image => {
@@ -151,7 +157,7 @@ function measure({ phone, oneWindow, tallest, targetsOnly }) {
       if (!onFigure && ground) {
         const style = getComputedStyle(element);
         const large = lettering || parseFloat(style.fontSize) >= 24 || (parseFloat(style.fontSize) >= 18.66 && Number(style.fontWeight) >= 700);
-        const ratio = contrast(rgba(colour()), rgba(getComputedStyle(ground).backgroundColor));
+        const ratio = contrast(rgba(colour()), rgba(paper(ground)));
         if (ratio < (large ? 3 : 4.5)) problems.contrast.push(`${name} has a contrast of ${ratio.toFixed(2)}`);
       }
     }

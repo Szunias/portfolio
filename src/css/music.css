@@ -14,11 +14,16 @@
 .row:hover, .row.is-on { font-weight: 700; }
 .row.is-playing span:first-child::before { content: ""; display: inline-block; width: .75em; height: .8em; margin-right: .5em; background: currentColor; clip-path: polygon(0 0, 36% 0, 36% 100%, 0 100%, 0 0, 64% 0, 100% 0, 100% 100%, 64% 100%, 64% 0); }
 button.tape { width: 100%; text-align: left; }
+@media (min-width: 60.01rem) and (max-height: 47rem) { .listen__head { min-height: 0; padding-top: 4.6rem; } .listen__head .snips { --h: min(13vw, 20svh); } .listen__head .figure { height: calc(100svh - 24rem); } }
 @media (max-width: 60rem) {
   .listen { grid-template-columns: minmax(0, 1fr); }
   .listen__head { position: relative; height: auto; min-height: 0; padding: 4.8rem var(--edge) 0; display: grid; }
   .listen__head .snips { --h: min(34vw, 11rem); }
-  .listen__head .figure { position: static; width: 100%; height: auto; max-height: 15rem; margin-top: 1rem; }
-  .listen__list { padding: 1.6rem var(--edge) 2.6rem; }
+  .listen__head .figure { position: static; width: 100%; height: auto; max-height: 15rem; margin-top: 1rem; object-position: bottom right; }
+  .listen__list { position: relative; z-index: 1; margin-top: -4.9rem; padding: 1.6rem var(--edge) 2.6rem; }
+}
+/* While something plays, the hand plays along. */
+@media (prefers-reduced-motion: no-preference) {
+  .is-sounding .listen__head .figure { transform-origin: 40% 100%; animation: fidget 2.4s steps(1, end) infinite; }
 }
 @media (max-width: 40rem) { .rows { columns: 1; } }

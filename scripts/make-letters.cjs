@@ -12,6 +12,8 @@
  *   npm install --prefix /tmp/letters opentype.js @fontsource/passion-one
  *   NODE_PATH=/tmp/letters/node_modules node scripts/make-letters.cjs "New words" ...
  *   NODE_PATH=... node scripts/make-letters.cjs --all     (recut every stored word)
+ *
+ * Words marked "hand": true were corrected by hand and are never recut.
  */
 const fs = require('node:fs');
 const path = require('node:path');
@@ -121,7 +123,7 @@ function main() {
   for (const text of args.filter(a => a !== '--all')) words.push(...text.split(/\s+/).filter(Boolean));
   data.top = TOP;
   data.height = BOTTOM - TOP;
-  for (const word of words) data.words[word] = cutWord(fonts, word);
+  for (const word of words) if (!data.words[word]?.hand) data.words[word] = cutWord(fonts, word);
   data.words = Object.fromEntries(Object.entries(data.words).sort(([a], [b]) => a.localeCompare(b)));
   fs.writeFileSync(OUT, `${JSON.stringify(data, null, 1)}\n`);
   console.log(`${words.length} words cut, ${Object.keys(data.words).length} stored`);

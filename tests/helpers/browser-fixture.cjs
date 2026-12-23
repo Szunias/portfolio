@@ -83,7 +83,7 @@ class Element extends Target {
   closest(selector) { for (let node = this; node instanceof Element; node = node.parentNode) if (node.matches(selector)) return node; return null; }
   querySelectorAll(selector) { return this.children.flatMap(child => [...(child.matches(selector) ? [child] : []), ...child.querySelectorAll(selector)]); }
   querySelector(selector) { return this.querySelectorAll(selector)[0] || null; }
-  getBoundingClientRect() { return this.box; }
+  getBoundingClientRect() { return this.box || { left: 0, top: 0, right: 0, bottom: 0, width: 0, height: 0 }; }
   focus() { this.window.document.activeElement = this; }
   click(detail) { return this.emit('click', detail); }
   // <dialog>
@@ -123,7 +123,7 @@ function browser(body, { url = 'https://example.test/', globals = {} } = {}) {
   const timers = [];
   const storage = new Map();
   Object.assign(window, {
-    location: new URL(url), console, URL, atob, Intl, Date, navigator: {}, HTMLDialogElement: Element,
+    location: new URL(url), console, URL, atob, Intl, Date, navigator: {}, HTMLDialogElement: Element, innerWidth: 1440, innerHeight: 900,
     matchMedia: () => ({ matches: false }),
     getComputedStyle: element => element.computed || {},
     setTimeout: callback => timers.push(callback),

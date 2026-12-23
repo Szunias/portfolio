@@ -63,5 +63,5 @@ npm run build
 NODE_PATH=<folder>/node_modules npm run check:site   # needs Playwright
 ```
 
-`check:site` opens every page in five window sizes and presses what can be
+`check:site` opens every page in seven window sizes and presses what can be
 pressed. Pull requests run all of it. If a check fails, fix the page, not the check.

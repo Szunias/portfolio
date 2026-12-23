@@ -61,7 +61,7 @@ function buildFixture(t, options = {}) {
   write('notes.html', '<!doctype html><html lang="en"><head><title>Notes</title></head><body><h1>Notes</h1></body></html>');
   for (const slug of PROJECTS) for (const size of ['', '-s']) write(`src/assets/cut/${slug}${size}.webp`, 'fixture');
   for (const asset of ['src/assets/favicon-mark.ico', 'src/assets/tune.mp3', 'audioqscreenshot.png', 'transienticascreenshot.png',
-    'UnrealEngineDemo.mp4', 'PythonPrototypeDemo.mp4', 'szuniewicz-ai-audio-thesis-2026.pdf', 'Igor_Szuniewicz_CV.pdf', 'aithesiscover.png']) write(asset, 'fixture');
+    'UnrealEngineDemo.mp4', 'PythonPrototypeDemo.mp4', 'szuniewicz-ai-audio-thesis-2026.pdf', 'Igor_Szuniewicz_CV.pdf', 'Igor_Szuniewicz_CV_plain.pdf', 'aithesiscover.png']) write(asset, 'fixture');
 
   const module = { exports: {} };
   const localRequire = name => name === './site.config.cjs' ? config : realRequire(name);

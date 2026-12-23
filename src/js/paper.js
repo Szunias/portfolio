@@ -9,20 +9,17 @@
 
   function linkTo(url) {
     const target = path(url);
-    const links = [...document.querySelectorAll('a[data-field], .patch, .next')].filter(a => path(a.href) === target);
-    return links.find(a => a.matches(':hover, :focus')) || links[0] || null;
+    const links = [...document.querySelectorAll('.tile a, .patch, .next')].filter(a => a.href && path(a.href) === target);
+    const link = links.find(a => a.matches(':hover, :focus')) || links[0];
+    return link ? link.closest('.tile') || link : null;
   }
 
-  function name(link) {
-    link.style.viewTransitionName = 'field';
+  // A page may hold each name once, so its own poster gives the names away.
+  function name(link, on = true) {
+    for (const own of document.querySelectorAll('.hero, .hero .figure')) own.style.viewTransitionName = on ? 'none' : '';
+    link.style.viewTransitionName = on ? 'field' : '';
     const figure = link.querySelector('.figure');
-    if (figure) figure.style.viewTransitionName = 'figure';
-  }
-
-  function unname(link) {
-    link.style.viewTransitionName = '';
-    const figure = link.querySelector('.figure');
-    if (figure) figure.style.viewTransitionName = '';
+    if (figure) figure.style.viewTransitionName = on ? 'figure' : '';
   }
 
   function outline(link) {
@@ -46,7 +43,7 @@
     if (!link) return;
     try { sessionStorage.setItem(KEY, outline(link)); } catch { /* storage is optional */ }
     name(link);
-    event.viewTransition.finished.finally(() => unname(link));
+    event.viewTransition.finished.finally(() => name(link, false));
   });
 
   addEventListener('pagereveal', event => {
@@ -65,6 +62,10 @@
     const link = previous && new URL(previous).origin === location.origin ? linkTo(previous) : null;
     if (!link) return;
     name(link);
-    event.viewTransition.finished.finally(() => unname(link));
+    document.documentElement.dataset.fold = '';
+    event.viewTransition.finished.finally(() => {
+      name(link, false);
+      delete document.documentElement.dataset.fold;
+    });
   });
 })();

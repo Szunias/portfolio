@@ -52,7 +52,7 @@ function nextHtml(slug, projects, letters) {
   // A page that is not listed (noindex) hands over to the first project.
   const next = projects[(at + 1) % projects.length];
   return `<a class="next field--${next.field}" href="${next.slug}.html">
-<span class="next__text"><span>Next<span class="vh">: ${escapeHtml(next.name)}</span></span>${snipHtml(next.name, letters)}</span>
+<span class="next__text"><span>Next<span class="vh">: ${escapeHtml(next.name)}</span></span>${snipHtml(next.short || next.name, letters)}</span>
 ${figureTag(next.slug, ' loading="lazy"')}
 </a>`;
 }

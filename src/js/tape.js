@@ -20,7 +20,7 @@
     deck = document.createElement('section');
     deck.className = 'deck';
     deck.setAttribute('aria-label', 'Player');
-    deck.innerHTML = '<button class="deck__toggle" type="button"></button><span class="deck__title"></span>'
+    deck.innerHTML = '<button class="deck__toggle" type="button"></button><span class="deck__what"><span class="deck__title"></span> <a class="deck__film" hidden>See the film</a></span>'
       + '<span class="deck__seek"><input type="range" min="0" max="1000" value="0" aria-label="Position in the track"></span>'
       + '<span class="deck__time"></span><button class="deck__close" type="button">Close</button>';
     document.body.append(deck);
@@ -29,6 +29,13 @@
     deck.querySelector('.deck__close').addEventListener('click', close);
     const seek = deck.querySelector('input');
     seek.addEventListener('input', () => { dragging = true; time(seek.value / 1000 * audio.duration); });
+    // Five seconds a step, on the keyboard too.
+    seek.addEventListener('keydown', event => {
+      const step = { ArrowLeft: -5, ArrowDown: -5, ArrowRight: 5, ArrowUp: 5 }[event.key];
+      if (!step || !Number.isFinite(audio.duration)) return;
+      event.preventDefault();
+      audio.currentTime = Math.min(audio.duration - .1, Math.max(0, audio.currentTime + step));
+    });
     seek.addEventListener('change', () => {
       dragging = false;
       if (Number.isFinite(audio.duration)) audio.currentTime = seek.value / 1000 * audio.duration;
@@ -79,6 +86,9 @@
     current = tape;
     if (!deck) build();
     deck.querySelector('.deck__title').textContent = tape.dataset.tape;
+    const film = deck.querySelector('.deck__film');
+    film.hidden = !tape.dataset.page;
+    if (tape.dataset.page) film.href = tape.dataset.page;
     audio.src = tape.dataset.srcE ? atob(tape.dataset.srcE) : tape.href;
     if ('mediaSession' in navigator && 'MediaMetadata' in window) {
       navigator.mediaSession.metadata = new MediaMetadata({ title: tape.dataset.tape, artist: tape.dataset.artist || 'Igor Szuniewicz' });
