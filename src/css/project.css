@@ -4,9 +4,26 @@
 .hero > * { position: relative; z-index: 1; }
 .hero .snips { --h: min(calc(var(--span, 58vw) / var(--w)), calc(47svh / var(--n)), 15rem); gap: 0; }
 .hero .figure { position: absolute; z-index: 0; right: var(--fx, 0); bottom: var(--fy, 0); height: var(--fh, 84%); width: var(--fw, 56vw); max-width: none; object-fit: contain; object-position: var(--fp, bottom right); view-transition-name: figure; }
-.hero__lead { max-width: 25em; font-size: var(--lead); line-height: 1.32; }
+.hero__lead { max-width: var(--lead-w, 22em); font-size: var(--lead); line-height: 1.32; }
 .hero__go { display: flex; flex-wrap: wrap; gap: .8rem 1.4rem; align-items: center; }
 .hero__go a:not(.play) { font-weight: 700; padding: .6rem 0; }
+
+/* Four ways to set the same poster. Pick one per page and tune it with the
+   variables --fx --fy --fw --fh --fp (figure) and --span --lead-w (text). */
+@media (min-width: 60.01rem) {
+  /* figure on the left, words on the right */
+  .hero--flip { padding-left: var(--text-from, 48vw); }
+  .hero--flip .figure { right: auto; left: var(--fx, 0); object-position: var(--fp, bottom left); }
+  /* title across the whole field, figure in the middle in front of it */
+  .hero--stage { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto 1fr; align-items: end; gap: 1rem; --span: 94vw; }
+  .hero--stage h1 { grid-column: 1 / -1; }
+  .hero--stage .hero__lead { --lead-w: 15em; }
+  .hero--stage .hero__go { justify-self: end; }
+  .hero--stage .figure { z-index: 1; left: 50%; right: auto; translate: calc(-50% + var(--fx, 0px)) 0; object-position: bottom; width: var(--fw, 44vw); height: var(--fh, 66%); }
+  .hero--stage .hero__lead, .hero--stage .hero__go { z-index: 2; }
+  /* words sit low, figure hangs or towers above */
+  .hero--low { justify-content: flex-end; }
+}
 
 .story { display: grid; grid-template-columns: minmax(0, 58fr) minmax(0, 42fr); gap: 1rem clamp(1.8rem, 4vw, 4rem); align-items: start; padding: 0 var(--edge) clamp(3rem, 8vh, 5.5rem); background: var(--paper); color: var(--ink); --big: var(--ink); }
 .story--text { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); padding-top: 3rem; }
@@ -16,14 +33,25 @@
 .story h2 { margin: 1.7em 0 .5em; font-weight: 700; }
 .story h2:first-child { margin-top: 0; }
 
-/* A film still. It is the only colour picture on the page and it plays. */
+@media (min-width: 60.01rem) {
+  .story--flip { grid-template-columns: minmax(0, 42fr) minmax(0, 58fr); }
+  .story--flip .story__text { order: -1; }
+  .story--flip .still { margin: -3rem calc(var(--edge) * -1) 0 0; }
+}
+
+/* A film still. It plays. */
 .still { position: relative; z-index: 2; display: block; margin: -3rem 0 0 calc(var(--edge) * -1); color: var(--paper); text-decoration: none; }
 .still img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; clip-path: polygon(0 1.2%, 99.5% 0, 100% 98.6%, 0 100%); }
 .still::after { content: ""; position: absolute; left: 50%; top: 50%; width: clamp(3.6rem, 7vw, 6rem); aspect-ratio: 9 / 10; translate: -42% -50%; background: var(--paper); clip-path: polygon(0 0, 100% 47%, 5% 100%); filter: none; }
 .still:hover::after { background: var(--yellow); rotate: -3deg; }
 .still:focus-visible { outline: 4px solid var(--blue); outline-offset: 4px; }
 .still--flat::after { content: none; }
-.still + figcaption, .stills figcaption { margin-top: .5rem; font-size: var(--small); }
+.stills figcaption { margin-top: .5rem; font-size: var(--small); }
+
+/* At most three more pictures, in colour, for games that are worth a look. */
+.stills { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 1rem; margin-top: 1.4rem; }
+.stills img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; clip-path: polygon(0 2%, 99% 0, 100% 98%, .8% 100%); }
+.stills > :nth-child(even) img { clip-path: polygon(.8% 0, 100% 2.4%, 99.2% 100%, 0 97.6%); }
 
 .credits { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .25rem .9rem; font-size: var(--small); line-height: 1.35; }
 .credits dt { text-align: right; }
