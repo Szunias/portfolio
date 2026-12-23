@@ -73,9 +73,8 @@ function snip(points) {
   return kept;
 }
 
-function cutWord(font, word) {
+function cutWord(fonts, word) {
   const rand = random(word);
-  const scale = SIZE / font.unitsPerEm;
   const jitter = amount => (rand() - 0.5) * 2 * amount;
   let x = 0;
   let previous = null;
@@ -83,9 +82,12 @@ function cutWord(font, word) {
   let left = Infinity;
   let right = -Infinity;
   for (const char of word) {
+    const font = fonts.find(candidate => candidate.charToGlyphIndex(char) > 0);
+    if (!font) throw new Error(`Passion One has no "${char}" (needed for "${word}")`);
+    const scale = SIZE / font.unitsPerEm;
     const glyph = font.charToGlyph(char);
-    if (previous) x += font.getKerningValue(previous, glyph) * scale;
-    previous = glyph;
+    if (previous?.font === font) x += font.getKerningValue(previous.glyph, glyph) * scale;
+    previous = { font, glyph };
     const advance = glyph.advanceWidth * scale;
     const angle = jitter(TILT) * Math.PI / 180;
     const drop = jitter(BASELINE);
@@ -109,15 +111,17 @@ function cutWord(font, word) {
 
 function main() {
   const opentype = require('opentype.js');
-  const file = require.resolve('@fontsource/passion-one/files/passion-one-latin-900-normal.woff');
-  const font = opentype.parse(new Uint8Array(fs.readFileSync(file)).buffer);
+  const fonts = ['latin', 'latin-ext'].map(set => {
+    const file = require.resolve(`@fontsource/passion-one/files/passion-one-${set}-900-normal.woff`);
+    return opentype.parse(new Uint8Array(fs.readFileSync(file)).buffer);
+  });
   const data = fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT, 'utf8')) : { top: TOP, height: BOTTOM - TOP, words: {} };
   const args = process.argv.slice(2);
   const words = args.includes('--all') ? Object.keys(data.words) : [];
   for (const text of args.filter(a => a !== '--all')) words.push(...text.split(/\s+/).filter(Boolean));
   data.top = TOP;
   data.height = BOTTOM - TOP;
-  for (const word of words) data.words[word] = cutWord(font, word);
+  for (const word of words) data.words[word] = cutWord(fonts, word);
   data.words = Object.fromEntries(Object.entries(data.words).sort(([a], [b]) => a.localeCompare(b)));
   fs.writeFileSync(OUT, `${JSON.stringify(data, null, 1)}\n`);
   console.log(`${words.length} words cut, ${Object.keys(data.words).length} stored`);

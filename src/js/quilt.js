@@ -17,8 +17,15 @@
 
   function cut() {
     const shown = items.filter(item => !item.hidden);
-    const columns = getComputedStyle(quilt).gridTemplateColumns.split(' ').length;
+    quilt.style.gridTemplateColumns = '';
+    let columns = getComputedStyle(quilt).gridTemplateColumns.split(' ').length;
+    // A short view gets fewer, larger fields and fills the window.
+    if (columns > 3 && shown.length <= 8) {
+      columns = shown.length <= 4 ? shown.length : Math.ceil(shown.length / 2);
+      quilt.style.gridTemplateColumns = `repeat(${columns}, minmax(0, 1fr))`;
+    }
     const rows = Math.ceil(shown.length / columns);
+    quilt.style.setProperty('--rows', String(rows));
     const width = quilt.clientWidth / columns;
     const reachX = Math.min(PAD, width * .09);
     const corner = (row, column) => [

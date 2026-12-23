@@ -55,7 +55,10 @@
     try { from = sessionStorage.getItem(KEY) || ''; sessionStorage.removeItem(KEY); } catch { /* storage is optional */ }
     if (!event.viewTransition) return;
     if (from) {
-      document.documentElement.style.setProperty('--from', from);
+      const root = document.documentElement;
+      root.style.setProperty('--from', from);
+      root.dataset.unfold = '';
+      event.viewTransition.finished.finally(() => { delete root.dataset.unfold; });
       return;
     }
     // Going back: fold the page into the field it came from.
