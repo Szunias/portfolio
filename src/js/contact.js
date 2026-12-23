@@ -25,9 +25,9 @@
   let shown = '';
 
   function habit(hour) {
-    if (hour < 7) return 'I’m probably asleep.';
-    if (hour < 22) return 'A good time to write.';
-    return 'I’ll probably answer tomorrow.';
+    if (hour < 7) return 'I’m probably asleep. Press the clock to wake me up.';
+    if (hour < 22) return 'A good time to write. Press the clock and it rings.';
+    return 'I’ll probably answer tomorrow, but the clock still rings.';
   }
 
   function tick() {

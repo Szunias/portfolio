@@ -27,10 +27,38 @@ test('a film link opens its file over the page and quiets the music', () => {
   assert.equal($(`#${cinema.getAttribute('aria-labelledby')}`).textContent, 'The film');
   assert.equal(video.src, 'https://example.test/assets/film.mp4');
   assert.equal(video.getAttribute('poster'), 'assets/still.webp');
-  assert.equal(video.controls && video.playing, true);
+  assert.equal(video.controls, true);
+  assert.equal(video.loads, 1, 'Safari wants the file asked for during the press');
+  assert.ok(!video.playing, 'the still opens first');
+  cinema.emit('animationend');
+  assert.equal(video.playing, true);
   assert.equal($('track').src, 'https://example.test/assets/film.vtt');
   assert.ok(document.activeElement === video);
   assert.equal(quiet, 1);
+});
+
+test('with reduced motion the film starts at once', () => {
+  const { $ } = browser(FILMS, { globals: { matchMedia: () => ({ matches: true }) } }).run('film.js');
+  $('[data-film]').click();
+  assert.equal($('video').playing, true);
+});
+
+test('Escape and Close fold the window back into what was pressed, once', async () => {
+  const { $ } = browser(FILMS).run('film.js');
+  $('[data-film]').click();
+  const cinema = $('.cinema');
+  let end;
+  const folds = [];
+  cinema.style.getPropertyValue = name => cinema.style[name];
+  cinema.animate = steps => { folds.push(steps.at(-1).clipPath); return { finished: new Promise(resolve => { end = resolve; }) }; };
+  assert.equal(cinema.emit('cancel').defaultPrevented, true);
+  $('.cinema__close').click();
+  assert.deepEqual(folds, [cinema.style['--from']]);
+  assert.equal(cinema.open, true, 'still folding');
+  end();
+  await new Promise(setImmediate);
+  assert.equal(cinema.open, false);
+  assert.equal($('video'), null);
 });
 
 test('closing removes the film, so nothing keeps playing, and the next film is alone', () => {
@@ -184,13 +212,24 @@ test('the outline of a hand-cut field in the quilt survives its calc() corners',
   assert.equal(window.sessionStorage.getItem('paper-from'), 'polygon(10.0% 10.0%, 90.0% 10.0%, 90.0% 90.0%, 10.0% 90.0%)');
 });
 
+test('the list of all projects unfolds as a whole page, from where its field stood in the window', () => {
+  const all = paper('<a class="patch tile--all" href="projects.html">All projects</a>');
+  Object.assign(all.$('.patch'), { box: { left: 720, top: 450, width: 720, height: 450 }, computed: { clipPath: 'polygon(0px 0px, 720px 0px, 720px 450px, 0px 450px)' } });
+  all.leave('https://example.test/projects.html', all.transition());
+  assert.equal(all.window.sessionStorage.getItem('paper-from'), 'polygon(50.0% 50.0%, 100.0% 50.0%, 100.0% 100.0%, 50.0% 100.0%)');
+  const list = paper('<section class="index-head"></section>');
+  list.window.sessionStorage.setItem('paper-from', 'polygon(50% 50%)');
+  list.arrive(list.transition());
+  assert.equal(list.document.dataset.unfold, 'page');
+});
+
 test('the next page unfolds from that outline once', async () => {
   const { document, arrive, window, transition } = paper('<header class="hero"></header>');
   window.sessionStorage.setItem('paper-from', 'polygon(0% 0%)');
   const move = transition();
   arrive(move);
   assert.equal(document.style['--from'], 'polygon(0% 0%)');
-  assert.ok('data-unfold' in document.attributes);
+  assert.equal(document.dataset.unfold, 'field');
   assert.equal(window.sessionStorage.getItem('paper-from'), null);
   await move.end();
   assert.ok(!('data-unfold' in document.attributes));

@@ -67,7 +67,7 @@ output, look at the difference and then run
 `UPDATE_BASELINE=1 node --test tests/build-output.test.cjs`.
 
 `npm run check:site` serves `dist/` to a real browser. It measures every page in
-seven sizes (overflow, text size, contrast, text over figures, room to press,
+eight sizes (overflow, text size, contrast, text over figures, room to press,
 height) and tries films, tapes, filters, focus, reduced motion and pages without
 scripts. It needs Playwright, installed anywhere outside the repository:
 

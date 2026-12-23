@@ -10,6 +10,7 @@
 .tile__name { display: block; width: max-content; color: inherit; text-decoration: none; }
 .tile__name::after { content: ""; position: absolute; inset: 0; }
 .tile .snips__line { flex-wrap: nowrap; }
+.me p, .tile__kind { text-wrap: balance; }
 .tile__kind { display: block; margin-top: .3rem; font-size: clamp(1rem, min(.7rem + .5vw, 2.3cqh), 1.35rem); line-height: 1.2; }
 .on-index .foot { display: none; }
 .tile__name { scroll-margin: 1.5rem; }
@@ -36,7 +37,7 @@
   .me { position: absolute; left: 2.8cqw; top: 11cqh; width: 38cqw; }
   .me h1 { --h: min(12.4cqh, 7.2cqw); margin-left: -.2cqw; }
   .me .snips { gap: 0; }
-  .me .snips__line + .snips__line { --h: min(9.6cqh, 5.5cqw); margin-top: 0; }
+  .me .snips__line + .snips__line { --h: min(12cqh, 6.9cqw); margin-top: 0; }
   .me p { margin: .6cqh 0 1.8cqh; max-width: 24em; font-size: clamp(1.05rem, min(2.9cqh, 1.8cqw), 2.4rem); line-height: 1.28; }
 
   .tile--frankenstahl .tile__name { margin: 4cqh 0 0 46.2cqw; --h: min(6.6cqh, 4.1cqw); }
@@ -53,7 +54,7 @@
   .tile--ray .figure { right: 0; bottom: 21.5%; height: 30cqh; max-width: 17cqw; object-fit: contain; object-position: bottom right; }
   .tile--all .tile__name { margin: 82cqh 0 0 77cqw; width: 20.5cqw; --h: min(6.4cqh, 4cqw); }
   .tile--frankenstahl .tile__kind { max-width: 25cqw; }
-  .tile--nottoday .tile__kind { max-width: 14.4cqw; }
+  .tile--nottoday .tile__kind { max-width: 15.4cqw; }
   .tile--tailwater .tile__kind { max-width: 13.4cqw; }
   .tile--shadowframes .tile__kind { max-width: 15cqw; }
 }
@@ -78,6 +79,11 @@
   .tile--frankenstahl .figure { height: 36cqh; }
   .tile--ray .figure { height: 25cqh; }
   .tile--all .tile__name { margin-top: 80cqh; }
+  .tile--ray .tile__kind { max-width: 13cqw; }
+  .me h1 { --h: min(10.6cqh, 7.2cqw); }
+  .me .snips__line + .snips__line { --h: min(9.4cqh, 6.4cqw); }
+  .me p { margin-bottom: 1.4cqh; }
+  .me .play { min-height: 0; padding-block: .62em .68em; }
 }
 /* Tablets and phones on their side: two fields in a row. */
 @media (min-width: 40.01rem) and (max-width: 60rem) {
@@ -87,4 +93,39 @@
   .tile--all { min-height: 0; }
   .tile__name .snips { --h: min(3.6rem, calc(24cqw / var(--w))); }
   .tile .figure { right: 1.5cqw; max-width: 24cqw; height: 74%; }
+}
+/* On a phone the figures climb over the seams and change sides. The colour lies
+   on ::before, so that a head may stick out into the field above. */
+@media (max-width: 40rem) {
+  .tile:not(.tile--me) { background: none; isolation: isolate; padding-block: 1.9rem 1.3rem; clip-path: polygon(0 -3rem, 100% -3rem, 100% 100%, 0 100%); }
+  .tile:not(.tile--me)::before { content: ""; position: absolute; z-index: -1; inset: 0; background: var(--field); clip-path: polygon(0 1.2rem, 100% 0, 100% 100%, 0 100%); }
+  .tile:nth-child(odd):not(.tile--me)::before { clip-path: polygon(0 0, 100% 1.2rem, 100% 100%, 0 100%); }
+  .tile .figure { right: 0; height: 104%; max-width: 44cqw; pointer-events: none; }
+  .tile.tile--frankenstahl { min-height: 58cqw; }
+  .tile--frankenstahl .tile__name { max-width: none; }
+  .tile--frankenstahl .snips { --h: calc(88cqw / var(--w)); }
+  .tile--frankenstahl .tile__kind { max-width: 8em; }
+  .tile--frankenstahl .figure { height: 40cqw; max-width: 54cqw; }
+  .tile:is(.tile--nottoday, .tile--shadowframes, .tile--tailwater) { padding-left: 43cqw; }
+  .tile:is(.tile--nottoday, .tile--shadowframes, .tile--tailwater) .tile__name { width: auto; max-width: none; }
+  .tile:is(.tile--nottoday, .tile--shadowframes, .tile--tailwater) .snips { --h: min(4.4rem, calc(52cqw / var(--w))); }
+  .tile:is(.tile--nottoday, .tile--shadowframes, .tile--tailwater) .figure { right: auto; left: 0; object-position: bottom left; }
+  .tile.tile--nottoday .figure { left: 3cqw; height: 122%; }
+  .tile.tile--tailwater .figure { left: 9cqw; height: 100%; }
+  .tile.tile--shadowframes .figure { left: 2cqw; max-width: 39cqw; }
+  .tile.tile--ray .figure { max-width: 40cqw; }
+}
+/* A phone on its side: the name on the left, the first two projects beside it. */
+@media (min-width: 40.01rem) and (max-width: 60rem) {
+  .tile--me { grid-column: 1; grid-row: 1 / span 2; }
+  .me h1 { --h: 13cqw; }
+  .me .snips__line + .snips__line { --h: 9.4cqw; }
+  .tile.tile--frankenstahl { margin-top: 0; padding-left: calc(var(--edge) + .8rem); clip-path: polygon(1.2rem 0, 100% 0, 100% 100%, 0 100%); }
+}
+@media (min-width: 40.01rem) and (max-width: 60rem) and (max-height: 30rem) {
+  .tile { min-height: 12rem; }
+  .tile--me { padding-top: 3.9rem; padding-bottom: 1.5rem; }
+  .me h1 { --h: 10cqw; }
+  .me .snips__line + .snips__line { --h: 7.6cqw; }
+  .me p { font-size: 1.125rem; margin: .5rem 0 .8rem; }
 }

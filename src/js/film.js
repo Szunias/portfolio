@@ -2,14 +2,30 @@
    Without JavaScript the same link opens the video file. */
 (() => {
   'use strict';
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
   let cinema = null;
+  let shutting = false;
+
+  // The window goes back into whatever was pressed.
+  async function shut() {
+    if (shutting) return;
+    shutting = true;
+    cinema.querySelector('video')?.pause();
+    if (!still.matches && cinema.animate) {
+      await cinema.animate([{ clipPath: 'polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)' }, { clipPath: cinema.style.getPropertyValue('--from') }],
+        { duration: 260, easing: 'steps(4, jump-none)' }).finished.catch(() => {});
+    }
+    cinema.close();
+    shutting = false;
+  }
 
   function build() {
     cinema = document.createElement('dialog');
     cinema.className = 'cinema';
     cinema.setAttribute('aria-labelledby', 'cinema-title');
     cinema.innerHTML = '<div class="cinema__bar"><b id="cinema-title"></b><button class="cinema__close" type="button">Close</button></div>';
-    cinema.querySelector('button').addEventListener('click', () => cinema.close());
+    cinema.querySelector('button').addEventListener('click', shut);
+    cinema.addEventListener('cancel', event => { event.preventDefault(); shut(); });
     cinema.addEventListener('close', () => cinema.querySelector('video, iframe')?.remove());
     document.body.append(cinema);
   }
@@ -25,7 +41,6 @@
     }
     const video = document.createElement('video');
     video.controls = true;
-    video.autoplay = true;
     video.playsInline = true;
     if (link.dataset.poster) video.poster = link.dataset.poster;
     video.src = link.href;
@@ -52,7 +67,11 @@
     cinema.style.setProperty('--from', `polygon(${at(box.left, box.top)}, ${at(box.right, box.top)}, ${at(box.right, box.bottom)}, ${at(box.left, box.bottom)})`);
     cinema.showModal();
     const video = cinema.querySelector('video');
-    video?.play().catch(() => { /* the controls stay visible */ });
     video?.focus();
+    // The still opens first, then the film starts. Loading it here, during the
+    // press, is what lets Safari start it a moment later.
+    video?.load();
+    const start = () => { if (video?.isConnected) video.play().catch(() => { /* the controls stay visible */ }); };
+    if (still.matches) start(); else cinema.addEventListener('animationend', start, { once: true });
   });
 })();

@@ -23,7 +23,8 @@
     deck.innerHTML = '<button class="deck__toggle" type="button"></button><span class="deck__what"><span class="deck__title"></span> <a class="deck__film" hidden>See the film</a></span>'
       + '<span class="deck__seek"><input type="range" min="0" max="1000" value="0" aria-label="Position in the track"></span>'
       + '<span class="deck__time"></span><button class="deck__close" type="button">Close</button>';
-    document.body.append(deck);
+    // Next in line for the Tab key, wherever the bar is drawn.
+    (current.closest('.shelf') || current.closest('.tapes') || document.querySelector('main')).after(deck);
     document.body.classList.add('has-deck');
     deck.querySelector('.deck__toggle').addEventListener('click', toggle);
     deck.querySelector('.deck__close').addEventListener('click', close);
@@ -44,7 +45,7 @@
 
   function time(now = audio.currentTime) {
     if (!deck) return;
-    const text = `${clock(now)} of ${clock(audio.duration)}`;
+    const text = `${clock(now)} of ${clock(Math.round(audio.duration))}`;
     deck.querySelector('.deck__time').textContent = Number.isFinite(audio.duration) ? text : '';
     const seek = deck.querySelector('input');
     seek.setAttribute('aria-valuetext', text);
@@ -58,6 +59,7 @@
       tape.classList.toggle('is-playing', on && playing);
       tape.classList.toggle('is-on', on);
       if (on) tape.setAttribute('aria-current', 'true'); else tape.removeAttribute('aria-current');
+      if (tape.tagName === 'BUTTON') tape.setAttribute('aria-pressed', String(on && playing));
     }
     document.documentElement.classList.toggle('is-sounding', playing);
     if (!deck) return;

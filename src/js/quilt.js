@@ -64,6 +64,7 @@
     // Put the pages in the order they are seen, for the keyboard, but only when it changed.
     if ([...quilt.children].filter(item => !item.hidden).some((item, i) => item !== shown[i])) quilt.append(...shown);
     quilt.classList.add('is-cut');
+    quilt.classList.toggle('is-few', shown.length <= 8);
   }
 
   function show(view) {
@@ -81,12 +82,22 @@
     cut();
   }
 
+  // The fields slide to their new places like sheets of paper on a table.
+  function recut(view) {
+    if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) { show(view); return; }
+    const root = document.documentElement;
+    const name = on => items.forEach((item, i) => { item.firstElementChild.style.viewTransitionName = on ? `cut-${i}` : ''; });
+    root.dataset.recut = '';
+    name(true);
+    document.startViewTransition(() => show(view)).finished.finally(() => { name(false); delete root.dataset.recut; });
+  }
+
   const fromHash = () => show(location.hash.slice(1) || 'all');
   for (const link of views) {
     link.addEventListener('click', event => {
       event.preventDefault();
       history.replaceState(null, '', link.dataset.view === 'all' ? location.pathname : `#${link.dataset.view}`);
-      show(link.dataset.view);
+      recut(link.dataset.view);
     });
   }
   addEventListener('hashchange', fromHash);

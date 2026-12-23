@@ -1,8 +1,11 @@
 .index-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: .6rem 2rem; padding: 5.2rem var(--edge) 1.3rem; }
 .index-head .snips { --h: min(18vw, 7.4rem); }
-.views { display: flex; gap: clamp(1rem, 2.4vw, 2rem); font-weight: 700; }
-.views a { padding: .6rem 0; text-decoration: none; }
-.views a:hover, .views [aria-current] { text-decoration: underline; text-decoration-thickness: .17em; text-underline-offset: .28em; }
+/* The chosen view is a slip of paper, so it does not look like a second menu. */
+.views { display: flex; align-items: center; gap: .5rem; font-weight: 700; }
+.views::before { content: "Show"; margin-right: .6rem; font-weight: 400; }
+.views a { padding: .45rem .95rem .5rem; text-decoration: none; clip-path: polygon(0 6%, 98.5% 0, 100% 94%, 2% 100%); }
+.views a:hover { text-decoration: underline; text-decoration-thickness: .17em; text-underline-offset: .28em; }
+.views [aria-current] { background: var(--ink); color: var(--paper); }
 
 .quilt { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-auto-rows: max(clamp(12rem, 27svh, 17rem), calc((100svh - 17.5rem) / var(--rows, 9))); overflow: hidden; background: var(--ink); }
 .quilt li { min-width: 0; container-type: inline-size; }
@@ -10,27 +13,44 @@
 /* Room for the hand-cut seams (see quilt.js): each field reaches 26px past its cell. */
 .quilt.is-cut .patch { height: calc(100% + 52px); margin: -26px; padding: calc(1.2rem + 26px) calc(1.3rem + 26px); }
 .patch__name { position: relative; z-index: 1; display: block; }
-.patch__name .snips { --h: min(3rem, calc(78cqw / var(--w))); gap: 0; }
-.patch__kind { position: relative; z-index: 1; display: block; margin-top: .25rem; font-size: 1.0625rem; line-height: 1.2; }
+.patch__name .snips { --h: min(clamp(3rem, 2.1vw, 4.4rem), calc((100cqw - 3rem) / var(--w))); gap: 0; }
+.patch__name .snips__line { flex-wrap: nowrap; }
+.patch__kind { position: relative; z-index: 1; display: block; text-wrap: balance; margin-top: .25rem; font-size: 1.0625rem; line-height: 1.2; }
 .patch .figure { order: 1; flex: 1 1 0; min-height: 0; width: calc(100% + 1.3rem); margin: .5rem -1.3rem -1.2rem 0; object-fit: contain; object-position: bottom right; }
 /* The first project gets the spare cells, and a figure to match. */
 .quilt .is-wide .patch__name .snips { --h: min(5rem, calc(52cqw / var(--w))); }
+.quilt .is-wide .patch__kind { max-width: calc(52cqw - 3.6rem); }
 .quilt .is-wide .patch .figure { position: absolute; right: calc(26px + 1rem); bottom: 26px; width: 46%; height: calc(92% - 52px); margin: 0; }
 /* Under a title of two lines a narrow figure moves up beside the small line. */
 @media (min-width: 72rem) {
-  .quilt.is-cut li:not(.is-wide) .patch:is([href^="nottoday"], [href^="shadow"], [href^="pause"], [href^="sound"], [href^="ifmc"], [href^="wwise"]) .figure { position: absolute; right: calc(26px + .3rem); bottom: 26px; width: 40cqw; height: calc(60% - 34px); margin: 0; }
+  .quilt.is-cut:not(.is-few) li:not(.is-wide) .patch:is([href^="nottoday"], [href^="shadow"], [href^="pause"], [href^="sound"], [href^="ifmc"], [href^="wwise"]) .patch__kind { max-width: 52cqw; }
+  .quilt.is-cut:not(.is-few) li:not(.is-wide) .patch:is([href^="nottoday"], [href^="shadow"], [href^="pause"], [href^="sound"], [href^="ifmc"], [href^="wwise"]) .figure { position: absolute; right: calc(26px + .3rem); bottom: 26px; width: 40cqw; height: calc(60% - 34px); margin: 0; }
 }
+@media (min-width: 72rem) {
+  .quilt.is-cut:not(.is-few) li:not(.is-wide) .patch[href^="shadow"] .figure { height: calc(50% - 34px); }
+}
+@media (min-width: 72rem) and (max-width: 87.5rem) {
+  .quilt.is-cut:not(.is-few) li:not(.is-wide) .patch:is([href^="nottoday"], [href^="shadow"], [href^="pause"], [href^="sound"], [href^="ifmc"], [href^="wwise"]) .figure { width: 34cqw; height: calc(48% - 30px); }
+}
+/* The arm on the key comes in from outside the field. */
+.quilt.is-cut .patch[href^="mowik"] .figure { max-width: none; width: calc(100% + 1.3rem + 26px); margin-right: calc(-1.3rem - 26px); }
 /* Whole people come closer and are cut off at the knee. */
 .quilt.is-cut li:not(.is-wide) .patch:is([href^="tailwater"], [href^="ai-"]) .figure { margin-bottom: max(-28cqw, -9rem); }
 .on-projects .foot { border-top: 3px solid var(--paper); }
 .patch:focus-visible { outline: 0; }
-.patch:focus-visible .patch__name { outline: 3px solid currentColor; outline-offset: 5px; }
+.patch:focus-visible .patch__name::after { content: ""; position: absolute; inset: -.5rem auto -2.2rem -.6rem; width: min(calc(100% + 1.2rem), 78cqw + 1.2rem); border: 3px solid currentColor; }
 /* The colours in projects.json are ordered so that no two alike touch in 5, 3 or 2 columns. */
 @media (max-width: 60rem) { .quilt { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 40rem) {
+  .index-head { row-gap: .3rem; }
+  .views { gap: 0; margin-inline: -.6rem; }
+  .views::before { content: none; }
+  .views a { padding-inline: .8rem; }
   .quilt { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: max(11.5rem, calc((100svh - 18rem) / var(--rows, 9))); }
   .index-head { padding-top: 4.4rem; }
   .patch__kind { font-size: 1rem; }
+  .quilt.is-cut li:not(.is-wide) .patch:is([href^="nottoday"], [href^="tailwater"], [href^="shadow"], [href^="pause"], [href^="sound"], [href^="wwise"], [href^="ifmc"], [href^="autotrim"]) .figure { flex: none; align-self: flex-end; width: 50cqw; height: auto; margin: .35rem -1rem 0 0; }
   .quilt .is-wide .patch__name .snips { --h: min(5rem, calc(44cqw / var(--w))); }
   .quilt .is-wide .patch .figure { width: 48%; height: calc(86% - 52px); }
 }
+@media (max-width: 22.5rem) { .quilt .is-wide .patch__kind { max-width: 8em; } }

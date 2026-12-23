@@ -6,11 +6,15 @@ li:nth-child(even) > .tape { clip-path: polygon(.5% 0, 100% 6%, 99.4% 100%, 0 95
 .tape.is-playing::before { clip-path: polygon(0 0, 36% 0, 36% 100%, 0 100%, 0 0, 64% 0, 100% 0, 100% 100%, 64% 100%, 64% 0); }
 .tape b { font-weight: 700; }
 .tape__note { display: block; font-weight: 400; font-size: var(--small); line-height: 1.3; }
-.tape:hover { background: var(--ink); color: var(--paper); }
-.tape.field--ink:hover { background: var(--yellow); color: var(--ink); }
+/* The strip that plays is pulled out of the stack. */
+.tape.is-on { translate: -1.1rem 0; }
+@media (hover: hover) {
+  .tape:hover { background: var(--ink); color: var(--paper); }
+  .tape.field--ink:hover { background: var(--yellow); color: var(--ink); }
+}
 .tape:focus-visible { outline-offset: -6px; }
 
-.deck { position: fixed; inset: auto 0 0; z-index: 20; display: grid; grid-template-columns: auto minmax(0, auto) minmax(6rem, 1fr) auto auto; align-items: center; gap: .3rem 1.2rem; padding: .6rem var(--edge) .7rem; background: var(--ink); color: var(--paper); font-size: var(--small); clip-path: polygon(0 5px, 100% 0, 100% 100%, 0 100%); }
+.deck { position: fixed; inset: auto 0 0; z-index: 20; display: grid; grid-template-columns: auto minmax(0, auto) minmax(6rem, 1fr) auto auto; align-items: center; gap: .3rem 1.2rem; padding: .6rem var(--edge) calc(.7rem + env(safe-area-inset-bottom)); background: var(--ink); color: var(--paper); font-size: var(--small); clip-path: polygon(0 5px, 100% 0, 100% 100%, 0 100%); }
 .deck button { min-height: 2.75rem; min-width: 2.75rem; font-weight: 700; }
 .deck__toggle::before { content: ""; display: block; width: 1.5rem; height: 1.7rem; margin: auto; background: var(--yellow); clip-path: polygon(0 0, 100% 48%, 6% 100%); }
 .deck.is-playing .deck__toggle::before { clip-path: polygon(0 0, 36% 0, 36% 100%, 0 100%, 0 0, 64% 0, 100% 0, 100% 100%, 64% 100%, 64% 0); }
@@ -23,10 +27,19 @@ li:nth-child(even) > .tape { clip-path: polygon(.5% 0, 100% 6%, 99.4% 100%, 0 95
 html:has(.has-deck) { scroll-padding-bottom: 5.5rem; }
 .has-deck .foot { padding-bottom: 1.6rem; }
 @media (max-width: 46rem) {
-  .deck { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .deck { grid-template-columns: auto minmax(0, 1fr) auto auto; }
   .deck__time { display: none; }
-  .deck__seek { grid-column: 1 / -1; grid-row: 2; }
+  .deck__what { display: contents; }
+  .deck__title { grid-column: 2 / 4; grid-row: 1; }
+  .deck__close { grid-column: 4; grid-row: 1; }
+  .deck__seek { grid-column: 1 / 3; grid-row: 2; }
+  .deck__film { grid-column: 3 / 5; grid-row: 2; padding: .6rem 0; }
+  .deck:has(.deck__film[hidden]) .deck__seek { grid-column: 1 / -1; }
   .deck input { height: 2rem; }
   .has-deck { padding-bottom: 6.6rem; }
   html:has(.has-deck) { scroll-padding-bottom: 7.5rem; }
+}
+@media (forced-colors: active) {
+  .tape::before, .deck__toggle::before { forced-color-adjust: none; background: ButtonText; }
+  .tape, .deck { border: 2px solid; clip-path: none !important; }
 }

@@ -36,7 +36,7 @@ function pick({ title, field }, catalog) {
 }
 
 function row(track) {
-  return `<li>${button(track, 'row', `<span>${escAttr(label(track))}</span><span>${track.duration}</span>`)}</li>`;
+  return `<li>${button(track, 'row', `<span>${escAttr(label(track))}${track.by ? ` (${escAttr(track.by)})` : ''}</span><span>${track.duration}</span>`)}</li>`;
 }
 
 function injectMusic(content, catalog) {

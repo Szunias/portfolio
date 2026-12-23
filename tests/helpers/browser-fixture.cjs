@@ -57,11 +57,17 @@ class Element extends Target {
   setAttribute(name, value) { this.attributes[name] = String(value); }
   removeAttribute(name) { delete this.attributes[name]; }
   get children() { return this.childNodes.filter(node => node instanceof Element); }
+  get isConnected() { return this.window.document.contains(this); }
   get firstElementChild() { return this.children[0] || null; }
   get textContent() { return this.childNodes.map(node => (typeof node === 'string' ? node : node.textContent)).join(''); }
   set textContent(value) { this.childNodes = [String(value)]; }
   set innerHTML(html) { this.childNodes = []; parse(html, this); }
   append(...nodes) { for (const node of nodes) { node.remove?.(); if (node instanceof Element) node.parentNode = this; this.childNodes.push(node); } }
+  after(node) {
+    node.remove();
+    node.parentNode = this.parentNode;
+    this.parentNode.childNodes.splice(this.parentNode.childNodes.indexOf(this) + 1, 0, node);
+  }
   remove() {
     if (this.parentNode) this.parentNode.childNodes = this.parentNode.childNodes.filter(node => node !== this);
     this.parentNode = null;
@@ -91,6 +97,8 @@ class Element extends Target {
   close() { this.open = false; this.emit('close'); }
   // <video>
   play() { this.playing = true; return Promise.resolve(); }
+  pause() { this.playing = false; }
+  load() { this.loads = (this.loads || 0) + 1; }
 }
 
 function parse(html, root) {

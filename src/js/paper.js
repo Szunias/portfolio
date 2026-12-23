@@ -22,16 +22,18 @@
     if (figure) figure.style.viewTransitionName = on ? 'figure' : '';
   }
 
-  function outline(link) {
+  // The four corners of a field, in percent of itself or of the whole window.
+  function outline(link, page = false) {
     const box = link.getBoundingClientRect();
     const shape = /polygon\(((?:[^()]|\([^()]*\))*)\)/.exec(getComputedStyle(link).clipPath);
     // A value is 12px, 8% or calc(100% - 26px): add up its parts.
     const part = (value, size) => [...value.matchAll(/([+-]?)\s*([\d.]+)(px|%)/g)]
       .reduce((sum, [, sign, number, unit]) => sum + (sign === '-' ? -1 : 1) * number * (unit === '%' ? size / 100 : 1), 0);
     if (!shape || link.matches('.next')) return 'polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)';
+    const spot = (x, y) => (page ? [(box.left + x) / innerWidth * 100, (box.top + y) / innerHeight * 100] : [x / box.width * 100, y / box.height * 100]);
     const points = shape[1].split(',').map(pair => pair.match(/calc\([^)]*\)|\S+/g))
       .filter(pair => pair.length === 2)
-      .map(([x, y]) => [part(x, box.width) / box.width * 100, part(y, box.height) / box.height * 100]);
+      .map(([x, y]) => spot(part(x, box.width), part(y, box.height)));
     // Four corners are enough and keep the shape able to change into a page.
     const corner = (sx, sy) => points.reduce((best, p) => (sx * p[0] + sy * p[1] > sx * best[0] + sy * best[1] ? p : best));
     return `polygon(${[corner(-1, -1), corner(1, -1), corner(1, 1), corner(-1, 1)].map(p => `${p[0].toFixed(1)}% ${p[1].toFixed(1)}%`).join(', ')})`;
@@ -41,7 +43,7 @@
     if (!event.viewTransition || !event.activation?.entry?.url) return;
     const link = linkTo(event.activation.entry.url);
     if (!link) return;
-    try { sessionStorage.setItem(KEY, outline(link)); } catch { /* storage is optional */ }
+    try { sessionStorage.setItem(KEY, outline(link, link.matches('.tile--all'))); } catch { /* storage is optional */ }
     name(link);
     event.viewTransition.finished.finally(() => name(link, false));
   });
@@ -53,7 +55,7 @@
     if (from) {
       const root = document.documentElement;
       root.style.setProperty('--from', from);
-      root.dataset.unfold = '';
+      root.dataset.unfold = document.querySelector('.hero') ? 'field' : 'page';
       event.viewTransition.finished.finally(() => { delete root.dataset.unfold; });
       return;
     }
@@ -62,10 +64,19 @@
     const link = previous && new URL(previous).origin === location.origin ? linkTo(previous) : null;
     if (!link) return;
     name(link);
+    document.documentElement.style.setProperty('--from', outline(link));
     document.documentElement.dataset.fold = '';
     event.viewTransition.finished.finally(() => {
       name(link, false);
       delete document.documentElement.dataset.fold;
     });
   });
+
+  // Without a mouse nothing can be hovered, so every figure moves once when it is met.
+  if ('IntersectionObserver' in window && matchMedia('(hover: none) and (prefers-reduced-motion: no-preference)').matches) {
+    const meet = new IntersectionObserver(entries => {
+      for (const { isIntersecting, target } of entries) if (isIntersecting) { target.classList.add('is-met'); meet.unobserve(target); }
+    }, { threshold: .6, rootMargin: '0px 0px -15% 0px' });
+    document.querySelectorAll('.figure').forEach(figure => meet.observe(figure));
+  }
 })();

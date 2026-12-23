@@ -3,12 +3,12 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { browser } = require('./helpers/browser-fixture.cjs');
 
-const PAGE = `
+const PAGE = `<main>
 <a class="tape" data-tape="Music only" href="assets/music.mp3">Music only</a>
 <ul data-tapes="continue">
   <li><button type="button" data-tape="First" data-artist="Igor &amp; friends" data-src-e="${btoa('assets/first.mp3')}">First</button></li>
   <li><button type="button" data-tape="Second" data-src-e="${btoa('assets/second.mp3')}">Second</button></li>
-</ul>`;
+</ul></main>`;
 
 function open(options) {
   const page = browser(PAGE, options).run('tape.js');

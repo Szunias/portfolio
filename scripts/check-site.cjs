@@ -23,8 +23,8 @@ const ROOT = path.join(__dirname, '..');
 const RESULTS = path.join(ROOT, 'layout-results');
 const DESKTOP = [1440, 900];
 const PHONE = [390, 844];
-const SIZES = [DESKTOP, [1366, 650], [1024, 768], [768, 1024], [844, 390], PHONE, [320, 640]];
-const HOME_SIZES = [[1100, 760], [1280, 600], [1280, 720], [1920, 1080], [2560, 1080]];
+const SIZES = [DESKTOP, [1920, 1080], [1366, 650], [1024, 768], [768, 1024], [844, 390], PHONE, [320, 640]];
+const HOME_SIZES = [[1100, 760], [1280, 600], [1280, 720], [2560, 1080]];
 // How many windows tall a page may be, so that pages stay short.
 const TALLEST = { '1440x900': 2.6, '390x844': 3.6 };
 
@@ -94,7 +94,7 @@ function measure({ phone, oneWindow, tallest, targetsOnly }) {
   const paints = element => rgba(paper(element))[3] > 250;
 
   /* the cut-outs: which points of the page are really covered by the figure */
-  const figures = [...document.querySelectorAll('img.figure')].filter(image => image.naturalWidth).map(image => {
+  const figures = [...document.querySelectorAll('img.figure, img.second')].filter(image => image.naturalWidth).map(image => {
     const scale = Math.min(1, 700 / image.naturalWidth);
     const canvas = Object.assign(document.createElement('canvas'), { width: image.naturalWidth * scale, height: image.naturalHeight * scale });
     const context = canvas.getContext('2d');
@@ -102,8 +102,15 @@ function measure({ phone, oneWindow, tallest, targetsOnly }) {
     const { data } = context.getImageData(0, 0, canvas.width, canvas.height);
     const style = getComputedStyle(image);
     const place = style.objectPosition.split(' ');
-    return { image, opaque(x, y) {
-      const box = image.getBoundingClientRect();
+    const turned = -(parseFloat(style.rotate) || 0) * Math.PI / 180;
+    return { image, opaque(pageX, pageY) {
+      const outer = image.getBoundingClientRect();
+      const middle = [(outer.left + outer.right) / 2, (outer.top + outer.bottom) / 2];
+      // A figure lying on its side: turn the point back instead of the picture.
+      const [dx, dy] = [pageX - middle[0], pageY - middle[1]];
+      const x = middle[0] + dx * Math.cos(turned) - dy * Math.sin(turned);
+      const y = middle[1] + dx * Math.sin(turned) + dy * Math.cos(turned);
+      const box = turned ? { width: image.offsetWidth, height: image.offsetHeight, left: middle[0] - image.offsetWidth / 2, top: middle[1] - image.offsetHeight / 2 } : outer;
       const fit = style.objectFit === 'contain' ? Math.min(box.width / image.naturalWidth, box.height / image.naturalHeight) : 0;
       const [w, h] = fit ? [image.naturalWidth * fit, image.naturalHeight * fit] : [box.width, box.height];
       const shift = (value, room) => (value.endsWith('%') ? parseFloat(value) / 100 * room : parseFloat(value));
@@ -378,6 +385,7 @@ async function quilt(contexts) {
       const wanted = view => projects.filter(project => view === 'all' || project.did.includes(view)).length;
       for (const view of ['sound', 'music', 'code', 'all']) {
         await page.locator(`[data-view="${view}"]`).click();
+        await page.waitForFunction(() => !('recut' in document.documentElement.dataset)); // the fields have slid into place
         problems.push(...expect(await shown() === wanted(view), `pressing ${view} shows ${await shown()} of ${wanted(view)}`));
       }
       for (const view of ['sound', 'music', 'code', 'nothing-like-this']) {
@@ -451,9 +459,9 @@ async function focus(contexts, slug, size) {
         });
         if (!stop) continue;
         reached.add(stop.index);
-        const x = Math.max(0, stop.left - 9);
-        const y = Math.max(0, stop.top - 9);
-        const clip = { x, y, width: Math.min(size[0], stop.right + 9) - x, height: Math.min(size[1], stop.bottom + 9) - y };
+        const x = Math.max(0, stop.left - 12);
+        const y = Math.max(0, stop.top - 12);
+        const clip = { x, y, width: Math.min(size[0], stop.right + 12) - x, height: Math.min(size[1], stop.bottom + 12) - y };
         if (clip.width <= 0 || clip.height <= 0) { problems.push(`"${wanted[stop.index]}" is outside the window when it has the focus`); continue; }
         const focused = await page.screenshot({ clip });
         await page.evaluate(() => document.activeElement.blur());

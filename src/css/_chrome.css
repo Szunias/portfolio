@@ -22,8 +22,11 @@ p { text-wrap: pretty; }
 
 /* Header. It sits on whatever field the page opens with. */
 .bar { position: absolute; inset: 0 0 auto; z-index: 10; display: flex; align-items: center; justify-content: space-between; gap: .5rem 1.5rem; padding: 1.35rem var(--edge) 0; color: var(--on); font-size: var(--small); font-weight: 700; }
-.bar a { display: inline-block; padding: .6rem 0; text-decoration: none; }
+/* The empty part of the header must not cover a field that can be pressed. */
+.bar { pointer-events: none; }
+.bar a { display: inline-block; padding: .6rem 0; text-decoration: none; pointer-events: auto; }
 .bar nav { display: flex; gap: clamp(.8rem, 2vw, 1.8rem); }
+.bar nav a { padding-inline: .3rem; margin-inline: -.3rem; }
 .bar a:hover, .bar [aria-current] { text-decoration: underline; text-decoration-thickness: .17em; text-underline-offset: .28em; }
 .bar__short { display: none; }
 
@@ -52,6 +55,7 @@ p { text-wrap: pretty; }
 .cinema { width: 100vw; height: 100dvh; max-width: none; max-height: none; padding: 0; border: 0; background: var(--ink); color: var(--paper); overflow: hidden; }
 .cinema::backdrop { background: transparent; }
 .cinema[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); animation: open-paper .45s var(--snap); }
+.cinema video:focus-visible { outline-offset: -4px; }
 html:has(.cinema[open]) { overflow: hidden; }
 .cinema__bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .7rem var(--edge); font-size: var(--small); }
 .cinema__bar b { font-weight: 700; }
@@ -60,16 +64,18 @@ html:has(.cinema[open]) { overflow: hidden; }
 @keyframes open-paper { from { clip-path: var(--from, polygon(46% 47%, 54% 44%, 55% 56%, 45% 53%)); } to { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); } }
 
 /* Next project: the neighbour's field, with its figure looking over the edge. */
-.next { position: relative; isolation: isolate; display: flex; align-items: center; min-height: clamp(8.5rem, 24svh, 13rem); padding: 2.4rem var(--edge) 1.6rem; color: var(--on); text-decoration: none; clip-path: polygon(0 -12rem, 100% -12rem, 100% 100%, 0 100%); }
+.next { position: relative; isolation: isolate; display: flex; align-items: center; min-height: clamp(8.5rem, 24svh, 13rem); padding: calc(1.8vw + 1.4rem) var(--edge) 1.6rem; color: var(--on); text-decoration: none; clip-path: polygon(0 -12rem, 100% -12rem, 100% 100%, 0 100%); }
 .next::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--field); clip-path: polygon(0 1.8vw, 100% 0, 100% 100%, 0 100%); }
 .next__text { display: grid; gap: .5rem; font-weight: 700; }
 /* One line on wide screens, two on narrow ones. */
-.next .snips { --h: min(5.4rem, calc(54vw / var(--w) / var(--n))); display: flex; gap: calc(var(--h) * .22); }
+.next .snips { --h: min(clamp(5.4rem, 5vw, 8rem), calc(54vw / var(--w) / var(--n))); display: flex; gap: calc(var(--h) * .22); }
 .next .snips__line { margin-top: 0; flex-wrap: nowrap; }
 .next .figure { position: absolute; right: clamp(1rem, 9vw, 9rem); bottom: 0; height: 128%; width: auto; max-width: 38vw; object-fit: contain; object-position: bottom; }
+/* This arm comes in from outside the page. */
+.next[href^="mowik"] .figure { right: 0; }
 .next:focus-visible { outline-offset: -8px; }
 
-.foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .4rem 2rem; padding: 1.1rem var(--edge) 1.3rem; background: var(--ink); color: var(--paper); font-size: var(--small); }
+.foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .4rem 2rem; padding: 1.1rem var(--edge) calc(1.3rem + env(safe-area-inset-bottom)); background: var(--ink); color: var(--paper); font-size: var(--small); }
 .next.field--ink + .foot, .field--ink + .foot { border-top: 3px solid var(--paper); }
 .foot__all { font-weight: 700; }
 .foot ul { display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
@@ -80,6 +86,7 @@ html:has(.cinema[open]) { overflow: hidden; }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   a:hover .figure, .tile:hover .figure { animation: fidget .72s steps(1, end) 2; }
 }
+@media (prefers-reduced-motion: no-preference) { .figure.is-met { animation: fidget .72s steps(1, end) 2; } }
 .tile:hover .tile__kind, .patch:hover .patch__kind, .next:hover .next__text > span:first-child { text-decoration: underline; text-decoration-thickness: .17em; text-underline-offset: .28em; }
 /* Under a finger the paper is pressed down. */
 a:active .figure, .tile:active .figure { translate: 0 .3rem; filter: none; }
@@ -89,18 +96,24 @@ a:active .figure, .tile:active .figure { translate: 0 .3rem; filter: none; }
    browsers only; everywhere else this is an ordinary link). paper.js names the
    clicked field and passes its outline on as --from. */
 @view-transition { navigation: auto; }
-::view-transition-old(root), ::view-transition-new(root) { animation-duration: .2s; }
-::view-transition-group(field), ::view-transition-group(figure) { animation-duration: .5s; animation-timing-function: steps(8, end); }
-::view-transition-old(field), ::view-transition-old(figure) { display: none; }
-::view-transition-new(field) { animation: none; width: 100%; height: 100%; object-fit: cover; object-position: top left; }
-::view-transition-new(figure) { animation: none; width: 100%; height: 100%; object-fit: contain; }
-/* The page left behind stays put until the new field has covered it. */
-[data-unfold]::view-transition-old(root) { animation: none; }
-[data-unfold]::view-transition-new(root) { animation: none; opacity: 0; }
-[data-unfold]::view-transition-new(field) { animation: unfold .5s steps(8, end) both; }
-/* Going back, the page is already there and the field is put back into it. */
-[data-fold]::view-transition-old(root) { display: none; }
-[data-fold]::view-transition-new(root) { animation: none; }
+::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration: .2s; }
+:is([data-unfold], [data-fold])::view-transition-group(field), :is([data-unfold], [data-fold])::view-transition-group(figure) { animation-duration: .5s; animation-timing-function: steps(8, jump-none); }
+:is([data-unfold], [data-fold])::view-transition-old(field), :is([data-unfold], [data-fold])::view-transition-new(field) { animation: none; width: 100%; height: 100%; object-fit: cover; object-position: top left; }
+:is([data-unfold], [data-fold])::view-transition-new(figure) { animation: none; width: 100%; height: 100%; object-fit: contain; }
+:is([data-unfold], [data-fold])::view-transition-old(figure), [data-unfold]::view-transition-old(field), [data-fold]::view-transition-old(root) { display: none; }
+/* The page left behind stays put until the new one has covered it: a project
+   covers it with its field, the list of all projects with the whole page. */
+:is([data-unfold], [data-fold])::view-transition-old(root), :is([data-unfold], [data-fold])::view-transition-new(root) { animation: none; }
+[data-unfold="field"]::view-transition-new(root) { opacity: 0; }
+[data-unfold="field"]::view-transition-new(field), [data-unfold="page"]::view-transition-new(root) { animation: unfold .5s steps(8, jump-none) both; }
+/* Going back, the poster is cut down to its field again. */
+[data-fold]::view-transition-group(field), [data-fold]::view-transition-group(figure) { animation-duration: .4s; animation-timing-function: steps(6, jump-none); }
+[data-fold]::view-transition-new(field) { object-fit: fill; }
+[data-fold]::view-transition-old(field) { z-index: 1; animation: unfold .4s steps(6, jump-none) reverse both; }
+/* Another view of the projects: every field slides to its new place. */
+[data-recut]::view-transition-group(*) { animation-duration: .4s; animation-timing-function: steps(6, jump-none); }
+[data-recut]::view-transition-old(*) { display: none; }
+[data-recut]::view-transition-new(*) { animation: none; width: 100%; height: 100%; object-fit: cover; object-position: top left; }
 @keyframes unfold { from { clip-path: var(--from); } to { clip-path: polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%); } }
 
 @media (max-width: 60rem) {
@@ -122,10 +135,15 @@ a:active .figure, .tile:active .figure { translate: 0 .3rem; filter: none; }
 }
 @media (max-width: 22.5rem) {
   .bar { gap: .3rem .6rem; font-size: .9375rem; }
-  .bar nav { gap: .5rem; }
+  .bar nav { gap: clamp(.5rem, 3vw, .8rem); }
   .bar a { padding: .75rem 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
   @view-transition { navigation: none; }
+}
+/* Windows high contrast paints over backgrounds, so the signs are kept. */
+@media (forced-colors: active) {
+  .play::before { forced-color-adjust: none; background: LinkText; }
+  .play { border: 2px solid; clip-path: none; }
 }
