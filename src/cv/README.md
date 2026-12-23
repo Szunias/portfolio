@@ -1,48 +1,54 @@
 # Public CV
 
-`cv.html` is the editable source for `Igor_Szuniewicz_CV.pdf` at the repository root.
-The website build copies that PDF to the public download and its compatibility URLs;
-it does not render the CV itself.
+Two one-page A4 versions with the same facts:
 
-Generate it with Node.js 22+ and Firefox (no npm packages):
+| Source | PDF in the repository root | For |
+| --- | --- | --- |
+| `cv.html` | `Igor_Szuniewicz_CV.pdf` | The designed CV, in the look of the site. The website links to this one. |
+| `cv-plain.html` | `Igor_Szuniewicz_CV_plain.pdf` | One column without pictures, for job portals. |
+
+The website build copies the designed PDF to the public download and its
+compatibility URLs. It does not render either CV itself.
+
+Generate both with Node.js 22+, Playwright with its Chromium, and Poppler
+(`pdftotext`, `pdfinfo`, `pdffonts`):
 
 ```sh
-node scripts/build-cv.cjs --output /tmp/cv-preview.pdf
+node scripts/build-cv.cjs --out /tmp/cv
 node scripts/build-cv.cjs
 ```
 
-The first command writes a candidate for review; the second replaces the public PDF.
-The script prints `cv.html` through headless Firefox and its built-in WebDriver BiDi,
-at A4 with backgrounds and no margins. It refuses to write anything that is not exactly
-one page. Firefox is found at `FIREFOX_BIN`, the default macOS or Windows install, or on
-`PATH`. Open `cv.html` in Firefox to preview layout changes before printing.
+The first command writes candidates for review; the second replaces the public
+PDFs, and only if both pass every check: one A4 page, tagged, with title, author
+and language, every letter set in Poltawski Nowy and embedded, text that copies
+in the order of the HTML with all its spaces, and a small file.
 
-After an edit, inspect the whole rendered page and the extracted text. Its order should
-follow the page from top to bottom: name and role, contact, the featured frames
-(each frame's title, meta and caption together), experience, projects, then tools,
-education and languages. Two layout choices exist for text extraction: link cues are
-borders rather than `text-decoration`, and the lines of a frame share one line pitch.
-Keep all text at 8.5pt or larger. Keep dates in normal reading order within
-their headings. Floats can move dates ahead of the name in extracted PDF text.
+After an edit, look at the whole page at full size, at half size and in grey.
+Change a fact in both sources. Facts must match the project pages. Dates are
+explicit and must be reviewed, not advanced automatically.
 
-Facts on the CV must match the project pages. Dates are explicit and must be reviewed,
-not advanced automatically.
+How `cv.html` is put together:
 
-Assets:
+- The big words are paper lettering, `{{snip:Word}}`, the same as on the site.
+  A new word needs `scripts/make-letters.cjs` first. Under every word lies the
+  real text in the colour of its ground, so it can be selected and searched.
+- The portrait and the five project figures come straight from
+  `src/assets/cut/`. When a figure there changes, run the script again and look at
+  it on its scrap of paper. The script redraws them at 300 dpi with their shadow,
+  which keeps the PDF near 1 MB.
+- Places are cut words too: Brussels beside the job, Graz, Kortrijk and Kołobrzeg
+  beside the studies. Their real names end right before the title. They are small,
+  so their edges are trimmed to keep the slits in the letters open. Kołobrzeg is
+  written into the page with its own ł, because the one in `letters.json` looks
+  like a t at this size.
+- The right column sits 0.2 mm lower than the left, and the real text under the
+  headings is about as large as the letters above it. Without either, some text
+  readers mix the two columns, and the script reports it.
+- The page is full. If a text grows by a line, shorten another one.
+- "2:29" is the length of the showreel, as on the home page. Change both together.
+- The page itself is white, not the site's off-white, so that an office printer
+  leaves it clean.
 
-- `fonts/` holds static Inter 400 and 600, generated from the site's
-  `src/assets/fonts/inter-latin.woff2` with FontTools' variable-font instancer.
-  Inter is licensed under the [SIL Open Font License](../assets/fonts/OFL-Inter.txt).
-  Georgia is the system serif for the name and section titles, with Times New
-  Roman as the fallback.
-- `img/` holds the frames at the size they print (700 x 312 JPEG): HUSHABYE's
-  nursery from `src/assets/hushabye/hushabye-film-1280.webp`, Shadow Frames and the
-  older XR Labs still, and a 300 px grayscale crop of `portrait.png`.
-- `img/tailwater.jpg` is the pump hall at 520 x 268, lifted slightly for print.
-- The Frankenstahl row references the original site image directly,
-  `src/assets/frankenstahl/poster-small.webp`.
-- `portrait.png` and `portfolio-qr.png` were extracted unchanged from the earlier
-  public CV. The QR links to the portfolio.
+The script writes a creation date, so repeated builds are not byte-identical.
 
-The PDF embeds its fonts and keeps the links clickable. Firefox stamps a creation
-date, so repeated builds are not byte-identical.
+`portrait.png` is the photo by the Atomium from the earlier CV.

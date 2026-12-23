@@ -2,191 +2,235 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Igor Szuniewicz | Technical Sound Designer and Audio Programmer</title>
+<title>Igor Szuniewicz, sound designer and composer (CV)</title>
 <meta name="author" content="Igor Szuniewicz">
-<meta name="description" content="Game audio, music and sound design, audio programming and tools. Graz, Austria.">
+<meta name="description" content="Sound designer and composer in Graz, Austria. I design sound for games and animated films, write film music and program audio tools.">
 <style>
-@font-face { font-family: 'CV Inter'; font-weight: 400; src: url(fonts/Inter-Regular.ttf) format('truetype'); }
-@font-face { font-family: 'CV Inter'; font-weight: 600; src: url(fonts/Inter-Semibold.ttf) format('truetype'); }
+@font-face { font-family: Poltawski; font-weight: 400; src: url(../assets/fonts/poltawski-latin-400.woff2); }
+@font-face { font-family: Poltawski; font-weight: 700; src: url(../assets/fonts/poltawski-latin-700.woff2); }
+@font-face { font-family: Poltawski; font-weight: 400; src: url(../assets/fonts/poltawski-latin-ext-400.woff2); unicode-range: U+0100-0130, U+0132-0151, U+0154-02BA; }
 @page { size: A4; margin: 0; }
 :root {
-  --paper: #fcfaf4;
-  --ink: #1b1b19;
-  --body: #32322f;
-  --accent: #9c3018;
-  --line: #c9c4b8;
-  --serif: Georgia, 'Times New Roman', serif;
+  --ink: #161113; --paper: #f8f6f0;
+  --red: #e5412b; --blue: #2a57d6; --yellow: #f6b91c; --pink: #f39ab9;
+  --edge: 14mm;
+  --margin: 25.6mm; /* the column with the figures and the places */
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body {
-  width: 210mm;
-  margin-inline: auto;
-  padding: 10mm 13mm;
-  color: var(--body);
-  background: var(--paper);
-  font: 400 9.5pt/1.36 'CV Inter', sans-serif;
-  font-variant-ligatures: none;
+  width: 210mm; height: 297mm; overflow: hidden;
+  color: var(--ink); background: #fff; /* the sheet in the printer is the paper */
+  font: 400 9.6pt/4.5mm Poltawski, serif;
+  font-variant-ligatures: none; /* "fi" stays two letters when copied */
   print-color-adjust: exact;
+  word-spacing: .05em; /* its narrow spaces disappear in some text readers */
+  text-wrap: pretty;
 }
-h1, h2, h3, b { color: var(--ink); font-weight: 600; }
-h1, h2 { font: 400 18pt/1.1 var(--serif); letter-spacing: -.035em; }
-h3 { font-size: 10.5pt; line-height: 1.35; }
-/* Borders keep adjacent PDF text runs intact when copying link labels. */
-a { color: inherit; text-decoration: none; border-bottom: .2mm solid #b97d6a; }
-img { display: block; }
+a { color: inherit; text-decoration: none; }
+img, svg { display: block; }
 
-header { display: grid; grid-template-columns: 1fr 28mm; align-items: center; gap: 5mm; }
-h1 { margin-left: -.6mm; font-size: 38pt; letter-spacing: -.052em; line-height: 1.02; }
-.role { margin-block: 1.5mm 1mm; color: var(--accent); font-size: 14pt; font-weight: 600; letter-spacing: -.025em; }
-.portrait { width: 28mm; height: 28mm; }
-.contact {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  padding-block: 2.4mm;
-  margin-top: 3.2mm;
-  border-block: .3mm solid var(--ink);
-  font-size: 9pt;
-  color: var(--ink);
-}
-.contact a { border: none; }
-.contact a:first-child { color: var(--accent); font-weight: 600; }
+/* Every block is positioned, so Chromium paints, and a copied text follows, the
+   order of this file instead of putting the lettered headings last. */
+body, header, h1, h2, h3, p, main, section, div, article { position: relative; }
 
-section { margin-top: 4.5mm; }
-h2 { margin-bottom: 2.5mm; }
-h3 span, time, .date { font-weight: 400; font-size: 9pt; }
-.project h3, .experience h3 { display: flex; align-items: baseline; gap: 2.4mm; }
-h3 strong { font-weight: 600; }
-time, .date { color: var(--accent); white-space: nowrap; }
-h3 time, h3 .date { margin-left: auto; line-height: inherit; }
-.work { display: grid; gap: 2.5mm; }
-.project {
-  display: grid;
-  grid-template-columns: 33mm 1fr;
-  align-items: center;
-  gap: 4mm;
-}
-.project img { width: 33mm; height: 17mm; object-fit: cover; }
-.project h3 { font-size: 11pt; margin-bottom: .8mm; }
-.project h3, .project p { line-height: 4.6mm; }
-.experience article + article { margin-top: 2.1mm; }
-.experience p { margin-top: .5mm; }
-.more { list-style: none; display: grid; row-gap: 1.2mm; }
-.more li { display: grid; grid-template-columns: 35mm 27mm 1fr; gap: 1mm; align-items: baseline; }
-.more a { justify-self: start; font-weight: 600; color: var(--ink); }
+/* Paper lettering, see scripts/build/lettering.cjs. The real words lie under it
+   in the colour of the ground, so they can be selected, searched and read out. */
+.cut__text { position: absolute; left: 0; white-space: pre; color: var(--ground, #fff); }
+.snips { position: relative; }
+.snips__line { display: flex; column-gap: calc(var(--h) * .2); }
+.snip { flex: none; width: auto; height: var(--h); fill: currentColor; overflow: visible; }
 
-footer { margin-top: 4.2mm; border-top: .35mm solid var(--ink); padding-top: 3.2mm; }
-footer h2 { font: 600 10pt/1.35 'CV Inter', sans-serif; color: var(--accent); letter-spacing: 0; margin-bottom: 1mm; }
-.tools { display: grid; grid-template-columns: 1fr auto; margin-bottom: 2.5mm; }
-.qr { grid-area: 1 / 2 / 3; align-self: center; border: 0; }
-.qr img { width: 17mm; height: 17mm; padding: .7mm; background: white; }
-.education { display: grid; grid-template-columns: 1fr 1.17fr 1fr; gap: 3mm; }
-.education h3, .education p, .personal { font-size: 9pt; line-height: 4.4mm; }
-.personal { display: flex; justify-content: space-between; margin-top: 2.5mm; }
-.personal b { margin-right: 1.6mm; color: var(--accent); }
+/* The poster: two sheets of paper, the name glued across the joint and its last
+   letter tucked under the paper edge of the portrait. */
+header { height: 80mm; isolation: isolate; }
+.sheet, .portrait { position: absolute; inset: 0; clip-path: polygon(0 0, 100% 0, 100% 95.5%, 0 100%); }
+.sheet--name { background: var(--yellow); }
+.sheet--portrait { z-index: 2; background: var(--red); clip-path: polygon(48.5% 0, 100% 0, 100% 95.5%, 43.6% 98.04%); }
+.portrait { z-index: 4; overflow: hidden; clip-path: polygon(0 0, 100% 0, 100% 95.7%, 0 100.2%); } /* a hair lower, so no red line shows under the shirt */
+.portrait img { position: absolute; left: 103.6mm; top: 4mm; width: 102mm; height: 78mm; }
+h1 { position: absolute; left: 13.2mm; top: .2mm; }
+h1 .cut__text { --ground: var(--yellow); z-index: 1; top: 16mm; font-size: 26pt; line-height: 12mm; }
+h1 .snips { z-index: 3; }
+h1 .snips:nth-of-type(2) { --h: 31mm; }
+h1 .snips:nth-of-type(3) { --h: 25.6mm; margin-top: -4mm; }
+.role { position: absolute; z-index: 4; left: var(--edge); top: 55.8mm; width: 76mm; font-size: 13pt; line-height: 5.8mm; }
+
+.contact { display: flex; align-items: baseline; column-gap: 8mm; line-height: 5mm; margin: -3.2mm var(--edge) 0; }
+.contact a { position: relative; }
+.contact > a { flex: none; padding: 2.4mm 5mm 2.8mm 4.4mm; font-size: 12pt; font-weight: 700; color: var(--paper); background: var(--ink); clip-path: polygon(0 5%, 99.4% 0, 100% 96%, 1.2% 100%); }
+.contact > a span { display: block; }
+.contact > a small { margin-left: 1.2mm; font-size: 9.6pt; font-weight: 400; }
+.contact > div { flex: 1; }
+.contact > div p { display: flex; justify-content: space-between; }
+
+main { margin: 4.6mm var(--edge) 0; }
+section + section { margin-top: 4.6mm; }
+.pair { display: grid; grid-template-columns: 105.6mm 1fr; column-gap: 7.4mm; }
+h2 { --h: 8mm; margin: 0 0 1.2mm -.2mm; }
+section:first-child h2 { margin-bottom: 2.4mm; }
+h2 .cut__text { top: 0; font-size: 20pt; line-height: 8mm; }
+h3 { font-size: 10.6pt; font-weight: 700; line-height: 4.8mm; word-spacing: .09em; }
+h3 a, .line a { text-decoration: underline .22mm; text-underline-offset: .7mm; }
+h3 span { margin-left: 1.4mm; font-size: 9.6pt; font-weight: 400; }
+.when { margin-bottom: .8mm; }
+
+.row { padding-left: var(--margin); }
+.rows { display: grid; row-gap: 1.9mm; }
+/* The real name of a place ends right before its title, so that text readers put
+   both on one line. */
+.place { --h: 4.6mm; position: absolute; left: 0; top: 0; width: calc(var(--margin) - 1mm); }
+.place .snips { top: .1mm; }
+/* At this size the slits in the letters close up, so every edge is trimmed a little. */
+.place path { stroke: #fff; stroke-width: 2.2; }
+.place .cut__text { left: auto; right: 0; font-size: 10.6pt; line-height: 4.8mm; }
+
+.figure { position: absolute; left: 0; top: .4mm; width: 22mm; height: 18mm; }
+.figure::before { content: ""; position: absolute; inset: 0; background: var(--field); clip-path: var(--scrap); }
+.figure img { position: absolute; object-fit: contain; object-position: 50% 100%; }
+
+/* The right column sits a hair below the left one: on exactly the same baseline
+   some text readers join the two into one line. */
+.pair > :last-child { top: .2mm; }
+.others { row-gap: 1.78mm; align-content: start; }
+.study { row-gap: 1.9mm; }
+section:last-child { margin-top: 7.2mm; }
+
+/* A yellow sheet at the foot answers the head. */
+.foot { position: absolute; right: 0; bottom: 0; width: 91mm; height: 56.6mm; background: var(--yellow); clip-path: polygon(3.4% 5%, 100% 0, 100% 100%, 0 100%); }
+/* The mouth from Transientica, right under its entry. */
+.mouth { position: absolute; left: 190.4mm; top: 238.4mm; width: 15.6mm; height: 14.4mm; object-fit: contain; object-position: 50% 100%; transform: rotate(5deg); }
+.on-foot { --ground: var(--yellow); }
+.also { margin-top: 1mm; text-wrap: balance; }
+p + .also { margin-top: 2.4mm; }
+.also h3, .also span { position: static; }
+.also h3 { display: inline; font-size: 9.6pt; line-height: inherit; margin-right: 1mm; }
 </style>
 </head>
 <body>
   <header>
-    <div>
-      <h1>Igor Szuniewicz</h1>
-      <p class="role">Technical Sound Designer and Audio Programmer</p>
-      <p>Based in Graz, Austria. Open to studio roles, freelance work and relocation.</p>
-    </div>
-    <img class="portrait" src="img/portrait.jpg" alt="Igor Szuniewicz">
+    <div class="sheet sheet--name"></div>
+    <h1><span class="cut__text">Igor Szuniewicz</span>{{snip:Igor}}{{snip:Szuniewicz}}</h1>
+    <div class="sheet sheet--portrait"></div>
+    <div class="portrait"><img data-cut="1" src="../assets/cut/igor.webp" alt="Igor Szuniewicz, smiling, in glasses and a black T-shirt"></div>
+    <p class="role">I design sound for games and animated films. I also write film music and program audio tools.</p>
   </header>
-  <p class="contact">
-    <a href="https://igorszuniewicz.com/">igorszuniewicz.com</a>
-    <a href="mailto:igorszuniewiczwork@gmail.com">igorszuniewiczwork@gmail.com</a>
-    <a href="tel:+48605117516">+48 605 117 516</a>
-    <a href="https://www.linkedin.com/in/igorszuniewicz/">linkedin.com/in/igorszuniewicz</a>
-  </p>
-
-  <section>
-    <h2>Selected work</h2>
-    <div class="work">
-      <article class="project">
-        <img src="../assets/frankenstahl/poster-small.webp" alt="The robot in Frankenstahl">
-        <div>
-          <h3><strong><a href="https://igorszuniewicz.com/frankenstahl.html">Frankenstahl</a></strong> <span>Animation Workshop</span> <time>2026</time></h3>
-          <p>We made this animated short in seven days. I wrote the score and designed the sound, using an office stapler for the robot’s clicks and matching the strings to its movements.</p>
-        </div>
-      </article>
-      <article class="project">
-        <img src="img/tailwater.jpg" alt="The pump hall in Tailwater">
-        <div>
-          <h3><strong><a href="https://igorszuniewicz.com/tailwater.html">Tailwater</a></strong> <span>Solo developer, Unreal Engine 5</span> <span class="date">In development</span></h3>
-          <p>In my horror game set in a flooded pumping station, I gave each space its own reverb in Wwise. Footsteps follow the distance you walk, and doors let sound through as they open.</p>
-        </div>
-      </article>
-      <article class="project">
-        <img src="img/hushabye.jpg" alt="The nursery in HUSHABYE">
-        <div>
-          <h3><strong><a href="https://igorszuniewicz.com/hushabye.html">HUSHABYE</a></strong> <span>Solo developer, Unity 6</span> <span class="date">2026, in production</span></h3>
-          <p>In my voice-controlled horror game, I used C# to simulate the sound of a baby monitor. I linked rooms in Wwise so closed doors muffle the baby’s cries.</p>
-        </div>
-      </article>
-      <article class="project">
-        <img src="img/shadowframes.jpg" alt="The abandoned pub in Shadow Frames">
-        <div>
-          <h3><strong><a href="https://igorszuniewicz.com/shadowframes.html">Shadow Frames</a></strong> <span>Sole audio designer, Unreal Engine 5</span> <time>2025</time></h3>
-          <p>Our horror game has over 200 Wwise events. I made the pub ambience change as photos go on the board, without restarting the layers that stay in the mix.</p>
-        </div>
-      </article>
+  <div class="contact">
+    <a href="https://igorszuniewicz.com/">My showreel <small>2:29</small> <span>igorszuniewicz.com</span></a>
+    <div>
+      <p>
+        <a href="mailto:igorszuniewiczwork@gmail.com">igorszuniewiczwork@gmail.com</a>
+        <a href="tel:+48605117516">+48 605 117 516</a>
+        <a href="https://www.linkedin.com/in/igorszuniewicz/">LinkedIn: igorszuniewicz</a>
+      </p>
+      <p>I live in Graz, Austria. I’m open to studio jobs, freelance work and relocation.</p>
     </div>
-  </section>
+  </div>
+  <div class="foot"></div>
+  <img class="mouth" data-cut=".4" src="../assets/cut/transientica.webp" alt="">
 
-  <section class="experience">
-    <h2>Experience and research</h2>
-    <article>
-      <h3>Freelance Sound Designer and Audio Programmer <span class="date">2026 to present</span></h3>
-      <p>I designed a sound effects package for WeirdJohnny Studios under NDA.</p>
-    </article>
-    <article>
-      <h3><strong>Technical Sound Designer at <a href="https://igorszuniewicz.com/xrlabs.html">XR Labs</a></strong> <span>Brussels</span> <span class="date">Feb to Jun 2026</span></h3>
-      <p>I built the weapon audio system for Unity VR training used by police, military and customs services. I designed the Taser T10 sounds and tuned Steam Audio spatialisation in the headset.</p>
-    </article>
-    <article>
-      <h3><strong><a href="https://igorszuniewicz.com/ai-audio-research.html">Real-Time AI-Generated Sound Effects for Video Games</a></strong> <span>Bachelor’s thesis, Howest DAE</span> <time>2026</time></h3>
-      <p>In Unreal, one AudioGen footstep took 2.4 seconds on the first request and 45 ms from the cache.</p>
-    </article>
-  </section>
-
-  <section>
-    <h2>Other games and audio tools</h2>
-    <ul class="more">
-      <li><a href="https://igorszuniewicz.com/nottoday.html">Not Today, Darling!</a> <time>2025</time> <span>As sole audio designer, I built the kart sounds in MetaSounds.</span></li>
-      <li><a href="https://igorszuniewicz.com/transientica.html">Transientica</a> <span class="date">2025 to present</span> <span>My Unity game uses a C# KNN classifier for live beatboxing.</span></li>
-      <li><a href="https://igorszuniewicz.com/autotrim.html">AutoTrim Exporter</a> <time>2026</time> <span>My Lua script trims, checks and exports sound effects in REAPER.</span></li>
-      <li><a href="https://igorszuniewicz.com/audioq.html">AudioQ</a> <span class="date">2025, v1.0.0</span> <span>I developed this granular VST3 sampler in C++ with JUCE.</span></li>
-    </ul>
-  </section>
-
-  <footer>
-    <div class="tools">
-      <h2>Tools</h2>
-      <p>Wwise, FMOD, MetaSounds, Steam Audio, Unreal Engine 5, Unity, REAPER, Pro Tools<br>C++, C#, Python, Lua, JUCE, Perforce, Git</p>
-      <a class="qr" href="https://igorszuniewicz.com/"><img src="portfolio-qr.png" alt="Portfolio QR code"></a>
-    </div>
-    <h2>Education</h2>
-    <div class="education">
-      <div>
-        <h3>Master’s in Sound Design</h3>
-        <p>FH Joanneum, Graz<br>2026 to present</p>
+  <main>
+    <section>
+      <h2><span class="cut__text">Experience</span>{{snip:Experience}}</h2>
+      <div class="pair">
+        <article class="row">
+          <p class="place"><span class="cut__text">Brussels</span>{{snip:Brussels}}</p>
+          <h3>Technical Sound Designer, <a href="https://igorszuniewicz.com/xrlabs.html">XR Labs</a></h3>
+          <p class="when">February to June 2026</p>
+          <p>I made sounds for police and military VR training, built the weapon audio in Unity and tuned Steam Audio, so you can hear where a shot comes from.</p>
+        </article>
+        <article>
+          <h3>Freelance Sound Designer and Audio Programmer</h3>
+          <p class="when">2026 to present</p>
+          <p>I designed a sound effects package for WeirdJohnny Studios under NDA.</p>
+        </article>
       </div>
-      <div>
-        <h3>Bachelor’s in Game Sound Integration</h3>
-        <p>Howest DAE, Kortrijk<br>2023 to 2026</p>
+    </section>
+
+    <section>
+      <h2><span class="cut__text">Projects</span>{{snip:Projects}}</h2>
+      <div class="pair">
+        <div class="rows">
+          <article class="row" style="--field: var(--red); --scrap: polygon(4% 5%, 100% 0, 97% 100%, 0 97%)">
+            <div class="figure" style="height: 20mm"><img data-cut=".4" src="../assets/cut/frankenstahl.webp" alt="" style="left: .7mm; bottom: 1.2mm; width: 20.6mm; height: 17mm"></div>
+            <h3><a href="https://igorszuniewicz.com/frankenstahl.html">Frankenstahl</a> <span>One-minute animated film, 2026</span></h3>
+            <p>We made it in seven days, at a workshop shared by schools in Weimar, Graz and Roubaix. Jonas&nbsp;Kemna, Fatime&nbsp;Asadi and Léa&nbsp;Fauquant directed. I wrote the music and designed the sound.</p>
+          </article>
+          <article class="row" style="--field: var(--pink); --scrap: polygon(0 0, 97% 5%, 100% 97%, 3% 100%)">
+            <div class="figure"><img data-cut=".4" src="../assets/cut/nottoday.webp" alt="" style="left: 1mm; bottom: .7mm; width: 20mm; height: 19.2mm"></div>
+            <h3><a href="https://igorszuniewicz.com/nottoday.html">Not Today, Darling!</a> <span>Racing game, 2025</span></h3>
+            <p class="line">Grannies race mobility scooters. It’s free on <a href="https://freyaspes.itch.io/not-today-darling">itch.io</a>. I&nbsp;did all the sound in a student team of six. I&nbsp;made the scooter engines in MetaSounds and recorded the team as the voices of the grannies.</p>
+          </article>
+          <article class="row" style="--field: var(--ink); --scrap: polygon(3% 3%, 98% 0, 100% 100%, 0 95%)">
+            <div class="figure"><img data-cut=".4" src="../assets/cut/shadowframes.webp" alt="" style="left: 1mm; bottom: .7mm; width: 20mm; height: 18.8mm"></div>
+            <h3><a href="https://igorszuniewicz.com/shadowframes.html">Shadow Frames</a> <span>Horror game, 2025</span></h3>
+            <p>You search an old Irish pub by ear and photograph what has changed. I was the only sound designer in a student team from three schools. I put the sound and our composer’s music into the game in Wwise.</p>
+          </article>
+          <article class="row" style="--field: var(--blue); --scrap: polygon(0 5%, 100% 2%, 97% 100%, 2% 100%)">
+            <div class="figure"><img data-cut=".4" src="../assets/cut/hushabye.webp" alt="" style="left: 1mm; bottom: 0; width: 20mm; height: 19.4mm"></div>
+            <h3><a href="https://igorszuniewicz.com/hushabye.html">Hushabye</a> <span>Horror game, first alpha 2026</span></h3>
+            <p>You calm a baby by saying “shh” into your microphone. Close a door, and the crying gets muffled. My solo project in Unity and Wwise.</p>
+          </article>
+        </div>
+        <div class="rows others">
+          <article>
+            <h3><a href="https://igorszuniewicz.com/tailwater.html">Tailwater</a> <span>Horror game, in development</span></h3>
+            <p>My solo project in Unreal and Wwise. Each part of the flooded station has its own echo.</p>
+          </article>
+          <article>
+            <h3><a href="https://igorszuniewicz.com/ray.html">Ray</a> <span>Animated student film, 2024</span></h3>
+            <p>A stone giant discovers dancing. I wrote the disco-funk music for it in eight days.</p>
+          </article>
+          <article>
+            <h3><a href="https://igorszuniewicz.com/akantilado.html">Akantilado</a> <span>Animated student film, 2024</span></h3>
+            <p>Two cats chase a golden ball. I did the sound and the 5.1 mix. Noah&nbsp;Bots wrote the music.</p>
+          </article>
+          <article>
+            <h3><a href="https://igorszuniewicz.com/audioq.html">AudioQ</a> <span>Audio plug-in, 2025</span></h3>
+            <p>I wrote this granular sampler in C++ with JUCE. It&nbsp;can loop, reverse or scatter a sound.</p>
+          </article>
+          <article>
+            <h3><a href="https://igorszuniewicz.com/autotrim.html">AutoTrim</a> <span>REAPER script, 2026</span></h3>
+            <p>I wrote this Lua script. It trims, names and exports sound effects.</p>
+          </article>
+          <article>
+            <h3><a href="https://igorszuniewicz.com/transientica.html">Transientica</a> <span>Rhythm game, since 2025</span></h3>
+            <p>You play it by beatboxing into a microphone. I&nbsp;design and program it myself in Unity.</p>
+          </article>
+        </div>
       </div>
+    </section>
+
+    <section class="pair">
       <div>
-        <h3>Classical Piano and Music Theory</h3>
-        <p>State Music School, Kołobrzeg<br>2013 to 2019</p>
+        <h2><span class="cut__text">Education</span>{{snip:Education}}</h2>
+        <div class="rows study">
+          <article class="row">
+            <p class="place"><span class="cut__text">Graz</span>{{snip:Graz}}</p>
+            <h3>Master’s in Sound Design</h3>
+            <p>FH Joanneum, 2026 to present</p>
+          </article>
+          <article class="row">
+            <p class="place"><span class="cut__text">Kortrijk</span>{{snip:Kortrijk}}</p>
+            <h3>Bachelor’s in Game Sound Integration</h3>
+            <p>Howest DAE, 2023 to 2026</p>
+            <p class="line"><a href="https://igorszuniewicz.com/ai-audio-research.html">Thesis</a>: can AI make game sounds while you play?</p>
+          </article>
+          <article class="row">
+            <!-- Drawn here by hand: in the stored lettering the ł reads as a t at this size. -->
+            <p class="place"><span class="cut__text">Kołobrzeg</span><span class="snips" aria-hidden="true"><svg class="snip" viewBox="2.9 -78 493.7 98" aria-hidden="true" focusable="false"><path d="M58.7 -31.2L65.1 -1.6L37.1 -1.8L32.6 -22.9L31.3 -1.1L3.9 -1.9L4.1 -62.4L31.5 -63.2L32.2 -37.7L37.9 -62.5L66.3 -63ZM66.8 -26.1L69.9 -37.3L75.4 -44.2L84.1 -49.9L96.6 -50.6L109.1 -49L118.1 -43.6L122.9 -35.7L123.7 -23.7L122.5 -11.8L116.6 -4.7L107.6 0.4L94.7 0.3L81.7 -1.6L73.9 -6.1L68.5 -14.6ZM93.9 -13.8L96.8 -33.2L94.3 -12.9ZM141.3 -64.2L166 -63.4L165.8 -47.8L177.4 -55.2L180.4 -42.2L165.4 -32.4L166.4 0.6L140.4 -0.4L140.8 -19L130.4 -12.6L126.8 -25.6L141 -34.8ZM180.8 -22.5L182.2 -33L187 -41.3L195.4 -46.4L208.4 -47.9L222 -46.9L231.1 -43.5L236.1 -35L237.7 -24.1L236.4 -12.2L231.7 -4.2L223.8 0.7L210.7 2.9L197.5 1.5L188.7 -2.8L182 -10.2ZM208.4 -11L210.9 -30.4L209.1 -11.2ZM295.2 -25.9L294.4 -14.8L290.2 -6.1L284.2 -1.7L274.2 -1.2L267.8 -1.4L261.9 -4.3L239.7 -2L241.8 -64.7L266.2 -63.7L265.7 -49.1L269.8 -49.6L275.2 -49.7L281.2 -50.1L285.2 -48.1L288.8 -46.2L291.8 -43.2L293.4 -40.8L294.6 -36.8L295.8 -31.3ZM265.6 -14.8L267 -33.4L265.5 -14.4ZM324.9 -22.9L324.4 -0.5L298.7 -1.6L299.9 -49.5L321.6 -48.7L325.8 -48.3L333.4 -48.7L331 -27.7L327.8 -28.2ZM381.8 -17.4L382.1 -0.1L336.4 1.4L336.2 -11.3L348.4 -30L335.3 -29.3L334.5 -47.3L380.3 -47.7L382.2 -36.1L369.9 -16.8ZM438.3 -29.2L437.4 -24.2L437 -16.6L409.8 -17.5L413.7 -14.8L419 -15.2L425.5 -14.9L434.4 -16L436 0.1L422.6 1L411.2 1.6L389.3 -4.9L382.6 -23.5L391.5 -42.7L413.2 -49.9L425.4 -47L433.1 -43.5L436.3 -37.7ZM409.9 -25.8L411.6 -24.9L412.6 -33.1L410.1 -33.4ZM462.7 -49.4L493.8 -49.4L494.9 -38.1L489.8 -37.7L490.9 -34.1L491.7 -29.7L491.5 -22.5L487.5 -18.2L482.3 -15.8L473.7 -14.7L461.4 -14L480.2 -13.2L486.9 -11.9L490.8 -11.4L493.8 -8L495.6 -3.4L493.4 3.7L487.6 9.4L478.6 13.2L465.9 14.4L451.6 13L443.2 11.1L442.2 4.5L442.5 1.8L445.1 -0.4L441.2 -4.4L440.8 -7.9L441.9 -14.1L448 -17.8L442.2 -23L440.8 -31.1L441.1 -38.9L445.2 -44.5L453.2 -48.5ZM476.1 -0.4L461.9 -0.1L475.2 1.6ZM468.4 -34.2L466.2 -34.9L466.2 -25.2L468.9 -24.2Z"/></svg></span></p>
+            <h3>Classical Piano and Music Theory</h3>
+            <p>State Music School, 2013 to 2019</p>
+          </article>
+        </div>
       </div>
-    </div>
-    <div class="personal">
-      <p><b>Languages</b> Polish (native), English (fluent), German (basic)</p>
-      <p><b>Interests</b> Javelin, swimming, gym</p>
-    </div>
-  </footer>
+      <div class="on-foot">
+        <h2><span class="cut__text">Tools</span>{{snip:Tools}}</h2>
+        <p>Wwise, FMOD, MetaSounds, Steam Audio, Unreal Engine 5, Unity, REAPER, Pro Tools, C++, C#, Python, Lua, JUCE, Perforce, Git</p>
+        <div class="also"><h3>Languages</h3> <span>Polish (native), English&nbsp;(fluent), German&nbsp;(basic)</span></div>
+        <div class="also"><h3>Interests</h3> <span>Javelin, swimming, gym</span></div>
+        <div class="also"><h3>My music</h3> <span><a href="https://igorszuniewicz.com/music.html">igorszuniewicz.com/music.html</a></span></div>
+      </div>
+    </section>
+  </main>
 </body>
 </html>
