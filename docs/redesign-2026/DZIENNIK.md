@@ -445,7 +445,7 @@ Skrypt `showreel/render-paper.cjs` sam przerywa teraz pracę, gdy obraz mignie n
 
 **Następny krok.** Publikacja na `main`. Igor zgodził się na nią na sam koniec, gdy wszystko będzie gotowe. Do tej chwili `main` stoi na `366a288`. Wynik wdrożenia będzie w osobnym wpisie.
 
-## Etap 20. Nowa strona jest na żywo
+## 23.12.2026, etap 20: nowa strona jest na żywo
 
 23.12.2026, 03:30 UTC. `main` przeszedł z `366a288` na `a187f34`.
 
