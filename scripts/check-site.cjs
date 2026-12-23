@@ -366,6 +366,9 @@ async function tape(contexts, slug) {
     await check('tape plays, pauses, seeks and closes', slug, label(DESKTOP), async () => {
       const audio = expression => page.evaluate(`(audio => ${expression})(window.checkedAudio)`);
       const toggle = page.locator('.deck__toggle');
+      // Some sounds last two seconds. On a slow machine they would end before the
+      // pause is pressed, and pressing after the end rightly plays them again.
+      await audio('audio.loop = true');
       await button.click();
       await page.waitForFunction(() => window.checkedAudio?.currentTime > .05);
       const problems = expect(await toggle.getAttribute('aria-label') === 'Pause', 'the player does not offer to pause');
