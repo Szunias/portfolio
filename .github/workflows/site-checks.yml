@@ -1,4 +1,4 @@
-name: Homepage layout checks
+name: Site checks
 
 on:
   workflow_call:
@@ -7,14 +7,14 @@ on:
 permissions:
   contents: read
 
-# The hosted Ubuntu image includes Chrome and the codecs used by the reel.
+# The hosted Ubuntu image includes Chrome with the codecs the films need.
 env:
   PORTFOLIO_BROWSER: chrome
 
 jobs:
-  layout:
+  site:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6
         with:
@@ -28,17 +28,15 @@ jobs:
         run: npm run build
       - name: Install isolated browser tooling
         run: |
-          npm install --prefix "$RUNNER_TEMP/home-layout" --no-audit --no-fund --package-lock=false playwright@1.63.0
+          npm install --prefix "$RUNNER_TEMP/browser" --no-audit --no-fund --package-lock=false playwright@1.63.0
           google-chrome --version
-      - name: Check responsive layouts and interactions
-        run: NODE_PATH="$RUNNER_TEMP/home-layout/node_modules" node scripts/check-home-layout.cjs
-      - name: Check all registered routes and motion preferences
-        run: NODE_PATH="$RUNNER_TEMP/home-layout/node_modules" node scripts/check-site-interactions.cjs
+      - name: Check every page, film, tape and filter
+        run: NODE_PATH="$RUNNER_TEMP/browser/node_modules" npm run check:site
       - name: Save review evidence
         if: always()
         uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
         with:
-          name: homepage-layout-results
+          name: site-check-results
           path: layout-results/
           retention-days: 7
           if-no-files-found: warn

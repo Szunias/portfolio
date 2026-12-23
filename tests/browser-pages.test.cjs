@@ -1,0 +1,228 @@
+/* film.js, quilt.js, paper.js and contact.js. */
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { browser } = require('./helpers/browser-fixture.cjs');
+const { loadProjects, quiltHtml } = require('../scripts/build/project-index.cjs');
+const { loadLetters } = require('../scripts/build/lettering.cjs');
+
+const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
+
+/* ---------- film.js ---------- */
+
+const FILMS = `
+<a href="assets/film.mp4" data-film="The film" data-poster="assets/still.webp" data-captions="assets/film.vtt">Watch</a>
+<a href="https://www.youtube.com/watch?v=abc_1" data-film="On YouTube" data-youtube="abc_1">Watch</a>
+<a href="about.html">About</a>`;
+
+test('a film link opens its file over the page and quiets the music', () => {
+  const { $, document } = browser(FILMS).run('film.js');
+  let quiet = 0;
+  document.addEventListener('site:quiet', () => { quiet += 1; });
+  assert.equal($('[data-film]').click().defaultPrevented, true);
+  const cinema = $('.cinema');
+  const video = $('video');
+  assert.equal(cinema.open, true);
+  assert.equal($(`#${cinema.getAttribute('aria-labelledby')}`).textContent, 'The film');
+  assert.equal(video.src, 'https://example.test/assets/film.mp4');
+  assert.equal(video.getAttribute('poster'), 'assets/still.webp');
+  assert.equal(video.controls && video.playing, true);
+  assert.equal($('track').src, 'https://example.test/assets/film.vtt');
+  assert.ok(document.activeElement === video);
+  assert.equal(quiet, 1);
+});
+
+test('closing removes the film, so nothing keeps playing, and the next film is alone', () => {
+  const { $, $$, document } = browser(FILMS).run('film.js');
+  const [file, youtube] = $$('[data-film]');
+  file.click();
+  $('.cinema__close').click();
+  assert.equal($('.cinema').open, false);
+  assert.equal($('video'), null);
+  youtube.click();
+  const frame = $('iframe');
+  assert.equal($$('.cinema').length, 1);
+  assert.equal($('video'), null);
+  assert.equal(frame.title, 'On YouTube');
+  assert.match(frame.src, /^https:\/\/www\.youtube-nocookie\.com\/embed\/abc_1\?/);
+  $('.cinema').close();
+  assert.equal($('iframe'), null);
+  assert.ok(document.body.contains($('.cinema')));
+});
+
+test('the page policy allows the one address films are embedded from', () => {
+  const policy = read('src/partials/head.html').match(/frame-src ([^;]+);/)[1];
+  assert.ok(read('src/js/film.js').includes(`${policy}/embed/`), policy);
+});
+
+test('new-tab clicks, other links and browsers without dialogs follow the link', () => {
+  const { $, $$ } = browser(FILMS).run('film.js');
+  for (const detail of [{ metaKey: true }, { ctrlKey: true }, { shiftKey: true }, { altKey: true }, { button: 1 }]) {
+    assert.equal($('[data-film]').click(detail).defaultPrevented, false);
+  }
+  assert.equal($$('a')[2].click().defaultPrevented, false);
+  assert.equal($('.cinema'), null);
+  const old = browser(FILMS, { globals: { HTMLDialogElement: undefined } }).run('film.js');
+  assert.equal(old.$('[data-film]').click().defaultPrevented, false);
+});
+
+/* ---------- quilt.js ---------- */
+
+const projects = loadProjects();
+
+function quilt(hash = '', columns = 5) {
+  const page = browser(read('src/pages/projects.html').replace('<!-- PROJECT_QUILT -->', quiltHtml(projects, loadLetters())),
+    { url: `https://example.test/projects.html${hash}` });
+  const list = page.$('[data-quilt]');
+  list.clientWidth = 1400;
+  Object.defineProperty(list, 'computed', { get: () => ({ gridTemplateColumns: /repeat\((\d+)/.exec(list.style.gridTemplateColumns || '')
+    ? Array(Number(/repeat\((\d+)/.exec(list.style.gridTemplateColumns)[1])).fill('1px').join(' ') : Array(columns).fill('1px').join(' ') }) });
+  page.run('quilt.js');
+  const shown = () => list.children.filter(item => !item.hidden);
+  return { ...page, list, shown, slugs: () => shown().map(item => item.querySelector('a').attributes.href.replace('.html', '')) };
+}
+const doing = work => projects.filter(project => project.did.includes(work)).map(project => project.slug);
+
+test('a shared address opens its view, and an unknown one shows everything', () => {
+  for (const work of ['sound', 'music', 'code']) {
+    const { slugs, $ } = quilt(`#${work}`);
+    assert.deepEqual(slugs(), doing(work));
+    assert.equal($('[aria-current]').dataset.view, work);
+    assert.equal($('[data-quilt-status]').textContent, `${doing(work).length} projects`);
+  }
+  for (const hash of ['', '#contact']) {
+    const { slugs, $ } = quilt(hash);
+    assert.deepEqual(slugs(), projects.map(project => project.slug));
+    assert.equal($('[aria-current]').dataset.view, 'all');
+  }
+});
+
+test('pressing a view filters in place and keeps the address shareable', () => {
+  const { $, $$, slugs, window } = quilt();
+  assert.equal($('[data-view="music"]').click().defaultPrevented, true);
+  assert.deepEqual(slugs(), doing('music'));
+  assert.equal(window.location.hash, '#music');
+  assert.equal($$('[aria-current]').length, 1);
+  $('[data-view="all"]').click();
+  assert.equal(slugs().length, projects.length);
+  assert.equal(window.location.href, 'https://example.test/projects.html');
+});
+
+test('hand-cut neighbours still meet and the outer edge stays straight', () => {
+  // Every corner is written as its distance from the corner of the grid cell.
+  const corners = item => {
+    const pairs = item.querySelector('a').style.clipPath.match(/^polygon\((.*)\)$/)[1].split(', ')
+      .map(pair => pair.match(/calc\([^)]*\)|\S+/g).map(value => (value.startsWith('calc') ? 26 - parseFloat(value.split('- ')[1]) : parseFloat(value) - 26).toFixed(1)));
+    return { topLeft: pairs[0], topRight: pairs[1], bottomRight: pairs[2], bottomLeft: pairs[3] };
+  };
+  for (const columns of [5, 4, 3, 2]) {
+    const items = quilt('', columns).shown();
+    items.forEach((item, index) => {
+      const at = `${columns} columns, field ${index}`;
+      const own = corners(item);
+      const right = (index + 1) % columns && items[index + 1];
+      const below = items[index + columns];
+      if (right) assert.deepEqual([own.topRight, own.bottomRight], [corners(right).topLeft, corners(right).bottomLeft], at);
+      if (below) assert.deepEqual(own.bottomLeft, corners(below).topLeft, at);
+      if (index % columns === 0) assert.equal(Number(own.topLeft[0]), 0, at);
+      if (index < columns) assert.equal(Number(own.topLeft[1]), 0, at);
+    });
+    const last = items.at(-1).style.gridColumn;
+    assert.equal(last, columns - (items.length - 1) % columns > 1 ? `span ${columns - (items.length - 1) % columns}` : '', 'the last field fills its row');
+  }
+});
+
+/* ---------- paper.js ---------- */
+
+function paper(body, options) {
+  const page = browser(body, options);
+  page.run('paper.js');
+  const transition = () => { let end; const finished = new Promise(resolve => { end = resolve; }); return { finished, end: async () => { end(); await new Promise(setImmediate); } }; };
+  return { ...page, transition, leave: (url, viewTransition) => page.window.emit('pageswap', { viewTransition, activation: { entry: { url } } }), arrive: viewTransition => page.window.emit('pagereveal', { viewTransition }) };
+}
+const FIELD = '<a class="patch" href="ray.html"><img class="figure" src="a.webp" alt=""></a><a href="about.html">About</a>';
+
+test('leaving through a field names it and hands its outline to the next page', async () => {
+  const { $, leave, window, transition } = paper(FIELD);
+  const link = $('.patch');
+  Object.assign(link, { box: { width: 200, height: 100 }, computed: { clipPath: 'polygon(20px 10%, 90% 10px, 180px 90px, 10% 90%)' } });
+  const move = transition();
+  leave('https://example.test/ray.html', move);
+  assert.equal(link.style.viewTransitionName, 'field');
+  assert.equal($('.figure').style.viewTransitionName, 'figure');
+  assert.equal(window.sessionStorage.getItem('paper-from'), 'polygon(10.0% 10.0%, 90.0% 10.0%, 90.0% 90.0%, 10.0% 90.0%)');
+  await move.end();
+  assert.equal(link.style.viewTransitionName, '', 'a page kept for "back" is left clean');
+});
+
+test('the outline of a hand-cut field in the quilt survives its calc() corners', () => {
+  const { $, leave, window, transition } = paper(FIELD);
+  Object.assign($('.patch'), { box: { width: 200, height: 100 },
+    computed: { clipPath: 'polygon(20px 10px, calc(100% - 20px) 10px, calc(100% - 20px) calc(100% - 10px), 20px calc(100% - 10px))' } });
+  leave('https://example.test/ray.html', transition());
+  assert.equal(window.sessionStorage.getItem('paper-from'), 'polygon(10.0% 10.0%, 90.0% 10.0%, 90.0% 90.0%, 10.0% 90.0%)');
+});
+
+test('the next page unfolds from that outline once', async () => {
+  const { document, arrive, window, transition } = paper('<header class="hero"></header>');
+  window.sessionStorage.setItem('paper-from', 'polygon(0% 0%)');
+  const move = transition();
+  arrive(move);
+  assert.equal(document.style['--from'], 'polygon(0% 0%)');
+  assert.ok('data-unfold' in document.attributes);
+  assert.equal(window.sessionStorage.getItem('paper-from'), null);
+  await move.end();
+  assert.ok(!('data-unfold' in document.attributes));
+});
+
+test('going back folds the page into the field it came from, but only on this site', () => {
+  for (const [from, name] of [['https://example.test/ray.html', 'field'], ['https://elsewhere.test/ray.html', undefined]]) {
+    const { $, arrive, transition } = paper(FIELD, { globals: { navigation: { activation: { from: { url: from } } } } });
+    arrive(transition());
+    assert.equal($('.patch').style.viewTransitionName, name);
+  }
+});
+
+test('without a transition, or through an ordinary link, nothing is touched', () => {
+  const { $, leave, arrive, window, transition } = paper(FIELD);
+  leave('https://example.test/ray.html', null);
+  leave('https://example.test/about.html', transition());
+  arrive(null);
+  assert.equal($('.patch').style.viewTransitionName, undefined);
+  assert.equal(window.sessionStorage.getItem('paper-from'), null);
+});
+
+/* ---------- contact.js ---------- */
+
+function contact(now, globals = {}) {
+  class Clock extends Date { constructor() { super(now); } static now() { return Date.parse(now); } }
+  return browser(read('src/pages/contact.html'), { globals: { Date: Clock, ...globals } }).run('contact.js');
+}
+
+test('the clock shows the time in Graz, whatever the clock of the visitor says', () => {
+  const { $ } = contact('2026-12-23T12:05:30Z');
+  assert.match($('[data-clock-text]').textContent, /^It’s 13:05 in Graz\. /);
+  assert.equal($('[data-hand="hour"]').getAttribute('transform'), 'rotate(32.5)');
+  assert.equal($('[data-hand="minute"]').getAttribute('transform'), 'rotate(30)');
+  assert.match(contact('2026-07-01T22:30:00Z').$('[data-clock-text]').textContent, /^It’s 0:30 in Graz\. /);
+});
+
+test('with reduced motion the second hand is put away', () => {
+  const { $ } = contact('2026-12-23T12:05:30Z', { matchMedia: () => ({ matches: true }) });
+  assert.equal($('[data-hand="second"]').getAttribute('visibility'), 'hidden');
+});
+
+test('the copy button appears only when copying works, and says what happened', async () => {
+  assert.equal(contact('2026-12-23T12:00:00Z').$('[data-copy]').hidden, true);
+  for (const [writeText, result] of [[async () => {}, 'Copied'], [async () => { throw new Error('denied'); }, 'Could not copy']]) {
+    const page = contact('2026-12-23T12:00:00Z', { navigator: { clipboard: { writeText } } });
+    const button = page.$('[data-copy]');
+    assert.equal(button.hidden, false);
+    button.click();
+    await new Promise(setImmediate);
+    assert.equal(button.textContent, result);
+    page.later();
+    assert.equal(button.textContent, 'Copy');
+  }
+});

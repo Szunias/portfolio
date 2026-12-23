@@ -3,7 +3,14 @@
 Stan na 23 grudnia 2026. Historia i powody szerzej: [DZIENNIK.md](DZIENNIK.md). Źródła: [RESEARCH.md](RESEARCH.md).
 
 Kolumna „Skąd”: **Igor** to jego życzenie, **badania** to wniosek ze źródeł, **test** to rzecz sprawdzona na stronie lub plikach, **projekt** to wybór projektowy bez osobnego źródła.
-Nowej strony nie ma jeszcze w commicie. Tabele opisują cel, a nie obecny stan.
+Nowa strona powstaje na gałęzi roboczej i nie jest skończona. Tabele opisują cel. Co już działa, mówi ostatni wpis w dzienniku.
+
+## Praca
+
+| Decyzja | Powód | Skąd |
+|---|---|---|
+| Nowa strona trafia na `main` dopiero, gdy wszystko jest gotowe i sprawdzone. | `main` to strona widoczna publicznie. | Igor |
+| Wybory projektowe zapadają bez pytania Igora o każdy z nich i są zapisywane w dzienniku. | Prosił, żeby na niego nie czekać. | Igor |
 
 ## Wygląd
 
@@ -12,7 +19,7 @@ Nowej strony nie ma jeszcze w commicie. Tabele opisują cel, a nie obecny stan.
 | Strona powstaje od zera, bez trzymania się grafitowej wersji. | Stara wyglądała szablonowo i nie sprzedawała jego pracy. | Igor |
 | Wspólnym znakiem są wycinanki: czarno-białe postacie i przedmioty z projektów, jasna krawędź cięcia, płaskie mocne tło. | Godzą różne zrzuty i łączą stronę główną z projektami. | Igor (przyjął szkic), badania |
 | Pełny kolor pojawia się tylko w filmie i materiale z projektu. | Cudza grafika zachowuje swoje barwy, a strona swoje. | projekt, badania |
-| Paleta ze szkicu: czerwony `#e5412b`, niebieski `#2a57d6`, żółty `#f6b91c`, różowy `#f39ab9`, zielony `#1c7a52`, papier `#f8f6f0`, tusz `#161113`. Nowych kolorów się nie dodaje. | Jedna rodzina barw na całej stronie. | projekt |
+| Siedem kolorów pól: czerwony `#e5412b`, niebieski `#2a57d6`, żółty `#f6b91c`, różowy `#f39ab9`, zielony `#1c7a52`, papier `#f8f6f0`, tusz `#161113`. Nowych kolorów się nie dodaje. | Jedna rodzina barw na całej stronie. | projekt |
 | Drobny tekst: na czerwonym, żółtym i różowym tusz, na niebieskim i zielonym papier. | Te pary mają co najmniej 4,5:1. Papier na czerwonym ma 3,79:1, więc nadaje się tylko do dużych tytułów. | test (obliczone) |
 | Tytuły wyglądają jak wycięte z papieru; litery tnie skrypt z kroju Passion One. Tekst jest w kroju Poltawski Nowy. | Charakter w tytułach, spokój w czytaniu. Krój tekstu ma polski rodowód. | Igor (przyjął szkic) |
 | Litery mają pod spodem prawdziwy tekst dla czytników ekranu. | Wycięte tytuły to rysunki. | projekt |
@@ -25,14 +32,14 @@ Nowej strony nie ma jeszcze w commicie. Tabele opisują cel, a nie obecny stan.
 |---|---|---|
 | Strona główna mieści się na jednym ekranie komputera, każde pole projektu jest w całości klikalne. | Nikt nie lubi długiego przewijania i ma być jasne, gdzie kliknąć. | Igor, badania |
 | Tytuł projektu jest widoczny bez najeżdżania myszą. | Na telefonie nie ma najeżdżania. | badania |
-| Przycisk showreela jest na pierwszym ekranie, z podanym czasem. Bez ekranu „wejdź”. | Studia audio zaczynają ocenę od showreela. | badania |
+| Przycisk showreela jest na pierwszym ekranie, z podaną długością. Bez ekranu „wejdź”. | Studia audio zaczynają ocenę od showreela. | badania |
 | Menu to słowa, w tym samym miejscu na każdej stronie, także na telefonie. | Ukryte menu są używane rzadziej. | badania |
 | Strona projektu ma najwyżej około dwóch ekranów: film, co to jest, co zrobił Igor, z kim, następny projekt. | Krótko i zawsze jest dokąd pójść dalej. | Igor, badania |
 | Muzyka: najpierw 6–8 utworów, reszta pod „All tracks”. | 46 pozycji naraz to za dużo. | badania |
 | Trzy widoki do wysłania: Sound, Music, Code. | Każde zgłoszenie dostaje właściwy odnośnik. | badania |
 | Dźwięk rusza po kliknięciu i gra tylko jedno źródło naraz. | Gość ma kontrolę. | badania |
-| Animacja odpowiada na ruch gościa albo łączy strony. Wyłącza się przy ustawieniu „ogranicz ruch”. | Efekt nie może psuć widoku. | Igor, badania |
-| Telefon dostaje własny układ. | Szkic pokazuje tylko komputer. | badania |
+| Kliknięte pole rozkłada się w stronę projektu. Inne animacje tylko odpowiadają na ruch gościa. Przy ustawieniu „ogranicz ruch” wszystko się wyłącza. | Efekt nie może psuć widoku. | Igor, badania |
+| Telefon dostaje własny układ. | Zmniejszony arkusz z komputera byłby nieczytelny. | badania |
 
 ## Teksty
 
@@ -44,9 +51,19 @@ Nowej strony nie ma jeszcze w commicie. Tabele opisują cel, a nie obecny stan.
 | 40–150 słów na projekt, bez podpisów twórców. | Krótka strona, łatwe czytanie. Liczby są zaleceniem, nie wynikiem badań. | badania |
 | Najwyżej jedna anegdota na stronę, potwierdzona przez Igora. Na polach strony głównej żadnej. | Powtarzany chwyt widać jako szablon. | badania |
 | Projekty zespołowe mają nazwiska i role zgodne z napisami końcowymi. | Uczciwe zasługi. | Igor, badania |
-| Nie przypisywać Igorowi cudzej pracy: w Akantilado muzykę napisał Noah Bots, w Ray sound design zrobili Tijn Valcke i Charlie Vervaecke, w Shadow Frames muzykę napisał kompozytor z konserwatorium w Gandawie. | Tak podają napisy końcowe i obecne strony projektów. | badania |
+| Nie przypisywać Igorowi cudzej pracy: w Akantilado muzykę napisał Noah Bots, w Ray sound design zrobili Tijn Valcke i Charlie Vervaecke, w Shadow Frames muzykę napisał kompozytor z konserwatorium w Gandawie. | Tak podają napisy końcowe i strony projektów sprzed przebudowy. | badania |
 | Przeróbki i ćwiczenia (Amorak, God of War, Baldur's Gate 3, Walter, When The Clapping Stops) są opisane jako nowe udźwiękowienie lub nowa muzyka do cudzego obrazu. | Gość nie może pomylić ich ze zleceniem. | badania |
 | Reguły tekstu w `AGENTS.md` i `HUMANIZE-GUIDE.md` będą napisane od nowa. Uczciwość faktów, brak wymyślonych danych i zwykłe nagłówki zostają. | Stare wymagały technicznego dowodu przy każdym twierdzeniu. | Igor, badania |
+
+## Strona „O mnie”
+
+| Decyzja | Powód | Skąd |
+|---|---|---|
+| Cztery miejsca po kolei: Kołobrzeg, Kortrijk, Bruksela, Graz. Przy każdym daty i to, co się tam wydarzyło. | Tak opowiedział to Igor, a miejsca z treścią mówią więcej niż logotypy. | Igor, badania |
+| Widoczny adres e-mail i jeden odnośnik do CV. | Gość nie szuka kontaktu. | badania |
+| Jedno prawdziwe zdjęcie jako wycinanka: bez tła, czarno-białe, twarz bez zmian. | Ten sam język co reszta strony, ale prawdziwa osoba. | badania, projekt |
+| Najwyżej około dwóch ekranów. | Krótkie strony. | Igor, badania |
+| DAE można nazwać jedną z najlepszych szkół gier w Europie. | Pierwsze miejsce w rankingu The Rookies w 2017, 2018 i 2021. | Igor, badania |
 
 ## CV i instytucje
 
@@ -59,8 +76,12 @@ Nowej strony nie ma jeszcze w commicie. Tabele opisują cel, a nie obecny stan.
 
 ## Do rozstrzygnięcia
 
-- Gdzie w układzie strony głównej stanie przycisk showreela i odnośnik „O mnie”. Szkic ich nie ma.
-- Czy zostaje obecna szóstka na stronie głównej. Badania proponowały też XR Labs, Transienticę lub AudioQ.
-- Co usunąć lub odchudzić, żeby build zmieścił się w 700 MB z nowymi obrazami.
-- Nazwiska do potwierdzenia: animatorzy Akantilado, scenarzysta i kompozytor Shadow Frames.
 - Długość showreela. Obecny ma 2:29. Jedno źródło radzi 2–3 minuty, badanie portfoliów audio poleca 90–150 sekund.
+- Nazwiska do potwierdzenia: animatorzy Akantilado, scenarzysta i kompozytor Shadow Frames.
+- Osobne wycinanki dla AudioQ, AutoTrim, Mówika i Transientiki. Teraz mają zastępcze.
+- Waga buildu po dodaniu treści na 18 stronach projektów. Limit to 700 MB, 23 grudnia było 384,17 MB.
+
+## Rozstrzygnięte 23 grudnia
+
+- Przycisk showreela stoi pod zdaniem o Igorze, a odnośnik „About” jest w menu.
+- W wersji roboczej na stronie głównej została szóstka ze szkicu. XR Labs, Transientica i AudioQ są w pierwszych dwóch rzędach listy projektów.

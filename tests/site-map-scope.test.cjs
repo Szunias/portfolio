@@ -12,7 +12,7 @@ function fixture(t) {
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const config = {
     pages: [{ slug: 'index', layout: 'home', css: ['theme'], js: ['page-motion'] }],
-    staticCopy: [{ file: 'snapshot.html', outName: 'notes/index.html' }],
+    staticCopy: [{ file: 'notes.html', outName: 'notes/index.html' }],
   };
   function write(file, content = '') {
     const target = path.join(root, file);
@@ -23,7 +23,7 @@ function fixture(t) {
     'src/pages/index.html', 'src/layouts/home.html', 'src/partials/head.html',
     'src/partials/site-header.html', 'src/partials/colophon.html',
     'src/css/_fonts.css', 'src/css/_tokens.css', 'src/css/_chrome.css',
-    'src/css/theme.css', 'src/js/page-motion.js', 'snapshot.html',
+    'src/css/theme.css', 'src/js/page-motion.js', 'src/data/letters.json', 'notes.html',
   ]) write(file);
   return { root, config, write, map: () => createSiteMap(config, root) };
 }
@@ -63,7 +63,7 @@ test('explicit root standalone inputs retain their owners and are not listed as 
   const f = fixture(t);
   const map = f.map();
   assert.deepEqual(map.unregistered, []);
-  assert.deepEqual(selectRoutes(map, { file: 'snapshot.html' }).map(route => route.route), ['/notes/index.html']);
+  assert.deepEqual(selectRoutes(map, { file: 'notes.html' }).map(route => route.route), ['/notes/index.html']);
 });
 
 for (const name of ['constructor', 'hasOwnProperty', 'propertyIsEnumerable', '__defineGetter__', '__defineSetter__']) {

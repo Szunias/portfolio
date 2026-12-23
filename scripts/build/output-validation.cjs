@@ -23,9 +23,8 @@ function validateGeneratedHtml(htmlFiles, { dist, config }) {
     if (!/<html\b[^>]*\blang=(["'])[^"']+\1/i.test(html)) issues.push(`${file}: html missing lang`);
     if (!/<meta\b(?=[^>]*(?<![\w-])name=(["'])viewport\1)/i.test(html)) issues.push(`${file}: missing viewport meta`);
     if (new RegExp(EMPTY_INLINE_SCRIPT_PATTERN, 'i').test(html)) issues.push(`${file}: empty inline script block`);
-    if (/<!--\s*(?:TITLE|DESCRIPTION|CANONICAL|OG_TAGS|CSS|CONTENT|JS|SCHEMA|PLAYER|LIGHTBOX|FOOTER)\s*-->/.test(html)) {
-      issues.push(`${file}: unresolved build placeholder`);
-    }
+    const placeholder = html.match(/<!--\s*[A-Z][A-Z_]+\s*-->|\{\{[^{}]*\}\}/);
+    if (placeholder) issues.push(`${file}: unresolved build placeholder ${placeholder[0]}`);
     for (const issue of structuredDataIssues(html, pageByFile.get(file), new URL(config.pages[0].canonical).origin)) {
       issues.push(`${file}: ${issue}`);
     }
@@ -73,7 +72,7 @@ function validateGeneratedHtml(htmlFiles, { dist, config }) {
       }
     }
 
-    for (const match of html.matchAll(/\b(?:href|src|poster|action|data-src|data-cover)=["']([^"']+)["']/gi)) {
+    for (const match of html.matchAll(/\b(?:href|src|poster|action|data-poster|data-captions)=["']([^"']+)["']/gi)) {
       const value = decodeHtmlAttr(match[1]).trim();
       if (/^javascript:/i.test(value)) issues.push(`${file}: disallowed javascript: URL`);
       if ((pageConfig || !isNoindex) && /^http:\/\//i.test(value)) issues.push(`${file}: insecure http URL ${value}`);
@@ -134,12 +133,11 @@ function validateGeneratedHtml(htmlFiles, { dist, config }) {
     if (pageConfig || !isNoindex) {
       for (const match of html.matchAll(/<img\b[^>]*>/gi)) {
         const tag = match[0];
-        const isLightboxImage = /\bdata-lightbox-image\b/i.test(tag);
         const isAriaHidden = /\baria-hidden=(["'])true\1/i.test(tag);
-        if (!/\bsrc=(["'])[^"']+\1/i.test(tag) && !isLightboxImage) {
+        if (!/\bsrc=(["'])[^"']+\1/i.test(tag)) {
           issues.push(`${file}: image missing src`);
         }
-        if (/\balt=(["'])\1/i.test(tag) && !isAriaHidden && !isLightboxImage) {
+        if (/\balt=(["'])\1/i.test(tag) && !isAriaHidden) {
           issues.push(`${file}: empty image alt without aria-hidden`);
         }
         // sizes only selects from a srcset; without one, phones fetch the full src.
@@ -179,10 +177,7 @@ function validateGeneratedHtml(htmlFiles, { dist, config }) {
 
     for (const match of html.matchAll(/<audio\b[^>]*>/gi)) {
       const tag = match[0];
-      // The music player selects a source from validated data-src-e track data.
-      const managedByMusicPlayer = hasAttr(tag, 'data-music-audio') &&
-        pageConfig?.layout === 'music' && pageConfig.js.includes('music-player') && !hasAttr(tag, 'controls');
-      if (!attrValue(tag, 'src') && !managedByMusicPlayer) issues.push(`${file}: audio element missing src`);
+      if (!attrValue(tag, 'src')) issues.push(`${file}: audio element missing src`);
       if (!/\bpreload=(["'])none\1/i.test(tag)) issues.push(`${file}: audio element must use preload="none"`);
     }
   }

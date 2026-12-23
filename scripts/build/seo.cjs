@@ -11,26 +11,15 @@ function schemaTags(page, siteOrigin) {
   const siteId = `${siteOrigin}/#website`;
   const personId = `${siteOrigin}/#igor`;
   const pageId = `${page.canonical}#webpage`;
-  const pageName = page.ogTitle || page.title;
+  const pageName = page.title;
   const person = {
     '@type': 'Person',
     '@id': personId,
     name: 'Igor Szuniewicz',
     url: `${siteOrigin}/`,
-    jobTitle: 'Technical Sound Designer & Audio Programmer',
-    description: 'Technical sound designer and audio programmer working on game audio, VR sound and audio production tools.',
-    knowsAbout: [
-      'Game audio',
-      'Technical sound design',
-      'Wwise',
-      'FMOD',
-      'Unreal Engine',
-      'Unity',
-      'MetaSounds',
-      'Spatial audio',
-      'C++ audio tools',
-      'JUCE'
-    ],
+    jobTitle: 'Sound Designer and Composer',
+    description: 'Sound designer and composer who makes sound and music for games and animated films, and writes audio tools.',
+    knowsAbout: ['Sound design', 'Film music', 'Game audio', 'Wwise', 'Unreal Engine', 'Unity', 'REAPER', 'C++'],
     sameAs: [
       'https://www.linkedin.com/in/igorszuniewicz',
       'https://github.com/Szunias',
@@ -44,17 +33,15 @@ function schemaTags(page, siteOrigin) {
     '@id': siteId,
     url: `${siteOrigin}/`,
     name: 'Igor Szuniewicz',
-    description: 'Game audio and technical sound design portfolio by Igor Szuniewicz.',
+    description: 'Games, films and music by the sound designer and composer Igor Szuniewicz.',
     publisher: { '@id': personId }
   };
   // The page node is always a WebPage subtype; a typed work (VideoGame,
   // SoftwareApplication, ScholarlyArticle) hangs off it as mainEntity rather
   // than replacing it, so the graph stays valid for both kinds of consumers.
   const webPage = {
-    // schemaPageType lets a page name its own WebPage subtype when neither the
-    // slug nor the layout implies one; contact uses it for ContactPage.
-    '@type': page.schemaPageType
-      || (page.slug === 'index' ? 'ProfilePage' : (page.layout === 'music' ? 'CollectionPage' : 'WebPage')),
+    // schemaPageType lets a page name its own WebPage subtype, such as ContactPage.
+    '@type': page.schemaPageType || (page.slug === 'index' ? 'ProfilePage' : 'WebPage'),
     '@id': pageId,
     url: page.canonical,
     name: pageName,

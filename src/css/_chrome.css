@@ -38,7 +38,7 @@ p { text-wrap: pretty; }
 /* Buttons are cut from paper too. */
 .play { --slip: var(--ink); --slip-on: var(--paper); display: inline-flex; align-items: center; gap: .8em; min-height: 3.4rem; padding: .85em 1.5em .9em 1.25em; background: var(--slip); color: var(--slip-on); font-weight: 700; line-height: 1.1; text-align: left; text-decoration: none; clip-path: polygon(0 7%, 99.2% 0, 100% 94%, 1.2% 100%); }
 .play::before { content: ""; flex: none; width: .95em; height: 1.15em; background: currentColor; clip-path: polygon(0 0, 100% 48%, 6% 100%); }
-.play small { font-size: .82em; font-weight: 400; }
+.play small { font-size: max(1rem, .82em); font-weight: 400; }
 .play:hover { --slip: var(--yellow); --slip-on: var(--ink); clip-path: polygon(1.2% 0, 100% 5%, 98.8% 100%, 0 95%); }
 .play:focus-visible { outline-offset: -6px; }
 .field--yellow .play:hover, .field--ink .play { --slip: var(--paper); --slip-on: var(--ink); }
@@ -64,7 +64,7 @@ p { text-wrap: pretty; }
 .foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .4rem 2rem; padding: 1.1rem var(--edge) 1.3rem; background: var(--ink); color: var(--paper); font-size: var(--small); }
 .next.field--ink + .foot, .field--ink + .foot { border-top: 3px solid var(--paper); }
 .foot ul { display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
-.foot a { display: inline-block; padding: .55rem 0; }
+.foot a { display: inline-block; padding: .7rem 0; }
 
 /* Stop motion: three held poses instead of a smooth tween. */
 @keyframes fidget { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-1.6deg) translateY(-.6%); } 50% { transform: rotate(.9deg); } 75% { transform: rotate(-.7deg) translateY(.5%); } }
@@ -93,6 +93,11 @@ p { text-wrap: pretty; }
   .bar__full { display: none; }
   .bar__short { display: inline; }
   .bar nav { gap: clamp(.65rem, 3.4vw, 1.2rem); }
+}
+@media (max-width: 22.5rem) {
+  .bar { gap: .3rem .6rem; font-size: .9375rem; }
+  .bar nav { gap: .5rem; }
+  .bar a { padding: .75rem 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }

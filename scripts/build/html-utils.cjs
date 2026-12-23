@@ -37,10 +37,6 @@ function hasAttr(attrs, name) {
   return new RegExp(`(?:^|\\s)${escapeRegExp(name)}(?=\\s|=|/?>|$)`, 'i').test(attrs);
 }
 
-function htmlFileSlug(href) {
-  return href.replace(/[?#].*$/, '').replace(/\.html$/i, '');
-}
-
 function decodeHtmlAttr(value) {
   return String(value)
     .replace(/&#(?:x([0-9a-f]+)|(\d+));/gi, (entity, hex, decimal) => {
@@ -58,8 +54,8 @@ function decodeBase64Attr(value) {
   const raw = decodeHtmlAttr(value).trim();
   if (!raw) return '';
   try {
-    // Match music-player.js: Buffer.from(base64) accepts corrupt encodings
-    // that the browser rejects, and UTF-8 decoding changes atob's byte string.
+    // Match src/js/tape.js: Buffer.from(base64) accepts corrupt encodings that
+    // the browser rejects, and UTF-8 decoding changes atob's byte string.
     return atob(raw).trim();
   } catch (_) {
     return '';
@@ -81,4 +77,4 @@ function decodeFragment(fragment) {
   }
 }
 
-module.exports = { EMPTY_INLINE_SCRIPT_PATTERN, escAttr, escapeRegExp, stripTags, attrValue, hasAttr, htmlFileSlug, decodeHtmlAttr, decodeBase64Attr, collectFragmentTargets, decodeFragment };
+module.exports = { EMPTY_INLINE_SCRIPT_PATTERN, escAttr, escapeRegExp, stripTags, attrValue, hasAttr, decodeHtmlAttr, decodeBase64Attr, collectFragmentTargets, decodeFragment };

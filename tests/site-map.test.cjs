@@ -12,9 +12,10 @@ test('map includes shared partials and exact stylesheet/script loading order', t
   const music = selectRoutes(map, { page: 'music' })[0];
   assert.deepEqual(music.css, ['src/css/_fonts.css', 'src/css/_tokens.css', 'src/css/_chrome.css', 'src/css/fixture.css']);
   assert.deepEqual(music.js, ['src/js/fixture.js']);
-  assert.deepEqual(music.partials, ['src/partials/head.html', 'src/partials/site-header.html', 'src/partials/colophon.html', 'src/partials/player-bar.html']);
-  assert.deepEqual(map.files['src/partials/player-bar.html'], ['/music.html']);
-  assert.equal(map.files['src/partials/head.html'].length, 6);
+  assert.deepEqual(music.partials, ['src/partials/head.html', 'src/partials/site-header.html', 'src/partials/colophon.html']);
+  assert.deepEqual(music.data, ['src/data/music-tracks.json', 'src/data/letters.json']);
+  assert.equal(map.files['src/partials/head.html'].length, f.config.pages.length);
+  assert.deepEqual(map.files['src/data/projects.json'], ['/projects.html', '/alpha.html', '/beta.html', '/gamma.html']);
   assert.deepEqual(map.unregistered, []);
   assert.deepEqual(map.missing, []);
 });
@@ -22,18 +23,18 @@ test('map includes shared partials and exact stylesheet/script loading order', t
 test('inspector supports CSS string and standalone shorthand contracts', t => {
   const f = buildFixture(t);
   f.config.pages[0].css = 'fixture';
-  f.config.staticCopy = ['snapshot.html', { file: 'aithesiscover.png' }];
+  f.config.staticCopy = ['notes.html', { file: 'aithesiscover.png' }];
   const map = createSiteMap(f.config, f.root);
   assert.equal(map.routes[0].css.at(-1), 'src/css/fixture.css');
-  assert.equal(map.routes.at(-2).route, '/snapshot.html');
+  assert.equal(map.routes.at(-2).route, '/notes.html');
   assert.equal(map.routes.at(-1).route, '/aithesiscover.png');
 });
 
 test('reverse lookup normalizes paths and retains every owner', t => {
   const f = buildFixture(t);
   const map = createSiteMap(f.config, f.root);
-  assert.equal(selectRoutes(map, { file: '.\\src\\css\\_tokens.css' }).length, 6);
-  assert.equal(selectRoutes(map, { file: 'snapshot.html' })[0].route, '/notes/index.html');
+  assert.equal(selectRoutes(map, { file: '.\\src\\css\\_tokens.css' }).length, f.config.pages.length);
+  assert.equal(selectRoutes(map, { file: 'notes.html' })[0].route, '/notes/index.html');
   assert.equal(selectRoutes(map, { page: '/' })[0].slug, 'index');
   assert.equal(selectRoutes(map, { page: 'index.html' })[0].slug, 'index');
   assert.equal(selectRoutes(map, { page: '/music.html' })[0].slug, 'music');
@@ -66,7 +67,7 @@ test('JSON preserves whole-site diagnostics and reverse index when filtering a p
   assert.equal(report.schemaVersion, 1);
   assert.equal(report.routes.length, 1);
   assert.equal(report.routes[0].noindex, true);
-  assert.equal(report.files['src/css/_tokens.css'].length, 6);
+  assert.equal(report.files['src/css/_tokens.css'].length, f.config.pages.length);
   assert.deepEqual(report.unregistered, ['src/partials/unused.html']);
 });
 

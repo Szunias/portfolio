@@ -1,6 +1,6 @@
 # Badania w skrócie
 
-Zebrane 22–23 grudnia 2026. Czytanie zajmuje około dziesięciu minut.
+Zebrane 22–23 grudnia 2026. Czytanie zajmuje około dziesięciu minut. Co z tego przyjęto, mówi [DECYZJE.md](DECYZJE.md).
 
 **Jak czytać oznaczenia**
 - Bez oznaczenia: stronę otwarto i przeczytano, przeważnie przez narzędzie, które streszcza treść. Przed cytowaniem trzeba zajrzeć do oryginału.
@@ -144,7 +144,21 @@ Luka: znaleziono tylko jeden przykład osoby na początku drogi, oparty na jej w
 - Uczelnie mogą ograniczać użycie logo. [Cambridge](https://www.cam.ac.uk/brand-resources/logo/who-can-use) nie pozwala absolwentom na użytek prywatny, [Utrecht](https://www.uu.nl/en/organisation/corporate-identity/brand-policy/logo) pozwala podać nazwę słowami. To przykłady. Zasad uczelni Igora nie sprawdzano.
 - Zamiast logotypów: rok, miejsce i co się tam wydarzyło. Warsztat ma być nazwany warsztatem.
 
-## 8. Czego badania nie rozstrzygają
+## 8. Strona „O mnie”
+
+Wynik osobnego badania z 23 grudnia, zapisany tylko w skrócie. Lista stron, na których się opiera, nie trafiła do tego dokumentu, więc całość ma oznaczenie [opinia].
+
+- Nazwać miejsca i napisać, co się tam wydarzyło.
+- Pokazać adres e-mail otwartym tekstem i dać jeden odnośnik do CV.
+- Bez logotypów.
+- Najwyżej dwa ekrany.
+- Jedno prawdziwe zdjęcie.
+
+**DAE w rankingach.** The Rookies uznało kierunek Digital Arts and Entertainment na Howest za najlepszą szkołę projektowania i tworzenia gier w 2017, 2018 i 2021 roku. Ranking opiera się na ocenie prac studentów. W 2022 roku DAE było drugie. Nowszych wyników nie sprawdzano.
+
+Źródła: [Brussels Times, 29.09.2021](https://brusselstimes.com/187232/belgian-university-named-worlds-best-gaming-school-for-the-third-time) · [Focus on Belgium, tylko rok 2021](https://focusonbelgium.be/en/international/howest-kortrijk-absolute-world-leader-gaming) · [Wikipedia, Howest](https://en.wikipedia.org/wiki/Howest)
+
+## 9. Czego badania nie rozstrzygają
 
 - Jak dyrektorzy audio naprawdę oglądają strony portfolio.
 - Czy szablonowy wygląd obniża szanse na pracę.

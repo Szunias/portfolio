@@ -1,93 +1,46 @@
-# Igor Szuniewicz — portfolio
+# Igor Szuniewicz, portfolio
 
-Static HTML portfolio for game audio, sound design and audio programming.
-Live site: [igorszuniewicz.com](https://igorszuniewicz.com).
+The website of a sound designer and composer:
+[igorszuniewicz.com](https://igorszuniewicz.com). Plain HTML, CSS and JavaScript,
+put together by a small build without npm packages and published on GitHub Pages.
 
-The active website lives in `src/`. `site.config.cjs` registers its pages and
-their styles and scripts. `build.cjs` generates `dist/` with no npm dependencies.
-GitHub Pages publishes that output when changes reach `main`.
+## Work on it
 
-## Local workflow
-
-Use Node.js 22 or newer. No install step is required for the website.
+Node.js 22 or newer is enough. There is nothing to install.
 
 ```sh
-npm test
-npm run build
-npm run preview
+npm run dev       # live preview from the sources, http://127.0.0.1:4200
+npm test          # tests, a few seconds
+npm run build     # checks everything and writes dist/
+npm run preview   # serves dist/, http://127.0.0.1:4173
 ```
 
-The preview opens at `http://127.0.0.1:4173`. Rebuild after editing source files;
-the preview serves the latest `dist/`. It supports audio/video seeking and HEAD
-requests. Set `PORT` to use a different port.
+`npm run check` builds without replacing `dist/`. `npm run inspect` shows which
+files each page uses. `npm run check:site` opens the built site in a real
+browser; it needs Playwright, as [the codebase map](docs/CODEBASE.md#checks) explains.
 
-| Command | Purpose |
+## Where things are
+
+| To change | Look in |
 | --- | --- |
-| `npm run build` | Validate a temporary build, then replace `dist/` on success. |
-| `npm run check` | Run the same build and validation without replacing `dist/`. |
-| `npm test` | Test browser interactions, build helpers, preview behavior and architecture contracts. |
-| `npm run preview` | Serve the generated website locally. |
-| `npm run inspect` | Print every route, its source files and any unregistered source files. |
-| `npm run showreel:preview` | Regenerate retained large encodes and project-card previews; requires FFmpeg and source media. |
+| A page | `src/pages/<name>.html` |
+| Order, colour and name of the projects | `src/data/projects.json` |
+| Titles, descriptions and addresses | `site.config.cjs` |
+| Music | `src/data/music-tracks.json` |
+| Colours and type sizes | `src/css/_tokens.css` |
+| Cut-outs | `src/assets/cut/` |
+| Big paper letters | `node scripts/make-letters.cjs "New words"` |
+| Pictures shown for links in chats | `node scripts/make-og.cjs <page>` |
+| CV | [src/cv/README.md](src/cv/README.md) |
+| Showreel | [showreel/README.md](showreel/README.md) |
 
-The current compact showreel thumbnail is a separate output. Rebuild it with
-`node showreel/render-thumbnail.cjs`; see [preview sources and render order](showreel/README.md#website-previews).
+[AGENTS.md](AGENTS.md) explains how to add a project and which design rules hold,
+[HUMANIZE-GUIDE.md](HUMANIZE-GUIDE.md) how the texts are written, and
+[docs/SEO.md](docs/SEO.md) what search engines see.
 
-## Where to edit
+The 2026 redesign is documented in Polish: [journal](docs/redesign-2026/DZIENNIK.md),
+[decisions](docs/redesign-2026/DECYZJE.md) and [research](docs/redesign-2026/RESEARCH.md).
 
-| Change | Source |
-| --- | --- |
-| Homepage content and project order | `src/pages/index.html` |
-| Opening player and its frames | `src/css/home-hero.css`, `src/js/home-showreel.js` |
-| Project-card video previews | `src/js/project-previews.js`, `src/assets/previews/` |
-| Homepage sections below the film | `src/css/home.css` |
-| CV text, layout and fonts | `src/cv/cv.html`, `scripts/build-cv.cjs`; see [CV instructions](src/cv/README.md) |
-| Shared public theme and motion styling | `src/css/portfolio.css` |
-| Shared header, footer and metadata markup | `src/partials/` |
-| Shared fonts, design tokens and page chrome | `src/css/_fonts.css`, `_tokens.css`, `_chrome.css` |
-| Project content | `src/pages/<slug>.html` |
-| Music tracks and their metadata | `src/data/music-tracks.json`; featured selections in each `src/pages/music*.html` |
-| Music playback and artwork visualization | `src/js/music-player.js`, `music-visualizer.js` |
-| Email copying, contact actions and interactive clock | `src/js/copy-email.js`, `contact-actions.js`, `contact-clock.js` |
-| Routes, metadata and asset loading order | `site.config.cjs` |
-| Template assembly and output validation | `build.cjs`, `scripts/build/` |
-| Deployment | `.github/workflows/deploy.yml` |
-
-See [the codebase map](docs/CODEBASE.md) for layout responsibilities, CSS order,
-JavaScript contracts, media tools and review pages. `npm run inspect` gives the
-current file list directly from configuration. The [maintenance audit](docs/MAINTENANCE.md)
-records known overlaps and the limits of this map; it is not a second ownership registry.
-The [search visibility notes](docs/SEO.md) cover metadata validation, Search
-Console checks and the custom-domain audit.
-
-## Adding a project
-
-1. Add `src/pages/<slug>.html` containing page content only.
-2. Register the route, layout, ordered CSS/JS and metadata in `site.config.cjs`.
-3. Add its homepage card and link it into the "Next" cycle, which follows the homepage order.
-4. Follow the content rules in [AGENTS.md](AGENTS.md).
-5. Run tests and the build, then check the page at 320 px and desktop widths.
-   Exercise any changed interactions.
-
-The build checks registration, project navigation, metadata, document structure,
-local links and fragments, referenced media, JavaScript syntax, CSS variables
-and output size budgets. A failed build preserves the previous `dist/`.
-
-## Historical files and media
-
-Top-level `concept-*.html`, `preview-*.html`, `redesign-*.html`,
-`music-preview.html` and `ifmc-preview.html` are studies. The inspector reports
-unregistered root HTML but does not search entire legacy applications or infer
-that an unregistered file is safe to delete. `READMEtra.md` documents Transientica;
-`REDESIGN-PLAN.md` is an older Tailwind specification, not the active site plan.
-
-`old/`, `archive/`, `v2/`, `new-portfolio/` and `design-mockups/` contain previous
-implementations or design studies. They are not the active website.
-Only referenced media under `old/public/assets/` (and other explicitly linked
-legacy asset paths) is copied into the deployment; the old React app is not built.
-Do not edit historical application code to change the current site.
-
-`src/assets/` contains current site assets. `showreel/` contains the editable
-video timeline, renderer and selected delivery files; see its
-[rendering guide](showreel/README.md). Generated `dist/` and local QA captures
-are ignored by Git and should not be edited as source.
+`old/`, `archive/` and the loose HTML pages in the root are earlier versions and
+studies. They are not part of the site, except for media that pages still use.
+A push to `main` runs all checks and then publishes the site.

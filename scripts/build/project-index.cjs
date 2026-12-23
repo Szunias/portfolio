@@ -14,8 +14,8 @@ function escapeHtml(text) {
   return String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 }
 
-function loadProjects() {
-  return JSON.parse(fs.readFileSync(path.join(ROOT, PROJECTS_SOURCE), 'utf8'));
+function loadProjects(root = ROOT) {
+  return JSON.parse(fs.readFileSync(path.join(root, PROJECTS_SOURCE), 'utf8'));
 }
 
 function validateProjects(projects, pages) {

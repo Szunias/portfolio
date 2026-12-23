@@ -27,13 +27,12 @@
 
   function outline(link) {
     const box = link.getBoundingClientRect();
-    const shape = /polygon\(([^)]*(?:\([^)]*\)[^)]*)*)\)/.exec(getComputedStyle(link).clipPath);
-    const part = (value, size) => {
-      const number = parseFloat(value);
-      return value.trim().endsWith('%') ? number * size / 100 : number;
-    };
+    const shape = /polygon\(((?:[^()]|\([^()]*\))*)\)/.exec(getComputedStyle(link).clipPath);
+    // A value is 12px, 8% or calc(100% - 26px): add up its parts.
+    const part = (value, size) => [...value.matchAll(/([+-]?)\s*([\d.]+)(px|%)/g)]
+      .reduce((sum, [, sign, number, unit]) => sum + (sign === '-' ? -1 : 1) * number * (unit === '%' ? size / 100 : 1), 0);
     if (!shape || link.matches('.next')) return 'polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)';
-    const points = shape[1].split(',').map(pair => pair.trim().split(/\s+/))
+    const points = shape[1].split(',').map(pair => pair.match(/calc\([^)]*\)|\S+/g))
       .filter(pair => pair.length === 2)
       .map(([x, y]) => [part(x, box.width) / box.width * 100, part(y, box.height) / box.height * 100]);
     // Four corners are enough and keep the shape able to change into a page.

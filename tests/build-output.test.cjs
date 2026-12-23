@@ -5,23 +5,24 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const { outputFixture } = require('./helpers/output-fixture.cjs');
 const { listRelativeFiles } = require('../scripts/build/output-files.cjs');
-const baseline = require('./build-output-baseline.json');
+
+const BASELINE = path.join(__dirname, 'build-output-baseline.json');
 
 function manifest(dist) {
-  return Object.fromEntries(listRelativeFiles(dist).map(file => [
-    file.replace(/\\/g, '/'),
-    crypto.createHash('sha256').update(fs.readFileSync(path.join(dist, file))).digest('hex'),
+  return Object.fromEntries(listRelativeFiles(dist).map(file => file.replace(/\\/g, '/')).sort().map(file => [
+    file, crypto.createHash('sha256').update(fs.readFileSync(path.join(dist, file))).digest('hex'),
   ]));
 }
 
-// Captured from the original builder at baseline.commit, then compared against
-// the refactor in CI. The fixed hashes keep ordinary tests independent of Git
-// history. Update only for an intentional output change, not to pass a refactor.
-test('complete build preserves pre-refactor document and asset bytes', t => {
+// Every byte the builder makes from the fixture site. After an intended change
+// of the output, look at what changed and then record it:
+//   UPDATE_BASELINE=1 node --test tests/build-output.test.cjs
+test('complete build keeps document and asset bytes', t => {
   const fixture = outputFixture(t);
   fixture.build.main();
-  assert.deepEqual(manifest(path.join(fixture.root, 'dist')), baseline.files,
-    `Output changed from ${baseline.commit}`);
+  const files = manifest(path.join(fixture.root, 'dist'));
+  if (process.env.UPDATE_BASELINE) fs.writeFileSync(BASELINE, JSON.stringify(files, null, 2) + '\n');
+  assert.deepEqual(files, JSON.parse(fs.readFileSync(BASELINE, 'utf8')));
 });
 
 test('repeated builds remain byte-identical and replace stale output', t => {

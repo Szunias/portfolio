@@ -23,15 +23,11 @@ const { checkedSource } = require('./scripts/build/source-paths.cjs');
 const { read, ensureDir, cleanDir, copySourceDirectory, publishDist } = require('./scripts/build/output-files.cjs');
 const { enforceDistBudget } = require('./scripts/build/output-budget.cjs');
 const { validateGeneratedHtml, validateSupportFiles } = require('./scripts/build/output-validation.cjs');
-const { MUSIC_CATALOG_SOURCE, SHARED_STYLESHEETS, CHROME_PARTIALS, pageCssNames, pageSources, staticCopyEntries } = require('./scripts/build/site-inputs.cjs');
-const { escAttr, attrValue, htmlFileSlug, decodeHtmlAttr,
-  decodeBase64Attr } = require('./scripts/build/html-utils.cjs');
+const { MUSIC_CATALOG_SOURCE, SHARED_STYLESHEETS, CHROME_PARTIALS, pageCssNames, pageContentData, staticCopyEntries } = require('./scripts/build/site-inputs.cjs');
+const { escAttr, decodeHtmlAttr, decodeBase64Attr } = require('./scripts/build/html-utils.cjs');
 const {
-  markDecorativeImages, enhanceVideoAccessibility, enhanceExternalLinkSafety,
-  enhanceIframeAccessibility, enhanceImageAccessibility, reserveImageAspectRatio,
-  reserveFacadeAspectRatio, reserveVideoAspectRatio, enhanceDocumentBasics,
-  sanitizeStaticSnapshot, enhanceInlineSvgAccessibility, neutralizeJavascriptHrefs,
-  ensureNoindex, rewriteRootRelativeUrls, ensureFragmentTargets,
+  markDecorativeImages, enhanceExternalLinkSafety, enhanceIframeAccessibility,
+  enhanceImageAccessibility, enhanceDocumentBasics, enhanceInlineSvgAccessibility, ensureNoindex,
 } = require('./scripts/build/document-transforms.cjs');
 
 /** Git mtime (ISO date) for a file, or null if unavailable/untracked. */
@@ -74,24 +70,16 @@ function copyDirContents(srcDir, destDir, includeFile) {
 
 /** Generate OG + Twitter meta tags from page config. */
 function ogTags(page) {
-  const ogTitle = page.ogTitle || page.title;
-  const imageAlt = page.ogImageAlt || `${ogTitle} preview image`;
-  // 'website' everywhere unless a page says otherwise. The old default of
-  // 'article' for project pages promised article:published_time and
-  // article:author that no page emits, and consumers that read og:type
-  // (Facebook's debugger in particular) flag the missing pair. A project page
-  // is a page about a work, not a dated post; the tool pages already said so
-  // explicitly, so this brings the other fourteen in line with them.
-  const defaultOgType = 'website';
+  const imageAlt = page.ogImageAlt || `${page.title} preview image`;
   const lines = [
-    `<meta property="og:title" content="${escAttr(ogTitle)}">`,
+    `<meta property="og:title" content="${escAttr(page.title)}">`,
     `<meta property="og:description" content="${escAttr(page.description)}">`,
-    `<meta property="og:type" content="${escAttr(page.ogType || defaultOgType)}">`,
+    `<meta property="og:type" content="${escAttr(page.ogType || 'website')}">`,
     `<meta property="og:url" content="${escAttr(page.canonical)}">`,
     `<meta property="og:site_name" content="Igor Szuniewicz">`,
     `<meta property="og:locale" content="en_GB">`,
     `<meta name="twitter:card" content="summary_large_image">`,
-    `<meta name="twitter:title" content="${escAttr(ogTitle)}">`,
+    `<meta name="twitter:title" content="${escAttr(page.title)}">`,
     `<meta name="twitter:description" content="${escAttr(page.description)}">`,
   ];
   if (page.ogImage) {
@@ -123,7 +111,7 @@ function urlPathname(value, siteOrigin) {
 
 function collectLocalRefsFromHtml(html, siteOrigin) {
   const refs = new Set();
-  const attrRe = /\b(?:href|src|poster|action|data-src|data-cover|data-thumb|data-art|data-autoplay-src)=["']([^"']+)["']/gi;
+  const attrRe = /\b(?:href|src|poster|action|data-poster|data-captions)=["']([^"']+)["']/gi;
   const encodedAttrRe = /\bdata-src-e=["']([^"']+)["']/gi;
   const metaImageRe = /<meta\b(?=[^>]*(?:property|name)=["'](?:og:image|twitter:image)["'])[^>]*\bcontent=["']([^"']+)["'][^>]*>/gi;
   const urlRe = /url\((["']?)([^)"']+)\1\)/gi;
@@ -236,7 +224,7 @@ function validateLocalRefsInDist(htmlFiles, siteOrigin) {
 function pageContentInputs(page) {
   return [
     relPath('src', 'pages', `${page.slug}.html`),
-    ...pageSources(page).data,
+    ...pageContentData(page),
     ...(page.lastmodInputs || []),
   ];
 }
@@ -261,16 +249,9 @@ function getPartial(name) {
   return partials[name];
 }
 
-/**
- * Partials with {{TOKEN}} holes. The document chrome (head, header, colophon)
- * used to be pasted into all four layouts, and the copies had drifted: three
- * different ways to shorten the wordmark, three different aria-labels on the
- * same link, and nav pills that measured 69/99/102px on the same viewport.
- * One source with tokens for the handful of genuine per-layout differences
- * removes the drift and the class of bug that produced it.
- *
- * Throws on an unreplaced token so a typo cannot ship a literal {{ROOT}}.
- */
+/** The head, header and footer are one source each, with {{TOKEN}} holes for
+ * what differs between pages. An unreplaced token throws, so a typo cannot ship
+ * a literal {{ROOT}}. */
 function renderPartial(name, tokens) {
   let html = getPartial(name);
   for (const [key, value] of Object.entries(tokens)) {
@@ -283,24 +264,19 @@ function renderPartial(name, tokens) {
   return html;
 }
 
-/**
- * Per-layout chrome tokens.
- *   ROOT  - prefix for same-site asset paths. 404.html can be served from any
- *           path, so it needs absolute ones; every other page is at the root.
- *   HOME  - prefix for the in-page #work / #contact anchors. Empty on the home
- *           page keeps them same-document fragment navigations; elsewhere they
- *           have to travel to "/" first.
- */
+// The palette of src/css/_tokens.css, repeated for the browser's own toolbar.
 const FIELD_COLOURS = {
   paper: '#f8f6f0', ink: '#161113', red: '#e5412b', blue: '#2a57d6',
   yellow: '#f6b91c', pink: '#f39ab9', green: '#1c7a52',
 };
 
 function pageField(page) {
-  const project = loadProjects().find(entry => entry.slug === page.slug);
+  const project = loadProjects(__dirname).find(entry => entry.slug === page.slug);
   return project ? project.field : (page.field || 'paper');
 }
 
+/** Tokens of the shared markup. ROOT is absolute on the 404 page, which can be
+ * served from any path; every other page sits at the root. */
 function chromeTokens(page) {
   const current = slug => (page.slug === slug ? ' aria-current="page"' : '');
   const field = pageField(page);
@@ -326,18 +302,8 @@ function getCSS(name) {
   return cssCache[name];
 }
 
-// Every page needs the same @font-face set and the same design tokens.
-//
-// The four layout stylesheets have incompatible token vocabularies (home's
-// --ink is light text, music's is dark), so _tokens.css deliberately uses a
-// prefixed namespace that collides with none of them; each layout aliases its
-// own vocabulary onto those values in its :root. That keeps this prepend safe
-// while giving the site one palette, one type ladder and one spacing scale.
-//
-// _fonts first (order-independent, cannot interact with the cascade), then
-// _tokens, then _chrome (the shared header and colophon, which no layout
-// stylesheet re-declares), then the layout stylesheets which may override any
-// token.
+// Every page starts with the same fonts, colours and shared parts; the page's
+// own stylesheets follow and may override them.
 function pageStylesheet(names) {
   return SHARED_STYLESHEETS.map(getCSS).concat(names.map(getCSS)).join('\n');
 }
@@ -400,9 +366,8 @@ function buildPage(page) {
   if (!fs.existsSync(layoutPath)) {
     throw new Error(`Layout not found: src/layouts/${page.layout}.html (required by ${page.slug})`);
   }
-  // Chrome partials go in first, so every later step (the robots rewrite, the
-  // OG/CSS/SCHEMA placeholders, the accessibility passes) sees one document
-  // rather than a layout with holes in it.
+  // Shared partials go in first, so every later step sees one document rather
+  // than a layout with holes in it.
   const tokens = chromeTokens(page);
   let html = Object.entries(tokens).reduce((text, [key, value]) => text.replaceAll(`{{${key}}}`, value), read(layoutPath));
   for (const [marker, partial] of CHROME_PARTIALS) {
@@ -412,7 +377,7 @@ function buildPage(page) {
     }
     html = html.replace(marker, () => renderPartial(partial, tokens));
   }
-  html = enhanceInlineSvgAccessibility(reserveImageAspectRatio(enhanceImageAccessibility(html)));
+  html = enhanceInlineSvgAccessibility(enhanceImageAccessibility(html));
 
   // 2. Read page content
   const pagePath = path.join(SRC, 'pages', `${page.slug}.html`);
@@ -420,30 +385,23 @@ function buildPage(page) {
     throw new Error(`Page content not found: src/pages/${page.slug}.html`);
   }
   let content = read(pagePath).replaceAll('{{FIELD}}', tokens.FIELD);
-  const letters = loadLetters();
+  const letters = loadLetters(__dirname);
   if (content.includes('<!-- PROJECT_QUILT -->')) {
-    content = content.replace('<!-- PROJECT_QUILT -->', () => quiltHtml(loadProjects(), letters));
+    content = content.replace('<!-- PROJECT_QUILT -->', () => quiltHtml(loadProjects(__dirname), letters));
   }
   if (content.includes('<!-- MUSIC_')) {
     content = injectMusic(content, JSON.parse(read(checkedSource(__dirname, path.join(__dirname, MUSIC_CATALOG_SOURCE)))), letters);
   }
   if (page.layout === 'project') {
-    html = html.replace('<!-- NEXT_PROJECT -->', () => nextHtml(page.slug, loadProjects(), letters));
+    html = html.replace('<!-- NEXT_PROJECT -->', () => nextHtml(page.slug, loadProjects(__dirname), letters));
   }
   content = injectLettering(content, letters);
-  content = enhanceVideoAccessibility(content);
   content = enhanceExternalLinkSafety(content);
   content = enhanceIframeAccessibility(content);
   content = enhanceImageAccessibility(content);
-  content = reserveImageAspectRatio(content);
-  content = reserveFacadeAspectRatio(content);
-  content = reserveVideoAspectRatio(content, __dirname);
   content = enhanceInlineSvgAccessibility(content);
 
-  // 3. Assemble shared, cacheable CSS and the page's progressive enhancement.
-  //    `css` may be a single name or a list. The list form exists so project
-  //    pages load the shared case chrome plus only their own block, instead of
-  //    one 147 KB stylesheet holding every project's rules.
+  // 3. Assemble shared, cacheable CSS. `css` may be a single name or a list.
   const cssNames = pageCssNames(page);
   const css = minifyCss(pageStylesheet(cssNames));
   const cssHref = emitBrowserAsset('css', cssNames.join('-'), css);
@@ -478,7 +436,7 @@ function buildPage(page) {
   return html;
 }
 
-// Source registration and project-navigation validation
+// Source registration and page checks
 
 function validateConfig(cfg) {
   if (!cfg.pages || !Array.isArray(cfg.pages) || !cfg.pages.length) {
@@ -605,7 +563,7 @@ function validateConfig(cfg) {
       }
     }
   }
-  validateProjects(loadProjects(), cfg.pages);
+  validateProjects(loadProjects(__dirname), cfg.pages);
   const staticOutNames = new Map();
   const reservedOutputs = new Set(cfg.pages.map(page => `${page.slug}.html`).concat([
     'assets',
@@ -717,21 +675,12 @@ function main() {
       }
       if (fs.existsSync(src)) {
         ensureDir(path.dirname(dest));
-        if (entry.rewriteRootRelativeTo || entry.ensureIds || path.extname(entry.file).toLowerCase() === '.html') {
-          let html = read(src);
-          if (entry.sanitize) {
-            html = sanitizeStaticSnapshot(html);
-          }
-          if (entry.rewriteRootRelativeTo) {
-            html = rewriteRootRelativeUrls(html, entry.rewriteRootRelativeTo);
-          }
-          html = enhanceDocumentBasics(html);
-          html = ensureFragmentTargets(html, entry.ensureIds);
+        if (path.extname(entry.file).toLowerCase() === '.html') {
+          let html = enhanceDocumentBasics(read(src));
           html = enhanceExternalLinkSafety(html);
           html = enhanceIframeAccessibility(html);
           html = enhanceImageAccessibility(html);
           html = enhanceInlineSvgAccessibility(html);
-          html = neutralizeJavascriptHrefs(html);
           if (entry.noindex) {
             html = ensureNoindex(html);
           }
@@ -871,4 +820,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { buildPage, validateConfig, copyDirContents, main, decodeBase64Attr };
+module.exports = { stagingDir: DIST, buildPage, validateConfig, copyDirContents, main, decodeBase64Attr };

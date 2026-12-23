@@ -10,7 +10,6 @@
  *   title      - <title> tag content
  *   description- meta description
  *   canonical  - canonical URL
- *   ogTitle    - override OG/Twitter title (defaults to title)
  *   ogImage    - og:image URL (optional)
  *   ogImageAlt - accessible text for social preview images (optional)
  */
@@ -152,15 +151,12 @@ module.exports = {
       layout: 'page',
       field: 'pink',
       schemaPageType: 'CollectionPage',
-      // The sleeve, record and live analyser share one player and catalogue.
       css: ['project', 'tape', 'music'],
       js: ['paper', 'tape'],
       title: 'Music | Igor Szuniewicz',
       // Keep the summary independent of track counts, which change with releases.
       description: 'Music by Igor Szuniewicz: scores for animated films, electronic tracks and piano pieces. Press play and listen.',
       canonical: `${SITE}/music.html`,
-      // Cover thumbs and full-size artwork are discovered from the data-thumb
-      // and data-art attributes in the page, so they need no manual list here.
       ogImage: `${SITE}/assets/og/music.jpg`,
       ogImageAlt: 'The word Music in cut paper letters on pink',
       ogImageWidth: 1200,
@@ -169,18 +165,10 @@ module.exports = {
     },
 
     // Contact
-    // Contact used to be the last section of the homepage. It is a destination
-    // of its own now, so the header links here instead of to a fragment.
     {
       slug: 'contact',
-      // build.cjs requires every layout:'project' page to appear in the homepage
-      // work index and to close a next-project cycle, which a contact page is
-      // not part of. The page layout renders the same header, main and
-      // colophon chrome without that constraint.
       layout: 'page',
       field: 'yellow',
-      // contact-clock owns the clock and its winding interaction.
-      // copy-email handles copying; contact-actions handles mail links.
       css: ['contact'],
       js: ['paper', 'contact'],
       title: 'Contact | Igor Szuniewicz',
@@ -204,7 +192,7 @@ module.exports = {
       schemaType: 'Movie',
       schemaVideo: {
         contentUrl: `${SITE}/assets/frankenstahl/frankenstahl.mp4`,
-        thumbnailUrl: `${SITE}/assets/frankenstahl/poster.webp`,
+        thumbnailUrl: `${SITE}/assets/frankenstahl/workshop.webp`,
         uploadDate: '2026-12-12',
         duration: 'PT59S',
       },
@@ -250,7 +238,7 @@ module.exports = {
       ogImageHeight: 630,
       ogImageType: 'image/jpeg',
     },
-    // Not listed on the homepage. Older copies of the CV and earlier links still open this page.
+    // Not in projects.json. Older copies of the CV and earlier links still open this page.
     {
       slug: 'dark-side-approaching',
       layout: 'project',
@@ -269,10 +257,6 @@ module.exports = {
       ogImageHeight: 630,
       ogImageType: 'image/jpeg',
     },
-    // Cinematic layout for the project pages, tried on the lead project. The
-    // published page stays shadowframes.html. Layout 'home' because build.cjs
-    // requires every layout:'project' page to sit in the homepage work index,
-    // which a review twin must not; cine.css carries its own shell.
     {
       slug: 'shadowframes',
       layout: 'project',

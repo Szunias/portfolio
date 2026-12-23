@@ -66,7 +66,7 @@ test('wrong team attribution is rejected even if the rest of the graph is valid'
 
 test('JSON-LD safely preserves names containing markup without closing its script', () => {
   const name = 'An </script><script>example & "title"';
-  const html = schemaTags({ ...page('index'), title: name, ogTitle: name }, origin);
+  const html = schemaTags({ ...page('index'), title: name }, origin);
   assert.equal((html.match(/<\/script>/g) || []).length, 1);
   assert.equal(graph(html).find(node => node['@type'] === 'ProfilePage').name, name);
 });

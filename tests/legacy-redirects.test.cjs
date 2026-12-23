@@ -10,6 +10,7 @@ const redirects = config.staticCopy.filter(entry => entry.file.startsWith('src/s
 const byOutput = new Map(redirects.map(entry => [entry.outName, entry]));
 const publicPages = new Map(config.pages.filter(page => !page.noindex && page.sitemap !== false)
   .map(page => [page.canonical, page]));
+const origin = new URL(config.pages[0].canonical).origin;
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 
 // Parse only the authored, quoted tags in these small redirect documents.
@@ -58,8 +59,10 @@ test('old sitemap paths have explicit aliases or documented unchanged/removed de
     const pathname = new URL(location).pathname;
     if (unchanged.has(pathname) || removed.has(pathname)) continue;
     const base = pathname.slice(1);
-    assert.ok(byOutput.has(`${base}.html`), pathname);
     assert.ok(byOutput.has(`${base}/index.html`), pathname);
+    // /projects.html and /about.html are pages of their own now.
+    if (publicPages.has(`${origin}/${base}.html`)) continue;
+    assert.ok(byOutput.has(`${base}.html`), pathname);
     assert.equal(byOutput.get(`${base}.html`).file, byOutput.get(`${base}/index.html`).file);
   }
   assert.ok(byOutput.has('gradwork.html'), 'also retain the archived root-level research URL');
@@ -76,12 +79,21 @@ test('renamed projects map to their equivalent content, not an unrelated landing
     'projects/pause_and_deserve.html': '/pausedeserve.html',
     'projects/gradwork.html': '/ai-audio-research.html',
     'projects/richter.html': '/richter.html',
-    'projects.html': '/#work',
-    'about.html': '/#about',
+    'projects/index.html': '/projects.html',
+    'about/index.html': '/about.html',
   };
-  const origin = new URL(config.pages[0].canonical).origin;
   for (const [oldPath, target] of Object.entries(expected)) {
     assert.equal(redirectUrls(read(byOutput.get(oldPath).file)).target, origin + target);
+  }
+});
+
+test('projects.html and about.html are real pages while their directory addresses redirect to them', () => {
+  for (const slug of ['projects', 'about']) {
+    const page = publicPages.get(`${origin}/${slug}.html`);
+    assert.equal(page?.slug, slug);
+    assert.equal(byOutput.has(`${slug}.html`), false, 'a redirect would overwrite the page');
+    assert.doesNotMatch(read(`src/pages/${slug}.html`), /http-equiv/i);
+    assert.equal(redirectUrls(read(byOutput.get(`${slug}/index.html`).file)).target, page.canonical);
   }
 });
 

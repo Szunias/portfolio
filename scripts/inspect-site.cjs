@@ -7,7 +7,7 @@ const HELP = `Usage: npm run inspect -- [--page <slug-or-route> | --file <repo-p
 
 Examples:
   npm run inspect -- --page music
-  npm run inspect -- --file src/js/music-player.js
+  npm run inspect -- --file src/js/tape.js
   node scripts/inspect-site.cjs --json
 
 Lists shared partials, catalog data and all CSS/JS in loading order. No files are changed.

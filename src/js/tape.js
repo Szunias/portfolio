@@ -59,6 +59,7 @@
   }
 
   function toggle() {
+    if (audio.error) { const again = current; current = null; play(again); return; }
     if (audio.paused) audio.play().catch(state); else audio.pause();
   }
 
@@ -94,7 +95,7 @@
     });
   }
   for (const name of ['play', 'pause', 'playing', 'emptied']) audio.addEventListener(name, state);
-  audio.addEventListener('timeupdate', () => time());
+  audio.addEventListener('timeupdate', () => { if (!dragging) time(); });
   audio.addEventListener('loadedmetadata', () => time());
   audio.addEventListener('ended', () => {
     state();
@@ -105,6 +106,7 @@
   });
   audio.addEventListener('error', () => {
     if (!deck || !audio.getAttribute('src')) return;
+    audio.pause(); // after an error the element still says it is playing
     deck.querySelector('.deck__title').textContent = 'This track did not load. Please try again.';
     state();
   });

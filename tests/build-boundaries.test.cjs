@@ -49,7 +49,7 @@ test('ordinary pages keep relative browser asset URLs', t => {
 test('the complete fixture build validates and publishes pages and static files', t => {
   const f = buildFixture(t);
   f.build.main();
-  for (const file of ['index.html','404.html','music.html','notes/index.html','favicon.ico','sitemap.xml','robots.txt']) {
+  for (const file of ['index.html','projects.html','alpha.html','404.html','music.html','notes/index.html','favicon.ico','sitemap.xml','robots.txt']) {
     assert.ok(fs.existsSync(path.join(f.root, 'dist', file)), file);
   }
   assert.match(f.logs.join('\n'), /generated HTML validated/);
@@ -69,8 +69,8 @@ test('staticCopy cannot publish a symlink to a file outside the repository', t =
   previousDist(f);
   const external = path.join(f.parent, 'private.html');
   fs.writeFileSync(external, '<p>private fixture canary</p>');
-  fs.unlinkSync(path.join(f.root, 'snapshot.html'));
-  if (!fileSymlink(t, external, path.join(f.root, 'snapshot.html'))) return;
+  fs.unlinkSync(path.join(f.root, 'notes.html'));
+  if (!fileSymlink(t, external, path.join(f.root, 'notes.html'))) return;
   assert.throws(() => f.build.main(), /symbolic link|outside the repository/);
   preserved(f);
 });
@@ -151,12 +151,14 @@ test('non-file staticCopy sources fail before publication', t => {
 
 test('music metadata remains text through the complete page transformation pipeline', t => {
   const f = buildFixture(t);
-  const title = '<details open ontoggle=window.__audit=1//';
-  f.write('src/pages/music.html', `<h1>Music</h1><div class="library__list" id="musicLibrary"></div><div id="trackData" hidden><div class="track-card" data-title="${title}" data-year="2026"></div></div>`);
+  const title = '<details open ontoggle=window.__audit=1//"';
+  f.json('src/data/music-tracks.json', {
+    tracks: [{ title, artist: title, duration: '1:00', year: '2026', kind: 'release', note: title, 'src-e': btoa('assets/tune.mp3') }],
+    picks: [{ title, field: 'red' }],
+  });
   const html = f.build.buildPage(f.config.pages.find(page => page.slug === 'music'));
   assert.doesNotMatch(html, /<details\b/);
-  assert.match(html, /<li>&lt;details open ontoggle=window\.__audit=1\/\/ \(2026\)<\/li>/);
-  assert.match(html, /data-title="&lt;details open ontoggle=window\.__audit=1\/\/"/);
+  assert.equal(html.split('&lt;details open ontoggle=window.__audit=1//&quot;').length - 1, 7); // note once, the rest in both lists
 });
 
 test('Windows launcher uses the same dependency-free preview server', () => {
@@ -166,28 +168,37 @@ test('Windows launcher uses the same dependency-free preview server', () => {
   assert.match(bat, /set "PORT=8080"/);
 });
 
-test('video descriptions reference the authored caption ID', t => {
-  const f = buildFixture(t);
-  f.write('src/pages/404.html', '<h1>Missing</h1><div><video controls></video></div><p class="video-caption" id="authored-caption">Caption</p>');
-  const html = f.build.buildPage(f.config.pages.find(page => page.slug === '404'));
-  assert.match(html, /<video aria-describedby="authored-caption"/);
-  assert.equal((html.match(/id="authored-caption"/g) || []).length, 1);
-});
+for (const [name, markup, problem] of [
+  ['a mistyped build marker', '<!-- PROJECT_QUILTS -->', /unresolved build placeholder <!-- PROJECT_QUILTS -->/],
+  ['a mistyped template token', '<p>{{FEILD}}</p>', /unresolved build placeholder \{\{FEILD\}\}/],
+  ['a link to a page that does not exist', '<a href="delta.html">Delta</a>', /Missing local asset|broken local page link delta\.html/],
+  ['a film poster that does not exist', '<a href="UnrealEngineDemo.mp4" data-film="Film" data-poster="assets/none.webp">Film</a>', /Referenced asset not found: assets\/none\.webp/],
+  ['captions that do not exist', '<a href="UnrealEngineDemo.mp4" data-film="Film" data-captions="assets/none.vtt">Film</a>', /none\.vtt/],
+  ['a video in the page without a poster', '<video controls preload="none" aria-label="Film" src="UnrealEngineDemo.mp4"></video>', /controls video missing poster/],
+  ['a video in the page that loads before it is asked for', '<video controls poster="aithesiscover.png" aria-label="Film" src="UnrealEngineDemo.mp4"></video>', /must use preload="none"/],
+]) {
+  test(`the build stops on ${name}`, t => {
+    const f = buildFixture(t);
+    previousDist(f);
+    f.write('src/pages/gamma.html', `<h1>{{title:Gamma}}</h1>${markup}`);
+    assert.throws(() => f.build.main(), problem);
+    preserved(f);
+  });
+}
 
-test('generated video caption IDs do not collide with existing IDs', t => {
+test('a project missing from projects.json stops the build before anything is written', t => {
   const f = buildFixture(t);
-  f.write('src/pages/404.html', '<h1 id="video-caption-1">Missing</h1><div><video controls></video></div><p class="video-caption">Caption</p>');
-  const html = f.build.buildPage(f.config.pages.find(page => page.slug === '404'));
-  assert.match(html, /<video aria-describedby="video-caption-2"/);
-  assert.equal((html.match(/id="video-caption-1"/g) || []).length, 1);
-  assert.equal((html.match(/id="video-caption-2"/g) || []).length, 1);
+  previousDist(f);
+  f.json('src/data/projects.json', []);
+  assert.throws(() => f.build.main(), /projects\.json and site\.config\.cjs disagree\. Missing: alpha, beta, gamma/);
+  preserved(f);
 });
 
 test('an image with sizes must also carry a srcset', t => {
   const f = buildFixture(t);
   f.write('src/assets/frame-640.webp', 'fixture');
   f.write('src/assets/frame.webp', 'fixture');
-  const page = srcset => `<h1>gamma</h1><img src="assets/frame.webp"${srcset} sizes="100vw" width="1280" height="720" alt="A frame"><a class="next-project-btn" href="alpha.html">Next</a>`;
+  const page = srcset => `<h1>gamma</h1><img src="assets/frame.webp"${srcset} sizes="100vw" width="1280" height="720" alt="A frame">`;
   f.write('src/pages/gamma.html', page(' srcset="assets/frame-640.webp 640w, assets/frame.webp 1280w"'));
   f.build.main();
   f.write('src/pages/gamma.html', page(''));

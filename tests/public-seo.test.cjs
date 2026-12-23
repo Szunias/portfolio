@@ -12,7 +12,7 @@ const origin = new URL(home).origin;
 // Keep this independent of the registry. Flipping noindex and sitemap together
 // must not silently retire a project or publish an alternative layout.
 const published = [
-  'index', 'music', 'contact', 'frankenstahl', 'hushabye', 'tailwater',
+  'index', 'projects', 'music', 'about', 'contact', 'frankenstahl', 'hushabye', 'tailwater',
   'shadowframes', 'nottoday', 'ray', 'akantilado', 'transientica',
   'ai-audio-research', 'autotrim', 'audioq', 'amorak', 'pausedeserve', 'richter',
   'ifmc', 'sounddesign', 'wwiseprojects', 'mowik', 'xrlabs',
@@ -137,7 +137,7 @@ test('published portfolio search metadata', async t => {
       const web = nodes.get(url + '#webpage');
       assert.ok(web, url);
       assert.equal(web.url, url, url);
-      assert.equal(web.name, page.ogTitle || page.title, url);
+      assert.equal(web.name, page.title, url);
       assert.equal(web.description, meta('description'), url);
       assert.equal(web.image, page.ogImage, url);
       assert.equal(new URL(web.image).origin, origin, url);

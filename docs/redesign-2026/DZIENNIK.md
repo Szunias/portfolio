@@ -128,3 +128,63 @@ Wśród partnerów jest Kunstuni Graz, czyli uczelnia. To nie to samo co Kunstha
 - Treść stron projektów i reguły tekstu w repozytorium są jeszcze stare.
 - Kilku projektom brakuje pełnych nazwisk współtwórców. Listę potwierdza Igor.
 - Przed wdrożeniem trzeba sprawdzić układ na telefonie, kontrast, klawiaturę i wagę buildu.
+
+## 23.12.2026, etap 8: działające strony na gałęzi roboczej
+
+**Zrobione.** Sześć commitów, od `e872feb` do `540dbf6`. Stary wygląd grafitowy usunięto z kodu gałęzi (`d06d142`). `main` się nie zmienił i nadal stoi na `366a288`.
+
+Co już działa, sprawdzone w przeglądarce na buildzie z `540dbf6`:
+- **Strona główna** to jeden arkusz. Przy 1440 × 900 mieści się na ekranie bez przewijania. Doszły przycisk showreela z czasem 2:29 i odnośnik „About”, których brakowało w szkicu.
+- **Projekty** to zszywka 19 pól. Widoki mają własne adresy do wysłania: Sound pokazuje 14 projektów, Music 4, Code 8.
+- **Przejście:** kliknięte pole rozkłada się w stronę projektu. Działa w przeglądarkach, które obsługują przejścia między stronami. W innych strona otwiera się zwyczajnie, a przy ustawieniu „ogranicz ruch” animacji nie ma.
+- **Litery** tnie skrypt z kroju Passion One i zapisuje jako kształty (`src/data/letters.json`).
+- **Kolory** to siedem pól: czerwony, niebieski, żółty, różowy, zielony, papier i tusz.
+- **Film i dźwięk** mają po jednym wspólnym odtwarzaczu. Przed kliknięciem strona muzyki nie pobiera żadnego nagrania.
+- **Muzyka** pokazuje najpierw 8 utworów. Wszystkie 46 jest pod jednym rozwijanym nagłówkiem.
+- **Pierwsze strony projektów:** Frankenstahl i Hushabye. Obie mają poniżej dwóch ekranów na komputerze.
+
+![Działająca strona główna: pola z wycinankami, menu, przycisk showreela](obrazy/nowa-strona-glowna.webp)
+
+*Działająca strona główna z gałęzi roboczej, 23 grudnia.*
+
+**Waga buildu.** Spadła z 699,87 MB do 384,17 MB, bo strony nie ładują już starych nagrań. To nie jest wynik końcowy: 18 z 20 stron projektów ma na razie tylko tytuł i wycinankę. Waga wzrośnie, gdy dostaną filmy i teksty.
+
+**Otwarte.**
+- 18 stron projektów czeka na treść. Teksty są napisane do wszystkich dwudziestu, po około 95–125 słów, ale nie ma ich jeszcze na stronach.
+- Część wycinanek jest zastępcza. AudioQ, AutoTrim i Mówik pokazują ten sam monitor z Hushabye, a Transientica postać z filmu Walter.
+- Na niektórych polach podpis nachodzi na wycinankę, na przykład „Animated film” na koronie robota.
+
+## 23.12.2026, etap 9: Igor obejrzał działające strony
+
+**Decyzje Igora.**
+- Nowa strona zastąpi obecną na `main` dopiero na samym końcu, gdy wszystko będzie gotowe i sprawdzone. Do tego czasu zmiany idą tylko na gałąź roboczą.
+- Nie trzeba czekać na jego zgodę przy każdym wyborze. Zespół sam bierze najlepsze rozwiązanie i zapisuje je tutaj.
+
+**Poprawione po kontroli faktów.** W danych projektów Ray jest teraz oznaczony jako muzyka, Richter jako dźwięk i muzyka, a „Sound Redesigns” jako sceny z gier, nie zwiastuny.
+
+## 23.12.2026, etap 10: strona „O mnie”
+
+**Prośba.** Igor sam opowiedział swoją drogę i zaproponował krótką formę w rodzaju „życie w skrócie”.
+
+**Zrobione.** Strona idzie za jego opowieścią, w tej kolejności (`17bced9`):
+- Kołobrzeg, 2013–2019: szkoła muzyczna obok zwykłej szkoły, sześć lat fortepianu i teoria muzyki,
+- Kortrijk, 2023–2026: wyjazd do Belgii dla gier, trzy lata Game Sound Integration na DAE,
+- Bruksela, 2026: praca w XR Labs,
+- Graz, od 2026: studia magisterskie z sound designu na FH Joanneum.
+
+![Strona „O mnie”: portret w wycinance i cztery paski z miejscami](obrazy/nowa-strona-o-mnie.webp)
+
+*Działająca strona „O mnie”. Adres e-mail zasłonięto tylko na tym obrazku.*
+
+**Decyzje i powody.**
+- Każde miejsce ma nazwę, daty i zdanie o tym, co się tam wydarzyło. Bez logotypów.
+- Widoczny adres e-mail i jeden odnośnik do CV.
+- Jedno prawdziwe zdjęcie, potraktowane jak inne wycinanki: usunięte tło, czerń i biel, bez zmian w twarzy. Wycinankę obejrzano obok oryginału.
+- Najwyżej około dwóch ekranów. Na komputerze jest 1,1 ekranu, na telefonie 2,1.
+
+**Sprawdzone zdanie.** „One of the best game schools in Europe” to słowa Igora. Mają oparcie: w rankingu The Rookies DAE było pierwsze na świecie w kategorii projektowania i tworzenia gier w 2017, 2018 i 2021 roku. Źródła są w [RESEARCH.md](RESEARCH.md#8-strona-o-mnie).
+
+**W toku w chwili tego wpisu.**
+- CV w dwóch wersjach. Odnośnik „CV” na stronie prowadzi jeszcze do starego pliku.
+- Testy i kontrole. Stare testy dotyczą usuniętej strony i trzeba je napisać od nowa.
+- Dokumentacja projektu, w tym reguły tekstu. `AGENTS.md` i `HUMANIZE-GUIDE.md` są jeszcze bez zmian.

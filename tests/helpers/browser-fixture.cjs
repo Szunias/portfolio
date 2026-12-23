@@ -1,148 +1,160 @@
-/* Small event/DOM doubles for deterministic runtime tests, not a layout engine.
-   Each test executes the unmodified browser script in its own VM context. */
+/* A small stand-in for a browser: enough of the DOM to run the unmodified
+   scripts of src/js/ in their own VM context. It parses simple authored markup,
+   bubbles events and matches simple selectors. It has no layout and no media:
+   scripts/check-site.cjs covers those in a real browser. */
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
+const { decodeHtmlAttr } = require('../../scripts/build/html-utils.cjs');
+
+const VOID = new Set(['img', 'input', 'track', 'br', 'wbr', 'source', 'meta', 'link']);
 
 class Target {
-  constructor() { this.listeners = new Map(); }
-  addEventListener(type, listener) {
-    if (!this.listeners.has(type)) this.listeners.set(type, []);
-    this.listeners.get(type).push(listener);
-  }
-  removeEventListener(type, listener) {
-    const listeners = this.listeners.get(type);
-    if (listeners) this.listeners.set(type, listeners.filter(fn => fn !== listener));
-  }
+  constructor() { this.listeners = {}; }
+  addEventListener(type, listener) { (this.listeners[type] ||= []).push(listener); }
+  /** Calls the listeners of this node and its ancestors and returns the event. */
   emit(type, detail = {}) {
-    const event = { type, target: this, preventDefault() {}, ...detail };
-    return Promise.all((this.listeners.get(type) || []).map(listener => listener(event)));
+    const event = { type, target: this, defaultPrevented: false, button: 0, preventDefault() { this.defaultPrevented = true; }, ...detail };
+    for (let node = this; node; node = node.parentNode) for (const listener of node.listeners[type] || []) listener(event);
+    return event;
   }
-  dispatchEvent(event) { this.emit(event.type, event); return true; }
+  dispatchEvent(event) { this.emit(event.type, event); }
 }
 
 class Element extends Target {
-  constructor(tag = 'div', attributes = {}) {
+  constructor(tag, window) {
     super();
-    this.tagName = tag.toUpperCase();
-    this.attributes = new Map();
-    this.dataset = {};
-    this.children = [];
-    this.parentElement = null;
-    this.hidden = false;
-    this.style = { setProperty() {}, removeProperty() {} };
-    this.box = { left: 10, top: 10, right: 210, bottom: 210, width: 200, height: 200 };
-    this._text = '';
+    const element = this;
+    Object.assign(this, { tagName: tag.toUpperCase(), window, attributes: {}, childNodes: [], parentNode: null, clientWidth: 0,
+      box: { left: 0, top: 0, width: 100, height: 100 } });
+    this.style = { setProperty(name, value) { this[name] = value; } };
+    this.dataset = new Proxy({}, {
+      get: (_, key) => element.attributes[`data-${key.replace(/[A-Z]/g, letter => `-${letter.toLowerCase()}`)}`],
+      set: (_, key, value) => { element.attributes[`data-${key}`] = String(value); return true; },
+      deleteProperty: (_, key) => delete element.attributes[`data-${key}`] || true,
+    });
     this.classList = {
-      contains: name => this.className.split(/\s+/).includes(name),
-      add: (...names) => { this.className = [...new Set([...this.className.split(/\s+/).filter(Boolean), ...names])].join(' '); },
-      remove: (...names) => { this.className = this.className.split(/\s+/).filter(name => !names.includes(name)).join(' '); },
-      toggle: (name, force) => {
-        const present = force === undefined ? !this.classList.contains(name) : force;
-        this.classList[present ? 'add' : 'remove'](name);
-        return present;
+      contains: name => element.className.split(/\s+/).includes(name),
+      add: name => element.classList.toggle(name, true),
+      remove: name => element.classList.toggle(name, false),
+      toggle(name, on = !this.contains(name)) {
+        element.className = element.className.split(/\s+/).filter(entry => entry && entry !== name).concat(on ? name : []).join(' ');
       },
     };
-    Object.entries(attributes).forEach(([name, value]) => this.setAttribute(name, value));
+    // Attributes that scripts read and write as properties.
+    for (const name of ['src', 'href', 'poster', 'title', 'type', 'allow']) {
+      Object.defineProperty(this, name, {
+        get: () => (name === 'title' || !element.attributes[name] ? element.attributes[name] || '' : new URL(element.attributes[name], window.location.href).href),
+        set: value => { element.attributes[name] = String(value); if (name === 'src') element.error = null; },
+      });
+    }
   }
-  get className() { return this.getAttribute('class') || ''; }
-  set className(value) { this.setAttribute('class', value); }
-  setAttribute(name, value) {
-    this.attributes.set(name, String(value));
-    if (name.startsWith('data-')) this.dataset[name.slice(5).replace(/-([a-z])/g, (_, ch) => ch.toUpperCase())] = String(value);
-  }
-  getAttribute(name) { return this.attributes.get(name) ?? null; }
-  hasAttribute(name) { return this.attributes.has(name); }
-  removeAttribute(name) { this.attributes.delete(name); }
-  get textContent() { return this._text + this.children.map(child => child.textContent).join(''); }
-  set textContent(value) {
-    this.children.forEach(child => { child.parentElement = null; });
-    this.children = [];
-    this._text = String(value);
-  }
-  append(...children) {
-    children.forEach(child => { child.remove(); child.parentElement = this; this.children.push(child); });
-  }
-  appendChild(child) { this.append(child); return child; }
+  get className() { return this.attributes.class || ''; }
+  set className(value) { this.attributes.class = value; }
+  get hidden() { return 'hidden' in this.attributes; }
+  set hidden(value) { if (value) this.attributes.hidden = ''; else delete this.attributes.hidden; }
+  getAttribute(name) { return this.attributes[name] ?? null; }
+  setAttribute(name, value) { this.attributes[name] = String(value); }
+  removeAttribute(name) { delete this.attributes[name]; }
+  get children() { return this.childNodes.filter(node => node instanceof Element); }
+  get firstElementChild() { return this.children[0] || null; }
+  get textContent() { return this.childNodes.map(node => (typeof node === 'string' ? node : node.textContent)).join(''); }
+  set textContent(value) { this.childNodes = [String(value)]; }
+  set innerHTML(html) { this.childNodes = []; parse(html, this); }
+  append(...nodes) { for (const node of nodes) { node.remove?.(); if (node instanceof Element) node.parentNode = this; this.childNodes.push(node); } }
   remove() {
-    if (this.parentElement) this.parentElement.children = this.parentElement.children.filter(child => child !== this);
-    this.parentElement = null;
+    if (this.parentNode) this.parentNode.childNodes = this.parentNode.childNodes.filter(node => node !== this);
+    this.parentNode = null;
   }
-  contains(node) { return node === this || this.children.some(child => child.contains(node)); }
+  contains(node) { for (; node; node = node.parentNode) if (node === this) return true; return false; }
   matches(selector) {
-    if (selector === ':focus-visible') return !!this.focusVisible;
-    if (selector.startsWith('.')) return this.classList.contains(selector.slice(1));
-    const attr = /^\[([^=\]]+)(?:="([^"]*)")?\]$/.exec(selector);
-    if (attr) return this.hasAttribute(attr[1]) && (attr[2] === undefined || this.getAttribute(attr[1]) === attr[2]);
-    return this.tagName.toLowerCase() === selector;
+    return selector.split(',').some(part => {
+      const rules = part.trim().match(/^[a-z][\w-]*|[.#:][\w-]+|\[[^\]]+\]/g) || [];
+      return rules.every(rule => {
+        if (rule[0] === '.') return this.classList.contains(rule.slice(1));
+        if (rule[0] === '#') return this.attributes.id === rule.slice(1);
+        if (rule[0] === ':') return Boolean(this[rule.slice(1)]); // a test sets element.hover or element.focused
+        if (rule[0] !== '[') return this.tagName === rule.toUpperCase();
+        const [, name, value] = /^\[([\w-]+)(?:="([^"]*)")?\]$/.exec(rule);
+        return name in this.attributes && (value === undefined || this.attributes[name] === value);
+      });
+    });
   }
-  querySelectorAll(selector) {
-    return this.children.flatMap(child => [...(child.matches(selector) ? [child] : []), ...child.querySelectorAll(selector)]);
-  }
+  closest(selector) { for (let node = this; node instanceof Element; node = node.parentNode) if (node.matches(selector)) return node; return null; }
+  querySelectorAll(selector) { return this.children.flatMap(child => [...(child.matches(selector) ? [child] : []), ...child.querySelectorAll(selector)]); }
   querySelector(selector) { return this.querySelectorAll(selector)[0] || null; }
-  closest(selector) { return this.matches(selector) ? this : this.parentElement?.closest(selector) || null; }
   getBoundingClientRect() { return this.box; }
-  focus() { this.focused = true; }
-  setPointerCapture(id) { this.capturedPointer = id; }
-  releasePointerCapture() { this.capturedPointer = null; }
+  focus() { this.window.document.activeElement = this; }
+  click(detail) { return this.emit('click', detail); }
+  // <dialog>
+  showModal() { this.open = true; }
+  close() { this.open = false; this.emit('close'); }
+  // <video>
+  play() { this.playing = true; return Promise.resolve(); }
 }
 
-function deferred() {
-  let resolve, reject;
-  const promise = new Promise((yes, no) => { resolve = yes; reject = no; });
-  return { promise, resolve, reject };
+function parse(html, root) {
+  let parent = root;
+  for (const [, text, closing, tag, attributes] of html.matchAll(/([^<]+)|<(\/?)([a-z][\w-]*)((?:\s+[\w-]+(?:="[^"]*")?)*)\s*\/?>/gi)) {
+    if (text) { if (text.trim()) parent.childNodes.push(decodeHtmlAttr(text)); continue; }
+    if (closing) { while (parent !== root && parent.tagName !== tag.toUpperCase()) parent = parent.parentNode; if (parent !== root) parent = parent.parentNode; continue; }
+    const element = new Element(tag, root.window);
+    for (const [, name, value = ''] of attributes.matchAll(/([\w-]+)(?:="([^"]*)")?/g)) element.attributes[name] = decodeHtmlAttr(value);
+    parent.append(element);
+    if (!VOID.has(tag.toLowerCase())) parent = element;
+  }
 }
 
-function browser(selectors = {}) {
-  const document = new Target();
+/** The one Audio object of the player. A test drives it through emit(). */
+class Audio extends Element {
+  constructor(window) {
+    super('audio', window);
+    Object.assign(this, { paused: true, ended: false, duration: NaN, currentTime: 0, error: null, plays: 0 });
+  }
+  play() { this.paused = false; this.ended = false; this.plays += 1; this.emit('play'); return Promise.resolve(); }
+  pause() { if (this.paused) return; this.paused = true; this.emit('pause'); }
+  /** What a browser does when a file has loaded its length. */
+  loaded(duration) { this.duration = duration; this.emit('loadedmetadata'); }
+  finish() { this.paused = true; this.ended = true; this.emit('ended'); }
+}
+
+function browser(body, { url = 'https://example.test/', globals = {} } = {}) {
   const window = new Target();
-  const timers = new Map();
-  const media = new Map();
-  let sequence = 0;
-  document.documentElement = new Element('html');
-  document.activeElement = null;
-  document.hidden = false;
-  document.baseURI = 'https://example.test/';
-  document.querySelectorAll = selector => selectors[selector] || [];
-  document.querySelector = selector => document.querySelectorAll(selector)[0] || null;
-  document.getElementById = id => document.querySelector('#' + id);
-  document.createElement = tag => new Element(tag);
-  document.createElementNS = (_, tag) => new Element(tag);
-  window.matchMedia = query => {
-    if (!media.has(query)) media.set(query, Object.assign(new Target(), { matches: false }));
-    return media.get(query);
-  };
-  window.setTimeout = callback => { timers.set(++sequence, callback); return sequence; };
-  window.clearTimeout = id => timers.delete(id);
-  window.setInterval = () => ++sequence;
-  window.clearInterval = () => {};
-  window.requestAnimationFrame = window.setTimeout;
-  window.cancelAnimationFrame = window.clearTimeout;
-  window.scrollBy = () => {};
-  window.innerHeight = 800;
-  window.localStorage = { getItem: () => null, setItem() {} };
-  const navigator = {};
-  const context = {
-    window, document, navigator, console, URL, atob,
-    Audio: class { constructor() { this.volume = 1; } },
-    HTMLMediaElement: { HAVE_FUTURE_DATA: 3 },
-    CustomEvent: class { constructor(type, options = {}) { this.type = type; Object.assign(this, options); } },
-    performance: { now: () => 0 },
-    requestAnimationFrame: window.requestAnimationFrame,
-    cancelAnimationFrame: window.cancelAnimationFrame,
-  };
+  const timers = [];
+  const storage = new Map();
+  Object.assign(window, {
+    location: new URL(url), console, URL, atob, Intl, Date, navigator: {}, HTMLDialogElement: Element,
+    matchMedia: () => ({ matches: false }),
+    getComputedStyle: element => element.computed || {},
+    setTimeout: callback => timers.push(callback),
+    sessionStorage: { getItem: key => storage.get(key) ?? null, setItem: (key, value) => storage.set(key, value), removeItem: key => storage.delete(key) },
+    history: { replaceState(_, __, address) { window.location = new URL(address, window.location.href); } },
+    CustomEvent: class { constructor(type) { this.type = type; } },
+    ResizeObserver: class { constructor(callback) { window.resized = callback; } observe() {} },
+    addEventListener: Target.prototype.addEventListener.bind(window),
+    ...globals,
+  });
+  window.window = window;
+  window.globalThis = window;
+  const document = new Element('html', window);
+  document.parentNode = window;
+  Object.assign(document, { documentElement: document, body: new Element('body', window), activeElement: null,
+    createElement: tag => new Element(tag, window) });
+  document.append(document.body);
+  window.document = document;
+  window.audios = [];
+  window.Audio = function () { const audio = new Audio(window); window.audios.push(audio); return audio; };
+  parse(body, document.body);
   return {
-    window, document, navigator, context, timers,
+    window, document,
+    $: selector => document.querySelector(selector),
+    $$: selector => document.querySelectorAll(selector),
     run(file) {
-      const absolute = path.join(__dirname, '..', '..', 'src', 'js', file);
-      vm.runInNewContext(fs.readFileSync(absolute, 'utf8'), context, { filename: file });
+      vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../../src/js', file), 'utf8'), window, { filename: file });
+      return this;
     },
-    flushTimers(time = 1000) {
-      const pending = [...timers.values()];
-      timers.clear();
-      pending.forEach(callback => callback(time));
-    },
+    later() { for (const callback of timers.splice(0)) callback(); },
   };
 }
 
-module.exports = { Target, Element, browser, deferred };
+module.exports = { browser };
