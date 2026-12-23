@@ -294,7 +294,7 @@ Telefon, redaktor oraz dostępność i ruch dały o pół punktu więcej niż w 
 - Shadow Frames stoi przed Tailwater na liście projektów, na telefonie i w odnośnikach „Next”. To skończona gra zespołowa, a Tailwater jeszcze powstaje. Na komputerze układ pól strony głównej został ten sam.
 - Frankenstahl, Shadow Frames, Indie Film Music Contest i Wwise Exercises mają drugą wycinankę, razem osiem stron. Każda leży na papierze w kolorze strony.
 - Strona 404 pokazuje dziurę po wyciętej postaci z Ray. Nożyczki AutoTrim na komputerze leżą na boku, więc te dwa czerwone plakaty nie są już podobne.
-- Wwise Exercises mówi wprost, że gry były szkolnymi ćwiczeniami, a Igor podłączał w nich dźwięki.
+- Wwise Exercises mówi wprost, że gry były szkolnymi ćwiczeniami, a Igor podłączał w nich dźwięki. (Sprostowanie: druga część zdania nie miała źródła i została zmieniona, zobacz etap 17.)
 - Na liście muzyki przy cudzych utworach stoi autor: Plastic Bertrand, Erik Satie, The Rolling Stones.
 - Shadow Frames wymienia scenarzystę i kompozytora jako studentów RITCS i konserwatorium w Gandawie, na razie bez nazwisk.
 
@@ -324,3 +324,44 @@ Telefon, redaktor oraz dostępność i ruch dały o pół punktu więcej niż w 
 - Czyim utworem jest „That’s It”? Na liście ma tylko dopisek „a cover”.
 
 Pytania z etapu 15 są nadal otwarte.
+
+## 23.12.2026, etap 17: raster i wspólna lista z drugiej rundy
+
+**Zrobione.** Uwagi z drugiej rundy zebrano w listę 14 zmian, a 16 punktów odłożono jako odrzucone, już zrobione lub do zachowania. Autor listy ocenił stronę na 8,5 przed zmianami i na 9 z całą listą. 12 punktów wprowadzono w `c91db72`. Dwa czekają na Igora: zdanie w CV o pracy objętej umową o poufności i brakujące nazwiska.
+
+**Najważniejsza zmiana wyglądu.** Siedem wycinanek było miękkich i szarych, jak obrazy z komputera: Ray, Pause & Deserve, Amorak, Sound Redesigns, AI Audio Research, Shadow Frames i niemowlę z Hushabye. Teraz składają się z kropek, jak zdjęcia w gazecie. Robi to `scripts/print-cutout.py`. Siedem plików waży razem 1014 kB, wcześniej 667 kB.
+
+![Fragment postaci z Ray: po lewej miękkie szarości, po prawej kropki jak w druku](obrazy/raster-przed-i-po.webp)
+
+**Bez rastra zostały:**
+- rysunki, na przykład nożyczki i gogle, bo są już płaskie,
+- małe pliki `-s`, bo w małym rozmiarze kropki zmieniają się w szum. Dlatego Ray i Shadow Frames na stronie głównej są gładkie.
+
+**Reszta zmian.**
+- Przycisk showreela nie dotyka już niebieskiego pola. W oknie 1366 × 768 zachodził na nie o 17 px, teraz ma 13 px odstępu. W ośmiu innych rozmiarach jest od 18 do 45 px.
+- Lista projektów nie przesuwa się już w środku, gdy ktoś chodzi po niej klawiaturą. Wcześniej uciekała o 26 px i psuła szwy.
+- Lista ma margines na wcięcie ekranu w telefonie trzymanym poziomo. Na prawdziwym iPhonie nikt tego jeszcze nie sprawdził.
+- Na liście w telefonie widać większą część figur pod dwuwierszowymi tytułami, na przykład 57% czaszki zamiast 36%. Strona ma przez to 2,76 ekranu.
+- XR Labs ma drugą wycinankę, żołnierza w goglach. Na plakacie nadal są same gogle, tak jak ustalono w etapie 13. Stron z drugą wycinanką jest teraz dziewięć.
+- Zegar na stronie kontaktu stoi na środku nad swoim podpisem.
+- Obrazek odnośnika strony głównej miał ucięty wiersz. Teraz jest cały i nie mówi, że Igor szuka pracy, bo taki obrazek krąży potem latami. Na samej stronie zdanie zostało.
+
+**Sprostowanie.** Zdanie na Wwise Exercises z etapu 16 mówiło, że rolą Igora było podłączanie dźwięków. Żadne źródło nie potwierdza, że tylko to. Starszy opis tych ćwiczeń nazywał je „Three solo school projects”, więc zdanie mogło pomniejszać jego pracę. Teraz brzmi: „These were school exercises, and I put the sound into all three.” Kto zrobił same gry, nadal nie wiadomo.
+
+**Sprawdzone.** Protokolant zbudował czystą kopię `c91db72`:
+- 258 testów, wszystkie przeszły.
+- Kontrola w przeglądarce: 26 stron, 1582 sprawdzenia, 0 problemów.
+- Build waży 651,22 MB przy limicie 700 MB.
+
+Safari i Firefox nie były sprawdzane.
+
+**W toku.**
+- Ostatnia kontrola przed publikacją: kod, fakty, wygląd i goście. Każde znalezisko sprawdza druga osoba.
+- Showreel w papierowym stylu ma pierwszą wersję, jeszcze bez commita. Dźwięk jest identyczny jak w obecnym (v3). Plik waży 94,7 MB przy limicie 80 MB, więc powstaje mniejszy.
+- `main` dalej stoi na `366a288`.
+
+**Nowe pytania do Igora.**
+- Czy PDF z uwagami jurora z konkursu Indie Film Music Contest ma zostać dostępny?
+- Czy sześć filmów po zmianie głośności brzmi dobrze? Prosimy o jedno odsłuchanie.
+
+Pytania z etapów 15 i 16 są nadal otwarte.

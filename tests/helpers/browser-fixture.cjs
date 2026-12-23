@@ -136,7 +136,7 @@ function browser(body, { url = 'https://example.test/', globals = {} } = {}) {
     getComputedStyle: element => element.computed || {},
     setTimeout: callback => timers.push(callback),
     sessionStorage: { getItem: key => storage.get(key) ?? null, setItem: (key, value) => storage.set(key, value), removeItem: key => storage.delete(key) },
-    history: { replaceState(_, __, address) { window.location = new URL(address, window.location.href); } },
+    history: { state: null, replaceState(_, __, address) { window.location = new URL(address, window.location.href); }, pushState(state) { this.state = state; }, back() { this.state = null; } },
     CustomEvent: class { constructor(type) { this.type = type; } },
     ResizeObserver: class { constructor(callback) { window.resized = callback; } observe() {} },
     addEventListener: Target.prototype.addEventListener.bind(window),

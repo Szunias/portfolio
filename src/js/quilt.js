@@ -62,7 +62,11 @@
       field.style.paddingLeft = `${(PAD + 21 + Math.max(0, corner(row, column)[0], corner(row + 1, column)[0])).toFixed(1)}px`;
     }
     // Put the pages in the order they are seen, for the keyboard, but only when it changed.
-    if ([...quilt.children].filter(item => !item.hidden).some((item, i) => item !== shown[i])) quilt.append(...shown);
+    if ([...quilt.children].filter(item => !item.hidden).some((item, i) => item !== shown[i])) {
+      const held = quilt.contains(document.activeElement) && document.activeElement;
+      quilt.append(...shown);
+      if (held) held.focus({ preventScroll: true });
+    }
     quilt.classList.add('is-cut');
     quilt.classList.toggle('is-few', shown.length <= 8);
   }
@@ -83,13 +87,17 @@
   }
 
   // The fields slide to their new places like sheets of paper on a table.
+  let latest = null;
   function recut(view) {
     if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) { show(view); return; }
     const root = document.documentElement;
     const name = on => items.forEach((item, i) => { item.firstElementChild.style.viewTransitionName = on ? `cut-${i}` : ''; });
     root.dataset.recut = '';
     name(true);
-    document.startViewTransition(() => show(view)).finished.finally(() => { name(false); delete root.dataset.recut; });
+    const move = document.startViewTransition(() => show(view));
+    latest = move;
+    // A quick second press has already named the fields for its own move.
+    move.finished.finally(() => { if (move === latest) { name(false); delete root.dataset.recut; } });
   }
 
   const fromHash = () => show(location.hash.slice(1) || 'all');
@@ -100,7 +108,8 @@
       recut(link.dataset.view);
     });
   }
-  addEventListener('hashchange', fromHash);
+  // The skip link changes the address too, and must not undo the choice.
+  addEventListener('hashchange', () => { if (location.hash !== '#main-content') fromHash(); });
   new ResizeObserver(cut).observe(quilt);
   fromHash();
 })();

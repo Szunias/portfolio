@@ -23,6 +23,7 @@ Nowa strona powstaje na gałęzi roboczej i nie jest skończona. Tabele opisują
 | Drobny tekst: na czerwonym, żółtym i różowym tusz, na niebieskim i zielonym papier. | Te pary mają co najmniej 4,5:1. Papier na czerwonym ma 3,79:1, więc nadaje się tylko do dużych tytułów. | test (obliczone) |
 | Tytuły wyglądają jak wycięte z papieru; litery tnie skrypt z kroju Passion One. Tekst jest w kroju Poltawski Nowy. | Charakter w tytułach, spokój w czytaniu. Krój tekstu ma polski rodowód. | Igor (przyjął szkic) |
 | Litery mają pod spodem prawdziwy tekst dla czytników ekranu. | Wycięte tytuły to rysunki. | projekt |
+| Miękkie zdjęcia i rendery dostają raster jak w druku gazetowym (`scripts/print-cutout.py`). Rysunki i małe pliki `-s` go nie mają. | Bez kropek wyglądały jak obrazy z komputera. W małym rozmiarze kropki zmieniają się w szum. | krytyka |
 | Druga wycinanka na stronie projektu leży na papierze w kolorze strony i nigdy nie zasłania tekstu. | Na Hushabye i Tailwater zasłaniała go, a kontrola tego nie mierzyła. Teraz mierzy, także przy 1920 px. | krytyka, test |
 | Bez fal dźwiękowych, mierników, suwaków i konsolet. | To klisza, a Igor jej nie chce. | Igor, badania |
 | Bez etykiet nad nagłówkami, numerków 01/02/03, pigułek z tagami, tabel ze statystykami i cienkich linijek. | Najczęstsze oznaki szablonu. | badania |
@@ -52,13 +53,13 @@ Nowa strona powstaje na gałęzi roboczej i nie jest skończona. Tabele opisują
 | Pierwsza osoba: „I” o jego pracy, „we” o pracy zespołu. | Brzmi jak człowiek i nie myli zasług. | badania |
 | Bez technicznych uzasadnień, nazw obiektów i liczb dla ozdoby. Szczegóły techniczne najwyżej pod osobnym odnośnikiem. | Nic nie mówią osobie spoza branży. | Igor |
 | Podpis pod tytułem mówi, czym jest projekt i o czym, na przykład „My horror game about a babysitter”. | Same role powtarzały się i nie odróżniały projektów. | krytyka |
-| Strona główna mówi jednym zdaniem, co robi Igor i że szuka pracy. | Wiele osób zobaczy tylko tę stronę. Pierwsza runda to odrzuciła, druga przywróciła. | krytyka |
+| Strona główna mówi jednym zdaniem, co robi Igor i że szuka pracy. Obrazek jej odnośnika o szukaniu pracy nie mówi. | Wiele osób zobaczy tylko tę stronę. Pierwsza runda to odrzuciła, druga przywróciła. Obrazek krąży latami, także gdy Igor pracę już znajdzie. | krytyka |
 | 40–150 słów na projekt, bez podpisów twórców. | Krótka strona, łatwe czytanie. Liczby są zaleceniem, nie wynikiem badań. | badania |
 | Najwyżej jedna anegdota na stronę, potwierdzona przez Igora. Na polach strony głównej żadnej. | Powtarzany chwyt widać jako szablon. | badania |
 | Projekty zespołowe mają nazwiska i role zgodne z napisami końcowymi. | Uczciwe zasługi. | Igor, badania |
 | Nie przypisywać Igorowi cudzej pracy: w Akantilado muzykę napisał Noah Bots, w Ray sound design zrobili Tijn Valcke i Charlie Vervaecke, w Shadow Frames muzykę napisał kompozytor z konserwatorium w Gandawie. | Tak podają napisy końcowe i strony projektów sprzed przebudowy. | badania |
 | Przeróbki i ćwiczenia (Amorak, God of War, Baldur's Gate 3, Walter, When The Clapping Stops) są opisane jako nowe udźwiękowienie lub nowa muzyka do cudzego obrazu. | Gość nie może pomylić ich ze zleceniem. | badania |
-| Covery i remiksy na liście muzyki mają obok tytułu autora. Gry z Wwise Exercises są nazwane szkolnymi ćwiczeniami. | Gość nie może wziąć cudzej pracy za pracę Igora. | krytyka |
+| Covery i remiksy na liście muzyki mają obok tytułu autora. Gry z Wwise Exercises są nazwane szkolnymi ćwiczeniami, a o roli Igora strona mówi tylko, że udźwiękowił wszystkie trzy. | Gość nie może wziąć cudzej pracy za pracę Igora. | krytyka |
 | Reguły tekstu w `AGENTS.md` i `HUMANIZE-GUIDE.md` są napisane od nowa (`b9d32ff`). Uczciwość faktów, brak wymyślonych danych i zwykłe nagłówki zostają. | Stare wymagały technicznego dowodu przy każdym twierdzeniu. | Igor, badania |
 
 ## Strona „O mnie”
@@ -84,11 +85,11 @@ Nowa strona powstaje na gałęzi roboczej i nie jest skończona. Tabele opisują
 
 - Długość showreela. Obecny ma 2:29. Jedno źródło radzi 2–3 minuty, badanie portfoliów audio poleca 90–150 sekund.
 - Nazwiska do potwierdzenia: animatorzy Akantilado, scenarzysta i kompozytor Shadow Frames. Do tego czasu strony podają ich szkoły.
-- Pozostałe pytania do Igora są na końcu etapów 15 i 16 w dzienniku.
+- Pozostałe pytania do Igora są na końcu etapów 15, 16 i 17 w dzienniku.
 
 ## Rozstrzygnięte 23 grudnia
 
 - Każdy projekt ma własną wycinankę. AudioQ, AutoTrim, Mówik, Transientica i XR Labs mają rysowane, bo nie ma w nich postaci do wycięcia.
-- Waga buildu z pełną treścią to 650 MB przy limicie 700 MB. Najwięcej ważą filmy.
+- Waga buildu z pełną treścią to 651 MB przy limicie 700 MB. Najwięcej ważą filmy.
 - Przycisk showreela stoi pod zdaniem o Igorze, a odnośnik „About” jest w menu.
 - W wersji roboczej na stronie głównej została szóstka ze szkicu. XR Labs, Transientica i AudioQ są w pierwszych dwóch rzędach listy projektów.

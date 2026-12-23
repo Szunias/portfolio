@@ -281,7 +281,7 @@ async function withoutScripts(contexts, slug) {
       const bare = await page.evaluate(() => ({
         text: document.body.innerText.replace(/\s+/g, ' '),
         links: [...document.querySelectorAll('a[href]')].filter(link => link.checkVisibility()).map(link => link.getAttribute('href')),
-        dead: [...document.querySelectorAll('a[data-film], a[data-tape]')].filter(link => !/\.(mp4|webm|mp3|m4a|wav)$|^https:/.test(link.getAttribute('href') || '')).map(link => link.textContent.trim()),
+        dead: [...document.querySelectorAll('a[data-film], a[data-tape]')].filter(link => !/\.(mp4|webm|mp3|m4a|wav)(#t=[\d.]+)?$|^https:/.test(link.getAttribute('href') || '')).map(link => link.textContent.trim()),
       }));
       const { words, links } = seenWithScripts.get(slug);
       return [
@@ -335,6 +335,26 @@ async function film(contexts, slug) {
         ...expect(await link.evaluate(element => document.activeElement === element), 'the focus does not return to the button'),
       ];
     });
+  } finally { await page.close(); }
+}
+
+/** Every film and track on the page can be opened, not only the first one. */
+async function media(contexts, slug) {
+  const { page } = await open(contexts.plain, slug, DESKTOP);
+  try {
+    if (!await page.locator('main :is([data-film], [data-tape], a[href$=".mp4"])').count()) return;
+    await check('every film and track loads', slug, label(DESKTOP), () => page.evaluate(async () => {
+      const sources = [...document.querySelectorAll('main [data-film]:not([data-youtube]), main [data-tape]')].map(link => (link.dataset.srcE ? atob(link.dataset.srcE) : link.getAttribute('href')));
+      const problems = await Promise.all([...new Set(sources)].map(source => new Promise(resolve => {
+        const player = document.createElement('video');
+        player.preload = 'metadata';
+        player.onloadedmetadata = () => { player.removeAttribute('src'); player.load(); resolve(''); };
+        player.onerror = () => resolve(`${source} does not play`);
+        player.src = source;
+      })));
+      const bare = [...document.querySelectorAll('main a[href$=".mp4"]:not([data-film])')].map(link => `"${link.textContent.trim()}" opens a file instead of the cinema`);
+      return [...problems.filter(Boolean), ...bare];
+    }));
   } finally { await page.close(); }
 }
 
@@ -419,12 +439,13 @@ async function moves(contexts) {
       const { slug } = projects[0];
       await page.locator(`.patch[href="${slug}.html"]`).click();
       await page.waitForURL(address(slug));
-      const animated = await page.evaluate(() => window.checkedMove);
+      await page.waitForFunction(() => window.checkedMove !== undefined); // the page has been shown
+      const { animated, unfolds } = await page.evaluate(() => ({ animated: window.checkedMove, unfolds: Boolean(document.documentElement.style.getPropertyValue('--from')) }));
       await page.waitForFunction(() => !('unfold' in document.documentElement.dataset));
       await page.goBack();
       await page.locator('.quilt').waitFor();
       // Chrome reports a page change it skips as an error; the page opens all the same.
-      return [...errors.filter(error => !error.includes('ViewTransition opt-in')), ...expect(name === 'usual motion' || !animated, 'the page change is animated')];
+      return [...errors.filter(error => !error.includes('ViewTransition opt-in')), ...expect(name === 'usual motion' || !animated, 'the page change is animated'), ...expect(name !== 'usual motion' || !animated || unfolds, 'the pressed field does not unfold')];
     });
     await page.close();
   }
@@ -443,7 +464,7 @@ async function focus(contexts, slug, size) {
     await check('keyboard focus can be seen', slug, label(size), async () => {
       await settle(page);
       const wanted = await page.evaluate(() => {
-        const list = [...document.querySelectorAll('.bar a, .sheet a, .skip-link')].filter(link => link.getClientRects().length);
+        const list = [...document.querySelectorAll('.bar a, .sheet a, .views a, .skip-link')].filter(link => link.getClientRects().length);
         list.forEach((link, index) => { link.dataset.stop = index; });
         return list.map(link => (link.getAttribute('aria-label') || link.textContent).trim().replace(/\s+/g, ' ').slice(0, 40));
       });
@@ -548,6 +569,7 @@ async function main() {
         ...SIZES.slice(1).map(size => () => layout(contexts, slug, size)),
         () => reducedMotion(contexts, slug),
         () => film(contexts, slug),
+        () => media(contexts, slug),
         () => tape(contexts, slug),
       ]),
       ...focusPages().map(slug => () => focus(contexts, slug, DESKTOP)),

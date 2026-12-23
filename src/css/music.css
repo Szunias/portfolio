@@ -12,7 +12,9 @@
 .rows li { break-inside: avoid; }
 .row { display: flex; justify-content: space-between; gap: 1rem; width: 100%; padding: .4rem 0; min-height: 2.75rem; border-bottom: 2px solid currentColor; text-align: left; font-size: var(--small); line-height: 1.3; }
 .row:hover, .row.is-on { font-weight: 700; }
-.row.is-playing span:first-child::before { content: ""; display: inline-block; width: .75em; height: .8em; margin-right: .5em; background: currentColor; clip-path: polygon(0 0, 36% 0, 36% 100%, 0 100%, 0 0, 64% 0, 100% 0, 100% 100%, 64% 100%, 64% 0); }
+.row span:first-child { padding-left: 1.35em; text-indent: -1.35em; }
+.row span:first-child::before { content: ""; display: inline-block; width: .75em; height: .8em; margin-right: .6em; background: currentColor; clip-path: polygon(0 0, 100% 48%, 6% 100%); }
+.row.is-playing span:first-child::before { clip-path: polygon(0 0, 36% 0, 36% 100%, 0 100%, 0 0, 64% 0, 100% 0, 100% 100%, 64% 100%, 64% 0); }
 button.tape { width: 100%; text-align: left; }
 @media (min-width: 60.01rem) and (max-height: 47rem) { .listen__head { min-height: 0; padding-top: 4.6rem; } .listen__head .snips { --h: min(13vw, 20svh); } .listen__head .figure { height: calc(100svh - 24rem); } }
 @media (max-width: 60rem) {
@@ -29,8 +31,10 @@ button.tape { width: 100%; text-align: left; }
 @media (max-width: 40rem) { .rows { columns: 1; } }
 @media (max-width: 40rem) { .listen__head .figure { max-height: 9.5rem; } }
 @media (min-width: 40.01rem) and (max-width: 60rem) {
-  .listen__head { min-height: 23rem; align-content: start; }
-  .listen__head .figure { position: absolute; left: auto; right: 0; bottom: 0; margin: 0; width: 46vw; height: 84%; max-height: none; object-position: bottom right; }
+  .listen__head { min-height: 23rem; align-content: start; overflow: clip visible; }
+  .listen__head .snips { --h: min(20vw, 11rem); }
+  .listen__head .hero__lead { max-width: min(19em, 54vw); }
+  .listen__head .figure { position: absolute; left: auto; right: 0; bottom: -4.4rem; margin: 0; width: 46vw; height: min(84%, 37vw); max-height: none; object-position: bottom right; }
   .listen__list { margin-top: 0; }
 }
 @media (min-width: 40.01rem) and (max-width: 60rem) and (max-height: 30rem) { .listen__head { min-height: max(20rem, 100svh); } }

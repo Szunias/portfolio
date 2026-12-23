@@ -38,7 +38,7 @@ function card(slug, projects, letters) {
   const images = figures.map(name => `<img src="${pathToFileURL(path.join(ROOT, `src/assets/cut/${name}.webp`))}" alt="">`).join('');
   return `<!doctype html><meta charset="utf-8"><style>${css}
     body { margin: 0; width: 1200px; height: 630px; overflow: hidden; position: relative; background: var(--field); color: var(--on); }
-    .snips { position: absolute; left: 52px; top: 50%; translate: 0 -50%; --h: min(calc(610px / var(--w)), calc(520px / var(--n)), 230px); }
+    .snips { position: absolute; left: 52px; top: 50%; translate: 0 -50%; --h: min(calc(560px / var(--w)), calc(520px / var(--n)), 230px); }
     .cast { position: absolute; right: 0; bottom: 0; width: 570px; height: 610px; display: flex; justify-content: flex-end; align-items: flex-end; z-index: -1; }
     body { isolation: isolate; }
     .cast img { max-width: 100%; max-height: 100%; min-width: 0; object-fit: contain; object-position: bottom right; }

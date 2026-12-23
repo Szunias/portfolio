@@ -115,7 +115,7 @@ module.exports = {
       css: ['about'],
       js: ['paper'],
       title: 'About Igor Szuniewicz | Sound Designer and Composer in Graz',
-      description: 'From a music school in Poland to game sound at Howest DAE in Belgium, VR training in Brussels and a master’s in Graz. Igor Szuniewicz in a few sentences.',
+      description: 'From a music school in Poland to game sound at Howest DAE in Belgium, sound for VR training in Brussels and a master’s in Graz. Igor Szuniewicz in a few sentences.',
       canonical: `${SITE}/about.html`,
       schemaPageType: 'AboutPage',
       ogImage: `${SITE}/assets/og/about.jpg`,
@@ -242,6 +242,7 @@ module.exports = {
     {
       slug: 'dark-side-approaching',
       layout: 'project',
+      field: 'ink',
       css: ['project', 'tape'],
       js: ['paper', 'film', 'tape'],
       schemaType: 'VideoGame',

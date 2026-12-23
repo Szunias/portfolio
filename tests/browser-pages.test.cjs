@@ -79,6 +79,20 @@ test('closing removes the film, so nothing keeps playing, and the next film is a
   assert.ok(document.body.contains($('.cinema')));
 });
 
+test('Back closes the film and not the page, and Close leaves no extra step behind', async () => {
+  const { $, window } = browser(FILMS).run('film.js');
+  $('[data-film]').click();
+  assert.equal(window.history.state.film, true);
+  window.history.back(); // what the browser does before it says popstate
+  window.emit('popstate');
+  await new Promise(setImmediate);
+  assert.equal($('.cinema').open, false);
+  $('[data-film]').click();
+  $('.cinema__close').click();
+  await new Promise(setImmediate);
+  assert.equal(window.history.state, null);
+});
+
 test('the page policy allows the one address films are embedded from', () => {
   const policy = read('src/partials/head.html').match(/frame-src ([^;]+);/)[1];
   assert.ok(read('src/js/film.js').includes(`${policy}/embed/`), policy);

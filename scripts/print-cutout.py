@@ -6,7 +6,8 @@ in the two inks of the site.
 
 Always start from the plain picture: a printed one cannot be printed again.
 Used for the large files of ai-audio-research (10 .92 1.05), amorak (10 .85 .8),
-pausedeserve (10 .95 1), shadowframes (10 .8 1), sounddesign (9 .92 .85), ray and
+pausedeserve (10 .95 1), shadowframes (10 .8 1, the paper frame then cleaned by
+hand), sounddesign (9 .92 .85), ray and
 hushabye-2. Drawn objects stay plain, and so do the small -s files, where the
 dots would turn into noise. Needs Pillow and NumPy; not part of the build."""
 import argparse

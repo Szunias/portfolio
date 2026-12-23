@@ -59,12 +59,13 @@ p { text-wrap: pretty; }
 html:has(.cinema[open]) { overflow: hidden; }
 .cinema__bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .7rem var(--edge); font-size: var(--small); }
 .cinema__bar b { font-weight: 700; }
+.cinema__out { margin-left: auto; padding: .6rem 0; }
 .cinema__close { min-height: 2.75rem; padding: .3rem 0; font-weight: 700; text-decoration: underline; text-underline-offset: .28em; text-decoration-thickness: .17em; }
 .cinema video, .cinema iframe { width: 100%; height: 100%; min-height: 0; border: 0; object-fit: contain; background: var(--ink); }
 @keyframes open-paper { from { clip-path: var(--from, polygon(46% 47%, 54% 44%, 55% 56%, 45% 53%)); } to { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); } }
 
 /* Next project: the neighbour's field, with its figure looking over the edge. */
-.next { position: relative; isolation: isolate; display: flex; align-items: center; min-height: clamp(8.5rem, 24svh, 13rem); padding: calc(1.8vw + 1.4rem) var(--edge) 1.6rem; color: var(--on); text-decoration: none; clip-path: polygon(0 -12rem, 100% -12rem, 100% 100%, 0 100%); }
+.next { position: relative; isolation: isolate; display: flex; align-items: center; min-height: clamp(8.5rem, 24svh, 13rem); padding: calc(1.8vw + 1.4rem) var(--edge) 1.6rem; color: var(--on); text-decoration: none; clip-path: polygon(0 -12rem, 100% -12rem, 100% 100%, 0 100%); overflow-x: clip; }
 .next::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--field); clip-path: polygon(0 1.8vw, 100% 0, 100% 100%, 0 100%); }
 .next__text { display: grid; gap: .5rem; font-weight: 700; }
 /* One line on wide screens, two on narrow ones. */
@@ -111,6 +112,8 @@ a:active .figure, .tile:active .figure { translate: 0 .3rem; filter: none; }
 [data-fold]::view-transition-new(field) { object-fit: fill; }
 [data-fold]::view-transition-old(field) { z-index: 1; animation: unfold .4s steps(6, jump-none) reverse both; }
 /* Another view of the projects: every field slides to its new place. */
+[data-recut] { view-transition-name: none; }
+[data-recut]::view-transition { pointer-events: none; }
 [data-recut]::view-transition-group(*) { animation-duration: .4s; animation-timing-function: steps(6, jump-none); }
 [data-recut]::view-transition-old(*) { display: none; }
 [data-recut]::view-transition-new(*) { animation: none; width: 100%; height: 100%; object-fit: cover; object-position: top left; }
@@ -123,9 +126,10 @@ a:active .figure, .tile:active .figure { translate: 0 .3rem; filter: none; }
 }
 @media (max-height: 30rem) and (orientation: landscape) {
   .cinema[open] { grid-template-rows: minmax(0, 1fr); }
-  .cinema__bar { position: absolute; inset: 0 0 auto; z-index: 1; padding: .2rem 1rem; pointer-events: none; }
+  .cinema__bar { position: absolute; inset: 0 0 auto; z-index: 1; padding: .2rem var(--edge); pointer-events: none; }
   .cinema__bar b { opacity: 0; }
   .cinema__close { pointer-events: auto; }
+  .cinema__out { display: none; }
 }
 @media (max-width: 46rem) {
   .bar { padding-top: .6rem; gap: .3rem .9rem; }
@@ -138,6 +142,11 @@ a:active .figure, .tile:active .figure { translate: 0 .3rem; filter: none; }
   .bar nav { gap: clamp(.5rem, 3vw, .8rem); }
   .bar a { padding: .75rem 0; }
 }
+@media (max-width: 19.9rem) {
+  .bar { position: relative; flex-wrap: wrap; row-gap: 0; margin-bottom: -3rem; background: var(--field); }
+  .bar nav { flex-wrap: wrap; }
+}
+@media print { html { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
   @view-transition { navigation: none; }
