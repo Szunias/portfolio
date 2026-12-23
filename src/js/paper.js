@@ -1,0 +1,68 @@
+/* The move between pages. The clicked field is named before the browser takes
+   its picture, and its outline travels along so the next page can unfold from
+   it. Browsers without cross-document view transitions never fire these events
+   and simply follow the link. */
+(() => {
+  'use strict';
+  const KEY = 'paper-from';
+  const path = url => new URL(url, location.href).pathname.replace(/^\/(?:index\.html)?$/, '/');
+
+  function linkTo(url) {
+    const target = path(url);
+    const links = [...document.querySelectorAll('a[data-field], .patch, .next')].filter(a => path(a.href) === target);
+    return links.find(a => a.matches(':hover, :focus')) || links[0] || null;
+  }
+
+  function name(link) {
+    link.style.viewTransitionName = 'field';
+    const figure = link.querySelector('.figure');
+    if (figure) figure.style.viewTransitionName = 'figure';
+  }
+
+  function unname(link) {
+    link.style.viewTransitionName = '';
+    const figure = link.querySelector('.figure');
+    if (figure) figure.style.viewTransitionName = '';
+  }
+
+  function outline(link) {
+    const box = link.getBoundingClientRect();
+    const shape = /polygon\(([^)]*(?:\([^)]*\)[^)]*)*)\)/.exec(getComputedStyle(link).clipPath);
+    const part = (value, size) => {
+      const number = parseFloat(value);
+      return value.trim().endsWith('%') ? number * size / 100 : number;
+    };
+    if (!shape || link.matches('.next')) return 'polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)';
+    const points = shape[1].split(',').map(pair => pair.trim().split(/\s+/))
+      .filter(pair => pair.length === 2)
+      .map(([x, y]) => [part(x, box.width) / box.width * 100, part(y, box.height) / box.height * 100]);
+    // Four corners are enough and keep the shape able to change into a page.
+    const corner = (sx, sy) => points.reduce((best, p) => (sx * p[0] + sy * p[1] > sx * best[0] + sy * best[1] ? p : best));
+    return `polygon(${[corner(-1, -1), corner(1, -1), corner(1, 1), corner(-1, 1)].map(p => `${p[0].toFixed(1)}% ${p[1].toFixed(1)}%`).join(', ')})`;
+  }
+
+  addEventListener('pageswap', event => {
+    if (!event.viewTransition || !event.activation?.entry?.url) return;
+    const link = linkTo(event.activation.entry.url);
+    if (!link) return;
+    try { sessionStorage.setItem(KEY, outline(link)); } catch { /* storage is optional */ }
+    name(link);
+    event.viewTransition.finished.finally(() => unname(link));
+  });
+
+  addEventListener('pagereveal', event => {
+    let from = '';
+    try { from = sessionStorage.getItem(KEY) || ''; sessionStorage.removeItem(KEY); } catch { /* storage is optional */ }
+    if (!event.viewTransition) return;
+    if (from) {
+      document.documentElement.style.setProperty('--from', from);
+      return;
+    }
+    // Going back: fold the page into the field it came from.
+    const previous = globalThis.navigation?.activation?.from?.url;
+    const link = previous && new URL(previous).origin === location.origin ? linkTo(previous) : null;
+    if (!link) return;
+    name(link);
+    event.viewTransition.finished.finally(() => unname(link));
+  });
+})();

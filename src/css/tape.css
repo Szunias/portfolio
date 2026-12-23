@@ -1,0 +1,27 @@
+/* Strips of paper that play sound, and the small player they open. */
+.tapes { display: grid; gap: .5rem; }
+.tape { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .2rem 1rem; min-height: 3.5rem; padding: .7rem 1.2rem; background: var(--field); color: var(--on); text-decoration: none; clip-path: polygon(0 5%, 99.6% 0, 100% 94%, .5% 100%); }
+li:nth-child(even) > .tape { clip-path: polygon(.5% 0, 100% 6%, 99.4% 100%, 0 95%); }
+.tape::before { content: ""; width: 1em; height: 1.2em; background: currentColor; clip-path: polygon(0 0, 100% 48%, 6% 100%); }
+.tape.is-playing::before { clip-path: polygon(0 0, 36% 0, 36% 100%, 0 100%, 0 0, 64% 0, 100% 0, 100% 100%, 64% 100%, 64% 0); }
+.tape b { font-weight: 700; }
+.tape__note { display: block; font-weight: 400; font-size: var(--small); line-height: 1.3; }
+.tape:hover { background: var(--ink); color: var(--paper); }
+.tape:focus-visible { outline-offset: -6px; }
+
+.deck { position: fixed; inset: auto 0 0; z-index: 20; display: grid; grid-template-columns: auto minmax(0, auto) minmax(6rem, 1fr) auto auto; align-items: center; gap: .3rem 1.2rem; padding: .6rem var(--edge) .7rem; background: var(--ink); color: var(--paper); font-size: var(--small); clip-path: polygon(0 5px, 100% 0, 100% 100%, 0 100%); }
+.deck button { min-height: 2.75rem; min-width: 2.75rem; font-weight: 700; }
+.deck__toggle::before { content: ""; display: block; width: 1.5rem; height: 1.7rem; margin: auto; background: var(--yellow); clip-path: polygon(0 0, 100% 48%, 6% 100%); }
+.deck.is-playing .deck__toggle::before { clip-path: polygon(0 0, 36% 0, 36% 100%, 0 100%, 0 0, 64% 0, 100% 0, 100% 100%, 64% 100%, 64% 0); }
+.deck__title { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.deck input { width: 100%; height: 2.75rem; accent-color: var(--yellow); cursor: pointer; }
+.deck__close { text-decoration: underline; text-underline-offset: .28em; }
+.has-deck { padding-bottom: 4.6rem; }
+.has-deck .foot { padding-bottom: 1.6rem; }
+@media (max-width: 46rem) {
+  .deck { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .deck__time { display: none; }
+  .deck__seek { grid-column: 1 / -1; grid-row: 2; }
+  .deck input { height: 2rem; }
+  .has-deck { padding-bottom: 6.6rem; }
+}

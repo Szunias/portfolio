@@ -16,8 +16,9 @@ const { schemaTags } = require('./scripts/build/seo.cjs');
 const { execFileSync } = require('child_process');
 
 const config = require('./site.config.cjs');
-const { injectStaticTrackIndex } = require('./scripts/build/music-index.cjs');
-const { injectMusicCatalog } = require('./scripts/build/music-catalog.cjs');
+const { loadLetters, injectLettering } = require('./scripts/build/lettering.cjs');
+const { loadProjects, validateProjects, quiltHtml, nextHtml } = require('./scripts/build/project-index.cjs');
+const { injectMusic } = require('./scripts/build/music-list.cjs');
 const { checkedSource } = require('./scripts/build/source-paths.cjs');
 const { read, ensureDir, cleanDir, copySourceDirectory, publishDist } = require('./scripts/build/output-files.cjs');
 const { enforceDistBudget } = require('./scripts/build/output-budget.cjs');
@@ -26,7 +27,7 @@ const { MUSIC_CATALOG_SOURCE, SHARED_STYLESHEETS, CHROME_PARTIALS, pageCssNames,
 const { escAttr, attrValue, htmlFileSlug, decodeHtmlAttr,
   decodeBase64Attr } = require('./scripts/build/html-utils.cjs');
 const {
-  enhanceVideoAccessibility, enhanceGalleryItemLinks, enhanceExternalLinkSafety,
+  markDecorativeImages, enhanceVideoAccessibility, enhanceExternalLinkSafety,
   enhanceIframeAccessibility, enhanceImageAccessibility, reserveImageAspectRatio,
   reserveFacadeAspectRatio, reserveVideoAspectRatio, enhanceDocumentBasics,
   sanitizeStaticSnapshot, enhanceInlineSvgAccessibility, neutralizeJavascriptHrefs,
@@ -290,19 +291,28 @@ function renderPartial(name, tokens) {
  *           page keeps them same-document fragment navigations; elsewhere they
  *           have to travel to "/" first.
  */
+const FIELD_COLOURS = {
+  paper: '#f8f6f0', ink: '#161113', red: '#e5412b', blue: '#2a57d6',
+  yellow: '#f6b91c', pink: '#f39ab9', green: '#1c7a52',
+};
+
+function pageField(page) {
+  const project = loadProjects().find(entry => entry.slug === page.slug);
+  return project ? project.field : (page.field || 'paper');
+}
+
 function chromeTokens(page) {
-  const root = page.layout === 'error' ? '/' : '';
-  const isPublic = !page.noindex || page.layout === 'error';
+  const current = slug => (page.slug === slug ? ' aria-current="page"' : '');
+  const field = pageField(page);
   return {
-    ROOT: root,
-    COLOR_SCHEME: 'dark',
-    THEME: isPublic ? 'graphite' : 'dark',
-    THEME_COLOR: isPublic ? '#17181a' : '#101012',
-    HOME: page.slug === 'index' ? '' : '/',
-    CURRENT_MUSIC: page.layout === 'music' ? ' aria-current="page"' : '',
-    // Contact shares the generic page shell with review routes; match the slug.
-    CURRENT_CONTACT: page.slug.startsWith('contact') ? ' aria-current="page"' : '',
-    YEAR: String(new Date().getFullYear()),
+    ROOT: page.layout === 'error' ? '/' : '',
+    SLUG: page.slug === '404' ? 'error' : page.slug,
+    FIELD: field,
+    THEME_COLOR: FIELD_COLOURS[field],
+    CURRENT_PROJECTS: current('projects'),
+    CURRENT_MUSIC: current('music'),
+    CURRENT_ABOUT: current('about'),
+    CURRENT_CONTACT: current('contact'),
   };
 }
 
@@ -394,7 +404,7 @@ function buildPage(page) {
   // OG/CSS/SCHEMA placeholders, the accessibility passes) sees one document
   // rather than a layout with holes in it.
   const tokens = chromeTokens(page);
-  let html = read(layoutPath).replace('{{THEME}}', tokens.THEME);
+  let html = Object.entries(tokens).reduce((text, [key, value]) => text.replaceAll(`{{${key}}}`, value), read(layoutPath));
   for (const [marker, partial] of CHROME_PARTIALS) {
     const occurrences = html.split(marker).length - 1;
     if (occurrences !== 1) {
@@ -409,14 +419,18 @@ function buildPage(page) {
   if (!fs.existsSync(pagePath)) {
     throw new Error(`Page content not found: src/pages/${page.slug}.html`);
   }
-  let content = read(pagePath);
-  if (page.musicCatalog !== undefined) {
-    const catalog = JSON.parse(read(checkedSource(__dirname, path.join(__dirname, MUSIC_CATALOG_SOURCE))));
-    content = injectMusicCatalog(content, catalog, page.musicCatalog);
-  } else if (content.includes('<!-- MUSIC_TRACKS -->')) {
-    throw new Error(`${page.slug} must register a musicCatalog artwork variant`);
+  let content = read(pagePath).replaceAll('{{FIELD}}', tokens.FIELD);
+  const letters = loadLetters();
+  if (content.includes('<!-- PROJECT_QUILT -->')) {
+    content = content.replace('<!-- PROJECT_QUILT -->', () => quiltHtml(loadProjects(), letters));
   }
-  if (page.layout === 'music') content = injectStaticTrackIndex(content);
+  if (content.includes('<!-- MUSIC_')) {
+    content = injectMusic(content, JSON.parse(read(checkedSource(__dirname, path.join(__dirname, MUSIC_CATALOG_SOURCE)))), letters);
+  }
+  if (page.layout === 'project') {
+    html = html.replace('<!-- NEXT_PROJECT -->', () => nextHtml(page.slug, loadProjects(), letters));
+  }
+  content = injectLettering(content, letters);
   content = enhanceVideoAccessibility(content);
   content = enhanceExternalLinkSafety(content);
   content = enhanceIframeAccessibility(content);
@@ -425,7 +439,6 @@ function buildPage(page) {
   content = reserveFacadeAspectRatio(content);
   content = reserveVideoAspectRatio(content, __dirname);
   content = enhanceInlineSvgAccessibility(content);
-  content = enhanceGalleryItemLinks(content);
 
   // 3. Assemble shared, cacheable CSS and the page's progressive enhancement.
   //    `css` may be a single name or a list. The list form exists so project
@@ -453,17 +466,12 @@ function buildPage(page) {
   );
   html = html.replace('<!-- OG_TAGS -->', () => ogTags(page));
   html = html.replace('<!-- CSS -->', () => `<link rel="stylesheet" href="${escAttr(pageCssHref)}">`);
-  html = html.replace('<!-- CONTENT -->', () => content);
+  html = markDecorativeImages(html.replace('<!-- CONTENT -->', () => content));
   html = html.replace('<!-- JS -->', () => jsSrc
     ? `<script src="${escAttr(page.layout === 'error' ? `/${jsSrc}` : jsSrc)}" defer></script>`
     : '');
 
-  // 6. Optional partials
-  if (page.layout === 'music') {
-    html = html.replace('<!-- PLAYER -->', () => enhanceInlineSvgAccessibility(getPartial('player-bar')));
-  }
-
-  // 7. Schema (home page)
+  // 6. Structured data
   const schema = [schemaTags(page, new URL(config.pages[0].canonical).origin), page.schema || ''].filter(Boolean).join('\n');
   html = html.replace('<!-- SCHEMA -->', () => schema);
 
@@ -502,11 +510,8 @@ function validateConfig(cfg) {
     }
     if (seen.has(page.slug)) throw new Error(`Duplicate slug: ${page.slug}`);
     seen.add(page.slug);
-    if (!['home', 'page', 'project', 'music', 'error'].includes(page.layout)) {
+    if (!['page', 'project', 'error'].includes(page.layout)) {
       throw new Error(`Unknown layout "${page.layout}" for ${page.slug}`);
-    }
-    if (page.musicCatalog !== undefined && (page.layout !== 'music' || typeof page.musicCatalog !== 'string')) {
-      throw new Error(`${page.slug}: musicCatalog requires a music layout and an artwork variant name`);
     }
     if (page.noindex && page.sitemap !== false) {
       throw new Error(`${page.slug} is noindex and must set sitemap: false`);
@@ -561,19 +566,6 @@ function validateConfig(cfg) {
     if (h1Count !== 1) {
       throw new Error(`src/pages/${page.slug}.html must contain exactly one h1, found ${h1Count}`);
     }
-    const galleryItemTags = [...pageSource.matchAll(/<([a-z][\w:-]*)\b(?=[^>]*\bclass=(["'])[^"']*\bgallery-item\b[^"']*\2)[^>]*>/gi)];
-    if (page.lightbox) {
-      // The lightbox partial and script were removed once no page used them;
-      // .gallery-item images now ship as plain links via enhanceGalleryItemLinks.
-      throw new Error(`${page.slug} sets lightbox, but the lightbox feature was removed from the build`);
-    }
-    for (const match of galleryItemTags) {
-      const afterTag = pageSource.slice(match.index, match.index + 1200);
-      const image = afterTag.match(/<img\b[^>]*>/i);
-      if (!image || !attrValue(image[0], 'src') || !attrValue(image[0], 'alt')) {
-        throw new Error(`${page.slug} gallery item is missing an image with src and alt`);
-      }
-    }
     // Viewport units in font-size are only allowed inside clamp() (rem bounds keep zoom working).
     // Tracking must be 0 or a relative em value. A var() is allowed after the
     // reference is resolved against _tokens.css and every stylesheet on the page.
@@ -613,57 +605,7 @@ function validateConfig(cfg) {
       }
     }
   }
-  const projectSlugs = cfg.pages
-    .filter(page => page.layout === 'project' && !page.noindex)
-    .map(page => page.slug);
-  const projectSlugSet = new Set(projectSlugs);
-  const homeSource = read(path.join(SRC, 'pages', 'index.html'));
-  const homeProjectTags = [...homeSource.matchAll(/<a\b(?=[^>]*\bclass=(["'])[^"']*\b(?:project-card|prow|archive-project-link)\b[^"']*\1)[^>]*>/gi)]
-    .map(match => match[0]);
-  const cardSlugs = homeProjectTags.map(tag => htmlFileSlug(attrValue(tag, 'href'))).filter(Boolean);
-  const duplicateCard = cardSlugs.find((slug, index) => cardSlugs.indexOf(slug) !== index);
-  const missingCards = projectSlugs.filter(slug => !cardSlugs.includes(slug));
-  const deadCards = cardSlugs.filter(slug => !projectSlugSet.has(slug));
-  if (duplicateCard || missingCards.length || deadCards.length || cardSlugs.length !== projectSlugs.length) {
-    throw new Error(`Homepage project cards out of sync. Missing: ${missingCards.join(', ') || 'none'}; unknown: ${deadCards.join(', ') || 'none'}; duplicate: ${duplicateCard || 'none'}`);
-  }
-  const nextProject = new Map();
-  for (const slug of projectSlugs) {
-    const source = read(path.join(SRC, 'pages', `${slug}.html`));
-    const nextTag = source.match(/<a\b(?=[^>]*\bclass=(["'])[^"']*\bnext-project-btn\b[^"']*\1)[^>]*>/i);
-    const nextSlug = nextTag ? htmlFileSlug(attrValue(nextTag[0], 'href')) : '';
-    if (!nextSlug || !projectSlugSet.has(nextSlug)) {
-      throw new Error(`Invalid next-project link in src/pages/${slug}.html: ${nextSlug || 'missing'}`);
-    }
-    nextProject.set(slug, nextSlug);
-  }
-  const projectGroups = new Map([
-    ['featured', []],
-    ['tools', []],
-    ['archive', []],
-  ]);
-  for (const tag of homeProjectTags) {
-    const slug = htmlFileSlug(attrValue(tag, 'href'));
-    const classes = attrValue(tag, 'class').split(/\s+/);
-    const group = classes.includes('prow--featured') ? 'featured'
-      : classes.includes('prow--tool') ? 'tools'
-      : classes.includes('archive-project-link') ? 'archive'
-      : '';
-    if (!group) throw new Error(`Homepage project ${slug || '(missing slug)'} has no work group class`);
-    projectGroups.get(group).push(slug);
-  }
-  for (const [group, slugs] of projectGroups) {
-    if (!slugs.length) throw new Error(`Homepage work group ${group} is empty`);
-  }
-  // "Next" walks every project once in homepage order and the last one returns
-  // to the first, so pressing it leads from the games into the tools, research
-  // and earlier work instead of circling inside one group.
-  cardSlugs.forEach((slug, index) => {
-    const expected = cardSlugs[(index + 1) % cardSlugs.length];
-    if (nextProject.get(slug) !== expected) {
-      throw new Error(`Next-project link in src/pages/${slug}.html must lead to ${expected} (homepage order), not ${nextProject.get(slug)}`);
-    }
-  });
+  validateProjects(loadProjects(), cfg.pages);
   const staticOutNames = new Map();
   const reservedOutputs = new Set(cfg.pages.map(page => `${page.slug}.html`).concat([
     'assets',

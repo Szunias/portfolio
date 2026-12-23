@@ -3,8 +3,8 @@
  *
  * Each entry specifies:
  *   slug       - output filename (without .html)
- *   layout     - which layout template to use (home | page | project | music | error)
- *   musicCatalog - optional artwork variant from src/data/music-tracks.json
+ *   layout     - which layout template to use (page | project | error)
+ *   field      - field colour of a page that is not a project (projects: src/data/projects.json)
  *   css        - ordered CSS files bundled into a content-hashed asset
  *   js         - JS files concatenated into a content-hashed asset
  *   title      - <title> tag content
@@ -21,6 +21,7 @@ const SITE = 'https://igorszuniewicz.com';
 // Keep explicit mappings: removed tools without an equivalent must remain 404.
 // The HTML sources use instant meta refresh + canonical + a normal fallback
 // link. These are static-host redirects, not HTTP 301 responses; see docs/SEO.md.
+const REAL_PAGES = new Set(['projects', 'about']);
 const LEGACY_PATHS = [
   ['projects', 'work'],
   ['about', 'about'],
@@ -66,8 +67,9 @@ module.exports = {
     },
     // Both historical .html links and extensionless/directory URLs are served.
     // Do not add noindex or robots Disallow: crawlers need to follow the move.
+    // projects.html and about.html are real pages, so only their directory form redirects.
     ...LEGACY_PATHS.flatMap(([from, target]) => [
-      { file: `src/static/redirects/${target}.html`, outName: `${from}.html`, sitemap: false },
+      ...(REAL_PAGES.has(from) ? [] : [{ file: `src/static/redirects/${target}.html`, outName: `${from}.html`, sitemap: false }]),
       { file: `src/static/redirects/${target}.html`, outName: `${from}/index.html`, sitemap: false },
     ]),
   ],
@@ -76,9 +78,9 @@ module.exports = {
     // Home
     {
       slug: 'index',
-      layout: 'home',
-      css: ['home', 'portfolio', 'home-hero'],
-      js: ['prefetch', 'colophon-clock', 'home-showreel', 'home-transition', 'project-previews', 'copy-email', 'page-motion'],
+      layout: 'page',
+      css: ['home'],
+      js: ['paper', 'film'],
       title: 'Igor Szuniewicz | Technical Sound Designer, Audio Programmer',
       ogTitle: 'Igor Szuniewicz | Technical Sound Designer, Audio Programmer',
       description: 'Igor Szuniewicz, technical sound designer and audio programmer in Graz: game audio in Wwise, Unreal Engine and Unity. Open to freelance and studio roles.',
@@ -90,12 +92,48 @@ module.exports = {
       ogImageType: 'image/jpeg',
     },
 
+    // Projects
+    {
+      slug: 'projects',
+      layout: 'page',
+      css: ['projects'],
+      js: ['paper', 'quilt'],
+      title: 'Projects | Igor Szuniewicz',
+      description: 'Games, animated films and audio tools Igor Szuniewicz has worked on as a sound designer, composer and programmer.',
+      canonical: `${SITE}/projects.html`,
+      schemaPageType: 'CollectionPage',
+      ogImage: `${SITE}/assets/og-site-1200.jpg`,
+      ogImageAlt: 'Paper cut-outs of characters from Igor Szuniewicz’s projects on flat colours',
+      ogImageWidth: 1200,
+      ogImageHeight: 630,
+      ogImageType: 'image/jpeg',
+    },
+
+    // About
+    {
+      slug: 'about',
+      layout: 'page',
+      field: 'green',
+      css: ['about'],
+      js: ['paper'],
+      title: 'About Igor Szuniewicz | Sound Designer and Composer in Graz',
+      description: 'Igor Szuniewicz is a sound designer and composer from Kołobrzeg, now in Graz. Where he studied, who he has worked with and how to reach him.',
+      canonical: `${SITE}/about.html`,
+      schemaPageType: 'AboutPage',
+      ogImage: `${SITE}/assets/og-site-1200.jpg`,
+      ogImageAlt: 'Paper cut-outs of characters from Igor Szuniewicz’s projects on flat colours',
+      ogImageWidth: 1200,
+      ogImageHeight: 630,
+      ogImageType: 'image/jpeg',
+    },
+
     // Error page
     {
       slug: '404',
       layout: 'error',
-      css: ['home', 'portfolio'],
-      js: ['prefetch', 'colophon-clock', 'page-motion'],
+      field: 'red',
+      css: ['error'],
+      js: ['paper'],
       title: 'Page Not Found | Igor Szuniewicz',
       description: 'The requested portfolio page could not be found. Return to Igor Szuniewicz’s game audio and audio programming work.',
       canonical: `${SITE}/404.html`,
@@ -112,11 +150,12 @@ module.exports = {
     // Music
     {
       slug: 'music',
-      layout: 'music',
-      musicCatalog: 'default',
+      layout: 'page',
+      field: 'pink',
+      schemaPageType: 'CollectionPage',
       // The sleeve, record and live analyser share one player and catalogue.
-      css: ['music', 'music-stage', 'portfolio'],
-      js: ['prefetch', 'colophon-clock', 'music-library', 'music-player', 'music-visualizer', 'page-motion'],
+      css: ['project', 'tape', 'music'],
+      js: ['paper', 'tape'],
       title: 'Film Scores and Electronic Music | Igor Szuniewicz',
       // Keep the summary independent of track counts, which change with releases.
       description: 'Listen to Igor Szuniewicz’s music for Frankenstahl and other short films, electronic tracks including Breakbeat Inspiracja, covers and sketches.',
@@ -140,10 +179,11 @@ module.exports = {
       // not part of. The page layout renders the same header, main and
       // colophon chrome without that constraint.
       layout: 'page',
+      field: 'yellow',
       // contact-clock owns the clock and its winding interaction.
       // copy-email handles copying; contact-actions handles mail links.
-      css: ['contact', 'contact-time', 'contact-wind', 'portfolio'],
-      js: ['prefetch', 'colophon-clock', 'copy-email', 'contact-actions', 'clock-face', 'contact-clock', 'page-motion'],
+      css: ['contact'],
+      js: ['paper', 'contact'],
       title: 'Contact Igor Szuniewicz | Freelance Game Sound Design',
       description: 'Write to Igor Szuniewicz about freelance game sound design, audio implementation or studio roles. Based in Graz, Austria, open to relocating.',
       canonical: `${SITE}/contact.html`,
@@ -160,8 +200,8 @@ module.exports = {
     {
       slug: 'frankenstahl',
       layout: 'project',
-      css: ['cine', 'portfolio', 'feature', 'image-viewer', 'frankenstahl'],
-      js: ['prefetch', 'colophon-clock', 'image-viewer', 'frankenstahl', 'page-motion'],
+      css: ['project', 'tape'],
+      js: ['paper', 'film', 'tape'],
       schemaType: 'Movie',
       schemaVideo: {
         contentUrl: `${SITE}/assets/frankenstahl/frankenstahl.mp4`,
@@ -183,8 +223,8 @@ module.exports = {
     {
       slug: 'hushabye',
       layout: 'project',
-      css: ['cine', 'portfolio', 'feature', 'image-viewer', 'hushabye'],
-      js: ['prefetch', 'colophon-clock', 'poster-loop', 'feature', 'image-viewer', 'hushabye', 'page-motion'],
+      css: ['project', 'tape'],
+      js: ['paper', 'film', 'tape'],
       schemaType: 'VideoGame',
       schemaOperatingSystem: 'Windows',
       title: 'HUSHABYE | Voice-Controlled Horror Game in Unity 6',
@@ -199,8 +239,8 @@ module.exports = {
     {
       slug: 'tailwater',
       layout: 'project',
-      css: ['cine', 'portfolio', 'feature', 'tailwater'],
-      js: ['prefetch', 'colophon-clock', 'local-video', 'page-motion'],
+      css: ['project', 'tape'],
+      js: ['paper', 'film', 'tape'],
       schemaType: 'VideoGame',
       title: 'Tailwater | First-Person Horror Game in Unreal Engine 5',
       description: 'Igor Szuniewicz’s solo Unreal Engine 5.8 horror game, set in a flooded pumping station. Walk from the lift to the pump hall and hear each room’s reverb in Wwise.',
@@ -215,8 +255,8 @@ module.exports = {
     {
       slug: 'dark-side-approaching',
       layout: 'project',
-      css: ['cine', 'portfolio', 'feature', 'dark-side-approaching'],
-      js: ['prefetch', 'colophon-clock', 'local-video', 'page-motion'],
+      css: ['project', 'tape'],
+      js: ['paper', 'film', 'tape'],
       schemaType: 'VideoGame',
       schemaRole: 'contributor',
       noindex: true,
@@ -237,8 +277,8 @@ module.exports = {
     {
       slug: 'shadowframes',
       layout: 'project',
-      css: ['cine', 'portfolio', 'feature', 'image-viewer', 'shadowframes'],
-      js: ['prefetch', 'colophon-clock', 'poster-loop', 'image-viewer', 'shadowframes', 'local-video', 'feature', 'page-motion'],
+      css: ['project', 'tape'],
+      js: ['paper', 'film', 'tape'],
       schemaType: 'VideoGame',
       schemaRole: 'contributor',
       title: 'Shadow Frames | Sound Design and Wwise for a UE5 Horror Game',
@@ -253,8 +293,8 @@ module.exports = {
     {
       slug: 'nottoday',
       layout: 'project',
-      css: ['cine', 'portfolio', 'feature', 'nottoday'],
-      js: ['prefetch', 'colophon-clock', 'poster-loop', 'feature', 'page-motion'],
+      css: ['project', 'tape'],
+      js: ['paper', 'film', 'tape'],
       schemaType: 'VideoGame',
       schemaRole: 'contributor',
       title: 'Not Today, Darling! | Audio for a Four-Player UE5 Kart Racer',
@@ -269,8 +309,8 @@ module.exports = {
     {
       slug: 'ray',
       layout: 'project',
-      css: ['cine', 'portfolio', 'feature', 'ray'],
-      js: ['prefetch', 'colophon-clock', 'poster-loop', 'ray', 'feature', 'page-motion'],
+      css: ['project', 'tape'],
+      js: ['paper', 'film', 'tape'],
       title: 'Ray | Eight-Day Disco-Funk Score for an Animation',
       description: 'Igor Szuniewicz’s disco-funk score for Ray, a Howest DAE animation about a stone giant who discovers dance, written in the eight days before its screening.',
       canonical: `${SITE}/ray.html`,
@@ -283,8 +323,8 @@ module.exports = {
     {
       slug: 'akantilado',
       layout: 'project',
-      css: ['cine', 'portfolio', 'feature', 'akantilado'],
-      js: ['prefetch', 'colophon-clock', 'cine', 'feature', 'page-motion'],
+      css: ['project', 'tape'],
+      js: ['paper', 'film', 'tape'],
       title: 'Akantilado | Sound Design and 5.1 Mix for a Student Animation',
       description: 'Igor Szuniewicz assembled and edited over 200 sounds for a student animation about two cats in a jungle and mixed it in stereo and 5.1; Noah Bots scored it.',
       canonical: `${SITE}/akantilado.html`,
@@ -298,8 +338,8 @@ module.exports = {
     {
       slug: 'transientica',
       layout: 'project',
-      css: ['cine', 'portfolio', 'feature', 'transientica'],
-      js: ['prefetch', 'colophon-clock', 'cine', 'poster-loop', 'local-video', 'transientica', 'feature', 'page-motion'],
+      css: ['project', 'tape'],
+      js: ['paper', 'film', 'tape'],
       schemaType: 'VideoGame',
       title: 'Transientica | Unity Beatbox Rhythm Game & Audio ML',
       description: 'A rhythm game that learns each player’s beatboxed kick, snare and hi-hat, then scores the hits in time with the music. In development in Unity 6.',
@@ -313,8 +353,8 @@ module.exports = {
     {
       slug: 'ai-audio-research',
       layout: 'project',
-      css: ['cine', 'portfolio', 'feature', 'ai-audio-research'],
-      js: ['prefetch', 'colophon-clock', 'poster-loop', 'local-video', 'ai-audio-research', 'feature', 'page-motion'],
+      css: ['project', 'tape'],
+      js: ['paper', 'film', 'tape'],
       schemaType: 'ScholarlyArticle',
       schemaDatePublished: '2026',
       title: 'AI Audio Research | Game Sound Generation Latency',
@@ -347,8 +387,8 @@ module.exports = {
     {
       slug: 'autotrim',
       layout: 'project',
-      css: ['cine', 'portfolio', 'feature', 'image-viewer', 'autotrim'],
-      js: ['prefetch', 'colophon-clock', 'cine', 'image-viewer', 'feature', 'page-motion'],
+      css: ['project', 'tape'],
+      js: ['paper', 'film', 'tape'],
       schemaType: 'SoftwareApplication',
       schemaApplicationCategory: 'MultimediaApplication',
       schemaOperatingSystem: 'Windows, macOS, Linux',
@@ -368,8 +408,8 @@ module.exports = {
     {
       slug: 'audioq',
       layout: 'project',
-      css: ['cine', 'portfolio', 'feature', 'audioq'],
-      js: ['prefetch', 'colophon-clock', 'cine', 'feature', 'page-motion'],
+      css: ['project', 'tape'],
+      js: ['paper', 'film', 'tape'],
       schemaType: 'SoftwareApplication',
       schemaApplicationCategory: 'MultimediaApplication',
       schemaOperatingSystem: 'Windows',
@@ -387,8 +427,8 @@ module.exports = {
     {
       slug: 'amorak',
       layout: 'project',
-      css: ['cine', 'portfolio', 'feature', 'amorak'],
-      js: ['prefetch', 'colophon-clock', 'poster-loop', 'cine', 'feature', 'page-motion'],
+      css: ['project', 'tape'],
+      js: ['paper', 'film', 'tape'],
       title: 'Amorak | Independent Binaural Audio Redesign',
       description: 'Igor Szuniewicz’s independent sound redesign of a Howest DAE horror animation: a creature voice built from four animals and a binaural mix for headphones.',
       canonical: `${SITE}/amorak.html`,
@@ -401,8 +441,8 @@ module.exports = {
     {
       slug: 'pausedeserve',
       layout: 'project',
-      css: ['cine', 'portfolio', 'feature', 'pausedeserve'],
-      js: ['prefetch', 'colophon-clock', 'poster-loop', 'cine', 'feature', 'page-motion'],
+      css: ['project', 'tape'],
+      js: ['paper', 'film', 'tape'],
       schemaType: 'VideoGame',
       title: 'Pause & Deserve | Solo UE5 Horror Prototype',
       description: 'A solo UE5 horror prototype by Igor Szuniewicz: Death’s footsteps use HRTF, and pressing P freezes Death for five seconds but makes it permanently faster.',
@@ -416,8 +456,8 @@ module.exports = {
     {
       slug: 'richter',
       layout: 'project',
-      css: ['cine', 'portfolio', 'feature', 'richter'],
-      js: ['prefetch', 'colophon-clock', 'poster-loop', 'cine', 'richter', 'feature', 'page-motion'],
+      css: ['project', 'tape'],
+      js: ['paper', 'film', 'tape'],
       title: 'Richter | Score and Sound Design for an Earthquake Short',
       description: 'Igor Szuniewicz scored a 44-second earthquake short and made every effect from his own Zoom H6 recordings and synthesisers, without sound libraries.',
       canonical: `${SITE}/richter.html`,
@@ -430,8 +470,8 @@ module.exports = {
     {
       slug: 'ifmc',
       layout: 'project',
-      css: ['cine', 'portfolio', 'feature', 'ifmc'],
-      js: ['prefetch', 'colophon-clock', 'poster-loop', 'cine', 'video-facade', 'ifmc', 'feature', 'page-motion'],
+      css: ['project', 'tape'],
+      js: ['paper', 'film', 'tape'],
       assets: [],
       title: 'Indie Film Music Contest | Two Competition Rescores',
       description: 'Igor Szuniewicz’s replacement scores for two IFMC Winter 2025 shorts, Walter and When The Clapping Stops, with a juror’s written review of the work.',
@@ -445,8 +485,8 @@ module.exports = {
     {
       slug: 'sounddesign',
       layout: 'project',
-      css: ['cine', 'portfolio', 'feature', 'sounddesign'],
-      js: ['prefetch', 'colophon-clock', 'poster-loop', 'cine', 'sounddesign', 'feature', 'page-motion'],
+      css: ['project', 'tape'],
+      js: ['paper', 'film', 'tape'],
       title: 'Two Sound Redesigns | God of War and Baldur’s Gate 3',
       description: 'Practice redesigns by Igor Szuniewicz: the audio of a God of War fight and two Baldur’s Gate 3 spells, rebuilt from his own recordings, Foley and synthesis.',
       canonical: `${SITE}/sounddesign.html`,
@@ -459,8 +499,8 @@ module.exports = {
     {
       slug: 'wwiseprojects',
       layout: 'project',
-      css: ['cine', 'portfolio', 'feature', 'wwiseprojects'],
-      js: ['prefetch', 'colophon-clock', 'poster-loop', 'cine', 'local-video', 'feature', 'page-motion'],
+      css: ['project', 'tape'],
+      js: ['paper', 'film', 'tape'],
       title: 'Three Wwise Exercises | Game Audio in Unity',
       description: 'Wwise in three Unity exercises by Igor Szuniewicz: sound variations in a shooter, an ambience and reverb crossfade into a cave, and per-area Android SoundBanks.',
       canonical: `${SITE}/wwiseprojects.html`,
@@ -473,8 +513,8 @@ module.exports = {
     {
       slug: 'mowik',
       layout: 'project',
-      css: ['cine', 'portfolio', 'feature', 'image-viewer', 'mowik'],
-      js: ['prefetch', 'colophon-clock', 'cine', 'image-viewer', 'mowik', 'page-motion'],
+      css: ['project', 'tape'],
+      js: ['paper', 'film', 'tape'],
       schemaType: 'SoftwareApplication',
       schemaApplicationCategory: 'UtilitiesApplication',
       schemaOperatingSystem: 'Windows 10, Windows 11',
@@ -492,8 +532,8 @@ module.exports = {
     {
       slug: 'xrlabs',
       layout: 'project',
-      css: ['cine', 'portfolio', 'feature', 'xrlabs'],
-      js: ['prefetch', 'colophon-clock', 'poster-loop', 'cine', 'feature', 'page-motion'],
+      css: ['project', 'tape'],
+      js: ['paper', 'film', 'tape'],
       // No schemaType: XR Labs Belgium is the employer, not a work Igor authored.
       title: 'XR Labs | Spatial Audio for Unity VR Training',
       description: 'As Technical Sound Designer at XR Labs, February to June 2026, Igor Szuniewicz built the weapon audio system for Unity VR training and tuned Steam Audio.',

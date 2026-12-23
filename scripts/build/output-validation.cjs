@@ -188,7 +188,7 @@ function validateGeneratedHtml(htmlFiles, { dist, config }) {
   }
 
   if (issues.length) {
-    throw new Error(`Generated HTML validation failed:\n  - ${issues.slice(0, 30).join('\n  - ')}${issues.length > 30 ? `\n  ...and ${issues.length - 30} more` : ''}`);
+    throw new Error(`Generated HTML validation failed:\n  - ${issues.slice(0, 60).join('\n  - ')}${issues.length > 60 ? `\n  ...and ${issues.length - 60} more` : ''}`);
   }
 }
 

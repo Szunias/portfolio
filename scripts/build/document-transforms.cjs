@@ -106,6 +106,11 @@ function enhanceIframeAccessibility(html) {
   });
 }
 
+/** A picture with alt="" is decoration; say so explicitly in one place. */
+function markDecorativeImages(html) {
+  return html.replace(/<img\b(?=[^>]*\balt="")(?![^>]*\baria-hidden=)/gi, '<img aria-hidden="true"');
+}
+
 function enhanceImageAccessibility(html) {
   let imageIndex = 0;
   return html.replace(/<img\b([^>]*)>/gi, (match, attrs) => {
@@ -302,6 +307,7 @@ function ensureFragmentTargets(html, ids) {
 }
 
 module.exports = {
+  markDecorativeImages,
   enhanceVideoAccessibility, enhanceGalleryItemLinks, enhanceExternalLinkSafety,
   enhanceIframeAccessibility, enhanceImageAccessibility, reserveImageAspectRatio,
   reserveFacadeAspectRatio, reserveVideoAspectRatio, enhanceDocumentBasics,
