@@ -475,12 +475,13 @@ Skrypt `showreel/render-paper.cjs` sam przerywa teraz pracę, gdy obraz mignie n
 
 **Showreel.** Pierwsze 16 sekund zrobiono jeszcze raz, z nową nazwą. Reszta obrazu i cały dźwięk to te same dane co wcześniej, co potwierdziły sumy kontrolne. `showreel/render-paper.cjs` z opcją `--only` kopiuje teraz pozostałe klipy bez ponownego kodowania.
 
-**Sprawdzone.** Na serwerze GitHuba, w Chrome:
+**Sprawdzone.** Na serwerze GitHuba, w Chrome, już z nowym showreelem:
 - 260 z 260 testów.
 - Kontrola w przeglądarce: 26 stron, 1603 sprawdzenia, 0 problemów.
-- Strona gry ma 2,40 okna na komputerze i 3,26 na telefonie. Limity to 2,6 i 3,6.
-- Build waży 537,05 MB.
-- Stronę główną, listę projektów, stronę gry i XR Labs obejrzano w ośmiu rozmiarach, oba CV i obrazki odnośników w całości.
+- Strona gry ma 2,40 okna na komputerze i 3,24 na telefonie. Limity to 2,6 i 3,6.
+- Build waży 536,94 MB. Stara nazwa jest w nim tylko w dwóch plikach przekierowania.
+- Showreel wczytuje się w Chrome i gra w sześciu sprawdzonych miejscach, od pierwszej do 148. sekundy.
+- Stronę główną, listę projektów i stronę gry obejrzano po ostatnich zmianach w ośmiu rozmiarach, a XR Labs, oba CV i obrazki odnośników przed nimi.
 
 Safari, Firefoksa i prawdziwego telefonu nikt tym razem nie sprawdził.
 
