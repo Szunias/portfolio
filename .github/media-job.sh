@@ -1,4 +1,4 @@
-# Draw the link pictures and both CVs with the new name
+# Draw the link pictures and both CVs with the new name, second try
 set -uo pipefail
 failed=""
 step() { echo; echo "=== $1"; shift; "$@" || { failed="$failed / $*"; echo "FAILED: $*"; }; }
@@ -8,6 +8,7 @@ step "Build" npm run -s build
 step "Link pictures" env -u PORTFOLIO_BROWSER node scripts/make-og.cjs one-means-wait projects index
 mkdir -p "$REVIEW/cv" "$REVIEW/og" "$REVIEW/pages"
 step "CV, to look at" env -u PORTFOLIO_BROWSER node scripts/build-cv.cjs --out "$REVIEW/cv"
+for f in "$REVIEW"/cv/*.pdf; do pdftotext -raw "$f" "$f.txt"; done
 step "CV" env -u PORTFOLIO_BROWSER node scripts/build-cv.cjs
 cp src/assets/og/{one-means-wait,projects,index}.jpg "$REVIEW/og/"
 step "Build with the new files" npm run -s build

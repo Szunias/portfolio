@@ -1,6 +1,6 @@
 # Obowiązujące decyzje
 
-Stan na 23 grudnia 2026. Historia i powody szerzej: [DZIENNIK.md](DZIENNIK.md). Źródła: [RESEARCH.md](RESEARCH.md).
+Stan na 25 grudnia 2026. Historia i powody szerzej: [DZIENNIK.md](DZIENNIK.md). Źródła: [RESEARCH.md](RESEARCH.md).
 
 Kolumna „Skąd”: **Igor** to jego życzenie, **badania** to wniosek ze źródeł, **test** to rzecz sprawdzona na stronie lub plikach, **krytyka** to uwaga z rund krytyki, **projekt** to wybór projektowy bez osobnego źródła.
 Nowa strona powstaje na gałęzi roboczej i nie jest skończona. Tabele opisują cel. Co już działa, mówi ostatni wpis w dzienniku.
@@ -11,6 +11,8 @@ Nowa strona powstaje na gałęzi roboczej i nie jest skończona. Tabele opisują
 |---|---|---|
 | Nowa strona trafia na `main` dopiero, gdy wszystko jest gotowe i sprawdzone. | `main` to strona widoczna publicznie. | Igor |
 | Wybory projektowe zapadają bez pytania Igora o każdy z nich i są zapisywane w dzienniku. | Prosił, żeby na niego nie czekać. | Igor |
+| Gra nazywa się One Means Wait, od 25 grudnia 2026. Wcześniej Tailwater. Stary adres `tailwater.html` przekierowuje na `one-means-wait.html`. | Igor wybrał nową nazwę. Do starego adresu prowadzą odnośniki. | Igor |
+| Strona One Means Wait nie zdradza, co się w grze dzieje ani co znaczy tytuł. | Horror traci na wyjaśnieniach. | projekt |
 
 ## Wygląd
 
@@ -43,7 +45,7 @@ Nowa strona powstaje na gałęzi roboczej i nie jest skończona. Tabele opisują
 | Dźwięk rusza po kliknięciu i gra tylko jedno źródło naraz. | Gość ma kontrolę. | badania |
 | Kliknięte pole rozkłada się w stronę projektu, a powrót składa ją z powrotem do pola. Film otwiera się od kadru i składa do naciśniętego przycisku, a gest „wstecz” zamyka film, nie stronę. Inne animacje tylko odpowiadają na ruch gościa. Przy ustawieniu „ogranicz ruch” wszystko się wyłącza. | Efekt nie może psuć widoku. | Igor, badania |
 | Telefon dostaje własny układ: figury wychodzą poza pola i stoją raz po prawej, raz po lewej. | Zmniejszony arkusz z komputera byłby nieczytelny, a sześć takich samych pasków nudzi. | badania, krytyka |
-| Shadow Frames stoi przed Tailwater na liście projektów, na telefonie i w „Next”. | To skończona gra zespołowa, a Tailwater jeszcze powstaje. | krytyka |
+| Shadow Frames stoi przed One Means Wait na liście projektów, na telefonie i w „Next”. | To skończona gra zespołowa, a One Means Wait jeszcze powstaje. | krytyka |
 | Poziom filmów wyrównuje się samą zmianą głośności, bez limitera i bez ruszania obrazu. | Różnice między stronami słychać od razu, a dźwięk to praca Igora. | krytyka, test |
 
 ## Teksty
