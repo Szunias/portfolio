@@ -79,6 +79,7 @@ test('renamed projects map to their equivalent content, not an unrelated landing
     'projects/pause_and_deserve.html': '/pausedeserve.html',
     'projects/gradwork.html': '/ai-audio-research.html',
     'projects/richter.html': '/richter.html',
+    'tailwater.html': '/one-means-wait.html',
     'projects/index.html': '/projects.html',
     'about/index.html': '/about.html',
   };

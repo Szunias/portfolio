@@ -50,7 +50,7 @@ const frame = seconds => Math.round(seconds * FPS);
    trim: a black band or a window's edge left from the screen recording is cut off.
    olderFrom: v2 had its own title over the start of Shadow Frames; use only v3 before this frame. */
 const CLIPS = [
-  { id: 'tailwater', from: 0, to: 960 },
+  { id: 'one-means-wait', from: 0, to: 960 },
   { id: 'frankenstahl', from: 960, to: 1800 },
   { id: 'shadowframes', from: 1800, to: 2760, dark: true, clean: { caption: [0.64, 15.96], cuts: [182, 192, 200], olderFrom: 220 } },
   { id: 'nottoday', from: 2760, to: 3842, trim: '1874:1054:22:22', clean: { caption: [0.1, 17.993], cuts: [] } },
@@ -148,7 +148,7 @@ const gone = f => ({ f, hide: true });
 
 const SCENES = {};
 
-SCENES.tailwater = () => {
+SCENES['one-means-wait'] = () => {
   const o = plan.opening;
   const [mouth, keys, out] = [o.mouth, o.keys, o.out].map(frame);
   const paper = [[-900, -20], [1062, -20], [985, 1100], [-900, 1100]];
@@ -174,7 +174,7 @@ SCENES.tailwater = () => {
     block(keys, sheet([[556, 582], [1108, 546], [1144, 1140], [512, 1140]], ink.yellow, 14), '830px 860px', 420, 6),
     ...Object.keys(poses).map(name => ({ html: figure(name, 66, 836 - tall(name, mw) / 2, mw), origin: '286px 836px', poses: poses[name] })),
     { html: figure('music', 640, 536, 428), origin: '854px 806px', poses: [...lay(keys, 4), ...drop(out, 4)] },
-    ...strip(plan.strips.find(s => s.clip === 'tailwater'), 0),
+    ...strip(plan.strips.find(s => s.clip === 'one-means-wait'), 0),
   ];
 };
 
@@ -475,10 +475,10 @@ async function picture(clip) {
     const black = clip.dark ? ",lutyuv=y='if(lte(val,17),16,val)'" : '';
     return { inputs: ['-i', await cleaned(clip)], filter: `[0:v]${same}${trim}${black}[film]` };
   }
-  if (clip.id === 'tailwater') {
+  if (clip.id === 'one-means-wait') {
     // The site's film of the same walk (its frame numbers match the recording) is a
     // little softer than the reel, so it is used only where the old captions were.
-    const walk = path.join(ROOT, 'src/assets/tailwater/walk.mp4');
+    const walk = path.join(ROOT, 'src/assets/one-means-wait/walk.mp4');
     return {
       inputs: ['-i', OLD, '-i', walk],
       filter: '[1:v]split[w1][w2];'

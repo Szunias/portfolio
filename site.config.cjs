@@ -37,6 +37,8 @@ const LEGACY_PATHS = [
   ['projects/gradwork', 'ai-audio-research'],
   ['gradwork', 'ai-audio-research'],
   ['projects/pause_and_deserve', 'pausedeserve'],
+  // The game was called Tailwater until 25 December 2026. Links to the old address exist.
+  ['tailwater', 'one-means-wait'],
 ];
 
 module.exports = {
@@ -224,16 +226,16 @@ module.exports = {
       ogImageType: 'image/jpeg',
     },
     {
-      slug: 'tailwater',
+      slug: 'one-means-wait',
       layout: 'project',
       css: ['project', 'tape'],
       js: ['paper', 'film', 'tape'],
       schemaType: 'VideoGame',
-      title: 'Tailwater | Horror game by Igor Szuniewicz',
-      description: 'You are an engineer sent down into a flooded pumping station. Watch the first 33 seconds of Tailwater, a horror game that Igor Szuniewicz is making on his own.',
-      canonical: `${SITE}/tailwater.html`,
-      ogImage: `${SITE}/assets/og/tailwater.jpg`,
-      ogImageAlt: 'Tailwater in cut paper letters next to a black-and-white cut-out from the project',
+      title: 'One Means Wait | Horror game by Igor Szuniewicz',
+      description: 'You are an engineer sent down into a flooded pumping station. Watch the first 33 seconds of One Means Wait, a horror game that Igor Szuniewicz is making on his own.',
+      canonical: `${SITE}/one-means-wait.html`,
+      ogImage: `${SITE}/assets/og/one-means-wait.jpg`,
+      ogImageAlt: 'One Means Wait in cut paper letters next to a black-and-white cut-out from the project',
       ogImageWidth: 1200,
       ogImageHeight: 630,
       ogImageType: 'image/jpeg',

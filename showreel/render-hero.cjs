@@ -5,7 +5,7 @@ const os = require('node:os');
 const path = require('node:path');
 
 function renderHero(root, output) {
-  const walk = 'src/assets/tailwater/walk.mp4';
+  const walk = 'src/assets/one-means-wait/walk.mp4';
   const montage = 'src/assets/hero-motion.mp4';
   const shots = [
     [walk, 7.6],

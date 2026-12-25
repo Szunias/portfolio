@@ -20,7 +20,7 @@ const css = ['_tokens', '_chrome'].map(name => fs.readFileSync(path.join(ROOT, `
 
 // Pages that are not projects. Extra figures stand in a row, back to front.
 const OTHER = {
-  projects: { title: 'Projects', field: 'yellow', figures: ['tailwater', 'ray', 'nottoday'] },
+  projects: { title: 'Projects', field: 'yellow', figures: ['one-means-wait', 'ray', 'nottoday'] },
   about: { title: 'I’m Igor', field: 'green', figures: ['igor'] },
   music: { title: 'Music', field: 'pink', figures: ['music'] },
   contact: { title: 'Hello', field: 'yellow', figures: ['contact'] },
