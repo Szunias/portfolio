@@ -1,19 +1,14 @@
-# Draw the link pictures and both CVs with the new name, second try
+# Check every page once more after the last change of the projects page
 set -uo pipefail
 failed=""
 step() { echo; echo "=== $1"; shift; "$@" || { failed="$failed / $*"; echo "FAILED: $*"; }; }
 export PORTFOLIO_BROWSER=chrome
 
 step "Build" npm run -s build
-step "Link pictures" env -u PORTFOLIO_BROWSER node scripts/make-og.cjs one-means-wait projects index
-mkdir -p "$REVIEW/cv" "$REVIEW/og" "$REVIEW/pages"
-step "CV, to look at" env -u PORTFOLIO_BROWSER node scripts/build-cv.cjs --out "$REVIEW/cv"
-for f in "$REVIEW"/cv/*.pdf; do pdftotext -raw "$f" "$f.txt"; done
-step "CV" env -u PORTFOLIO_BROWSER node scripts/build-cv.cjs
-cp src/assets/og/{one-means-wait,projects,index}.jpg "$REVIEW/og/"
-step "Build with the new files" npm run -s build
+mkdir -p "$REVIEW/pages"
+du -sh dist
 step "Tests" npm test
-step "Browser check" node scripts/check-site.cjs index projects one-means-wait xrlabs
+step "Browser check" node scripts/check-site.cjs
 cp -r layout-results "$REVIEW/layout-results"
 
 cat > "$REVIEW/photograph.cjs" <<'J'
