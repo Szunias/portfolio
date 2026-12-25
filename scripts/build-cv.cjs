@@ -172,7 +172,9 @@ async function main() {
   const { values } = require('node:util').parseArgs({ options: { out: { type: 'string' } } });
   const folder = values.out ? path.resolve(values.out) : ROOT;
   const { chromium } = require('playwright');
-  const browser = await chromium.launch();
+  // Chromium on Linux rounds the width of every letter unless hinting is off, and
+  // the full page then grows by several lines.
+  const browser = await chromium.launch({ args: ['--font-render-hinting=none'] });
   const files = [];
   try {
     const context = await browser.newContext();
