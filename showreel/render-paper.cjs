@@ -112,7 +112,7 @@ body{width:${WIDTH}px;height:${HEIGHT}px;overflow:hidden;position:relative;font-
 img{height:auto;filter:drop-shadow(calc(4px + var(--lift,0)*1px) calc(7px + var(--lift,0)*1.7px) 0 rgb(22 17 19/.3))}
 .cut{display:flex}
 .cut svg{fill:currentColor;overflow:visible;flex:none;display:block}
-.line{white-space:nowrap;line-height:1.22}`;
+.line{white-space:nowrap;line-height:1.22;text-rendering:geometricPrecision}`; // or some browsers round the width of every letter
 
 const at = (x, y, html) => `<div class="at" style="left:${x}px;top:${y}px">${html}</div>`;
 const line = (text, size, color, extra = '') => `<div class="line" style="font-size:${size}px;color:${color};${extra}">${text}</div>`;
