@@ -21,8 +21,10 @@ node showreel/render-paper.cjs
 
 Cut-outs, letters and colours are read from `src/` every time, so run the same
 command after one of them changes. `--stills` only makes pictures of the paper
-pieces. `--only=ray,audioq` renders those clips and joins them with the rest from
-the last run.
+pieces. `--only=ray,audioq` renders only those clips. The others are copied from
+the present film without encoding them again, so their pictures stay exactly the
+same and their clean clips are not needed. It stops if FFmpeg's x264 writes other
+headers than the present film has, because both kinds do not fit in one file.
 
 It needs FFmpeg and Playwright. The first run also needs Python with `numpy` and
 `opencv-contrib-python-headless` (`PYTHON=/path/to/python`), about an hour and
@@ -33,7 +35,7 @@ threads.
 
 The script stops with an error if the length or the sound differs from the
 previous edition, if the file is over 80 MB, or if a wrong picture flashes up for
-a frame or two.
+a frame or two. The present film is replaced only when all of that is in order.
 
 ## Words
 

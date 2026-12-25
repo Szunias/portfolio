@@ -538,7 +538,9 @@ async function render(clip, poses) {
   const inputs = [...base.inputs, '-framerate', String(FPS), '-start_number', '0', '-i', path.join(track, '%05d.png')];
   const count = base.inputs.filter(a => a === '-i').length;
   const graph = `${base.filter};[${count}:v]scale=out_color_matrix=bt709:out_range=tv,format=yuva444p[paper];`
-    + `[film][paper]overlay=format=yuv420,setsar=1,format=yuv420p[out]`;
+    + `[film][paper]overlay=format=yuv420,setsar=1,format=yuv420p,`
+    // newer versions of ffmpeg write the colours named here into the header, older ones those of the encoder below
+    + `setparams=range=tv:color_primaries=bt709:color_trc=bt709:colorspace=bt709[out]`;
   const script = path.join(WORK, `${clip.id}.filter`);
   fs.writeFileSync(script, graph);
   const file = path.join(WORK, `${clip.id}.mp4`);
