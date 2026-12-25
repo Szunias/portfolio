@@ -1,17 +1,10 @@
-# Render the opening of the showreel with letters set as in the present film
+# Render the opening of the showreel with the lines exactly as in the present film
 set -euo pipefail
 cd "$GITHUB_WORKSPACE"
 film=showreel/output/igor-szuniewicz-showreel-2026-paper.mp4
 before="$RUNNER_TEMP/before.mp4"
 cp "$film" "$before"
 sha256sum "$before"
-# the other way to keep letters from being rounded, only for comparison
-cp showreel/render-paper.cjs "$RUNNER_TEMP/script.cjs"
-sed -i "s/;text-rendering:geometricPrecision//; s/chromium\.launch()/chromium.launch({ args: ['--font-render-hinting=none'] })/" showreel/render-paper.cjs
-git diff --stat
-REEL_WORK="$RUNNER_TEMP/flag" node showreel/render-paper.cjs --only=one-means-wait --stills
-cp "$RUNNER_TEMP/script.cjs" showreel/render-paper.cjs
-mkdir -p "$REVIEW/flag" "$REVIEW/css"
 export REEL_WORK="$RUNNER_TEMP/reel"
 time node showreel/render-paper.cjs --only=one-means-wait || touch "$REVIEW/FAILED"
 cp "$REEL_WORK/one-means-wait.mp4" "$REVIEW/clip.mp4"
@@ -20,10 +13,6 @@ if [ -e "$REVIEW/FAILED" ]; then
   ffprobe -v error -select_streams v -show_streams -show_data "$before"
   exit 1
 fi
-for f in 0000 0257 0611; do
-  cp "$RUNNER_TEMP/flag/paper/one-means-wait/$f.png" "$REVIEW/flag/"
-  cp "$REEL_WORK/paper/one-means-wait/$f.png" "$REVIEW/css/"
-done
 cp "$film" "$REVIEW/film.mp4"
 cp showreel/output/paper-poster.webp "$REVIEW/poster.webp"
 sha256sum "$film"

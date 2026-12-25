@@ -112,7 +112,7 @@ body{width:${WIDTH}px;height:${HEIGHT}px;overflow:hidden;position:relative;font-
 img{height:auto;filter:drop-shadow(calc(4px + var(--lift,0)*1px) calc(7px + var(--lift,0)*1.7px) 0 rgb(22 17 19/.3))}
 .cut{display:flex}
 .cut svg{fill:currentColor;overflow:visible;flex:none;display:block}
-.line{white-space:nowrap;line-height:1.22;text-rendering:geometricPrecision}`; // or some browsers round the width of every letter
+.line{white-space:nowrap;line-height:1.22}`;
 
 const at = (x, y, html) => `<div class="at" style="left:${x}px;top:${y}px">${html}</div>`;
 const line = (text, size, color, extra = '') => `<div class="line" style="font-size:${size}px;color:${color};${extra}">${text}</div>`;
@@ -385,7 +385,8 @@ function playwright() {
 }
 
 async function makePaper(clips) {
-  const browser = await playwright().chromium.launch();
+  // with hinting, some versions of Chromium round the width of every letter and the lines grow
+  const browser = await playwright().chromium.launch({ args: ['--font-render-hinting=none'] });
   const page = await browser.newPage({ viewport: { width: WIDTH, height: HEIGHT } });
   await page.setContent(`<!doctype html><style>${STYLE()}</style><body></body>`);
   await page.evaluate(() => Promise.all([document.fonts.load('400 40px P'), document.fonts.load('700 40px P')]));
