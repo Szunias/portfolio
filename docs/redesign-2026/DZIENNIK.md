@@ -462,14 +462,18 @@ Skrypt `showreel/render-paper.cjs` sam przerywa teraz pracę, gdy obraz mignie n
 - Nowe litery, tytuły, nazwy plików i adres `one-means-wait.html`. Stary adres `tailwater.html` przekierowuje na nowy. Wcześniejsze wpisy dziennika zostają przy starej nazwie.
 - Nowa nazwa jest dłuższa. Na stronie gry stoi w trzech wierszach, na stronie głównej i na liście projektów w dwóch. Żółte pole na stronie głównej jest trochę szersze, a szew z Shadow Frames przesunął się w prawo.
 - Pięć nowych zrzutów z gry z 25 grudnia: wielka hala, cięcie rury palnikiem, rozdzielnia, izba chorych i zejście do bramy rzecznej. Hala jest też plakatem filmu. Zrzuty nie zdradzają, co się w grze dzieje.
-- Każdy zrzut ma mniejszy plik dla telefonu. Na telefonie pierwszy z trzech małych zrzutów jest duży, a dwa stoją obok siebie.
+- Każdy zrzut ma mniejszy plik dla telefonu. Na telefonie dwa pierwsze z trzech małych zrzutów stoją obok siebie, a zejście do bramy, najciemniejsze, jest duże.
+- Zrzut z izby chorych jest przycięty. Z całego kadru najbardziej rzucały się w oczy dwie czarne szafy bez drzwi.
+- Na liście projektów wieszak stoi dalej od szwu i jest większy. Wcześniej szew obcinał mu but.
 - Druga wycinanka zniknęła z tej strony, bo jej miejsce zajęły zrzuty.
 - Podpisy pod „Made with” porównano z napisami w samej grze. Niczego nie brakowało.
 - Oba CV mają nową nazwę. W zaprojektowanym przy grze stoi teraz „Horror, in development”, bo z dłuższą nazwą poprzedni dopisek nie mieścił się w wierszu.
 
 **CV drukuje się teraz tak samo na każdym komputerze.** Na serwerze GitHuba Chromium zaokrąglał szerokość liter i strona CV urosła do dwóch. `scripts/build-cv.cjs` wyłącza to zaokrąglanie. W prostym CV nagłówki mają szersze odstępy, bo niektóre programy czytały „IgorSzuniewicz”.
 
-**Co pokazuje wcześniejszą wersję.** Film „Watch the walk” (0:33) jest z 22 grudnia i strona mówi o tym wprost. Nowy tytuł w showreelu powstaje osobno, na gałęzi `one-means-wait-reel`. Do tego czasu showreel pokazuje starą nazwę.
+**Co pokazuje wcześniejszą wersję.** Film „Watch the walk” (0:33) jest z 22 grudnia i strona mówi o tym wprost. Starsze wersje showreela w repozytorium zachowują starą nazwę. Strona do nich nie prowadzi.
+
+**Showreel.** Pierwsze 16 sekund zrobiono jeszcze raz, z nową nazwą. Reszta obrazu i cały dźwięk to te same dane co wcześniej, co potwierdziły sumy kontrolne. `showreel/render-paper.cjs` z opcją `--only` kopiuje teraz pozostałe klipy bez ponownego kodowania.
 
 **Sprawdzone.** Na serwerze GitHuba, w Chrome:
 - 260 z 260 testów.
