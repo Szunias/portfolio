@@ -1,0 +1,57 @@
+# Temporary, only on the branch one-means-wait: makes the files that need Chromium,
+# Poppler or FFmpeg (letters, link pictures, both CVs, the opening of the showreel)
+# and commits them to the branch. Removed before the branch goes to main.
+name: Media
+
+on:
+  push:
+    branches: ['one-means-wait', 'one-means-wait-reel']
+    paths: ['.github/media-job.sh']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: "media-${{ github.ref }}"
+  cancel-in-progress: false
+
+jobs:
+  media:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Install isolated tools
+        run: |
+          npm install --prefix "$RUNNER_TEMP/tools" --no-audit --no-fund --package-lock=false playwright@1.63.0 opentype.js @fontsource/passion-one
+          "$RUNNER_TEMP/tools/node_modules/.bin/playwright" install --with-deps chromium
+          sudo apt-get install -y -q poppler-utils ffmpeg > /dev/null
+          ffmpeg -hide_banner -version | head -1
+      - name: Run the job
+        run: |
+          mkdir -p "$RUNNER_TEMP/review"
+          NODE_PATH="$RUNNER_TEMP/tools/node_modules" REVIEW="$RUNNER_TEMP/review" bash .github/media-job.sh 2>&1 | tee "$RUNNER_TEMP/review/job.txt"
+          exit "${PIPESTATUS[0]}"
+      - name: Save pictures and reports for review
+        if: always()
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
+        with:
+          name: media-review
+          path: ${{ runner.temp }}/review
+          retention-days: 3
+          if-no-files-found: warn
+      - name: Commit what was made
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet && { echo "nothing new"; exit 0; }
+          git commit -q -m "[media] $(head -1 .github/media-job.sh | sed 's/^# *//')"
+          for i in 1 2 3 4 5; do git push origin HEAD:"$GITHUB_REF_NAME" && exit 0; git pull --rebase origin "$GITHUB_REF_NAME"; done
+          exit 1
