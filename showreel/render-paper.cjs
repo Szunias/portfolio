@@ -5,7 +5,7 @@
  *   node showreel/render-paper.cjs            everything (cleaned clips are kept and reused)
  *   node showreel/render-paper.cjs --paper    after changing words, times or cut-outs
  *   node showreel/render-paper.cjs --stills   only pictures of every paper piece, for looking at
- *   node showreel/render-paper.cjs --only=ray one clip
+ *   node showreel/render-paper.cjs --only=ray one clip, the others are copied from the present film
  *
  * The edit, its timing and its sound are those of editorial-v3: this script never
  * decodes the audio, it copies the AAC stream. It replaces the picture of the old
@@ -15,7 +15,8 @@
  *               in the repository, otherwise cleaned by clean-captions.py
  *   2. paper    Playwright photographs each stepped pose as a transparent PNG
  *   3. film     ffmpeg lays the poses on the picture and encodes clip by clip
- *   4. checks   frame count, the audio checksum, the file size, and no picture that flashes up
+ *   4. checks   frame count, the audio checksum, the file size, and no picture that flashes up;
+ *               only then does the new film replace the present one
  *
  * Needs ffmpeg, Playwright, and for the first run Python with numpy and
  * opencv-contrib-python-headless (PYTHON=/path/to/python).
@@ -384,7 +385,8 @@ function playwright() {
 }
 
 async function makePaper(clips) {
-  const browser = await playwright().chromium.launch();
+  // with hinting, some versions of Chromium round the width of every letter and the lines grow
+  const browser = await playwright().chromium.launch({ args: ['--font-render-hinting=none'] });
   const page = await browser.newPage({ viewport: { width: WIDTH, height: HEIGHT } });
   await page.setContent(`<!doctype html><style>${STYLE()}</style><body></body>`);
   await page.evaluate(() => Promise.all([document.fonts.load('400 40px P'), document.fonts.load('700 40px P')]));
@@ -537,7 +539,9 @@ async function render(clip, poses) {
   const inputs = [...base.inputs, '-framerate', String(FPS), '-start_number', '0', '-i', path.join(track, '%05d.png')];
   const count = base.inputs.filter(a => a === '-i').length;
   const graph = `${base.filter};[${count}:v]scale=out_color_matrix=bt709:out_range=tv,format=yuva444p[paper];`
-    + `[film][paper]overlay=format=yuv420,setsar=1,format=yuv420p[out]`;
+    + `[film][paper]overlay=format=yuv420,setsar=1,format=yuv420p,`
+    // newer versions of ffmpeg write the colours named here into the header, older ones those of the encoder below
+    + `setparams=range=tv:color_primaries=bt709:color_trc=bt709:colorspace=bt709[out]`;
   const script = path.join(WORK, `${clip.id}.filter`);
   fs.writeFileSync(script, graph);
   const file = path.join(WORK, `${clip.id}.mp4`);
@@ -550,6 +554,15 @@ async function render(clip, poses) {
   fs.renameSync(part, file);
   console.log(`${clip.id}: ${clip.to - clip.from} frames, ${poses.length} poses, ${(fs.statSync(file).size / 1e6).toFixed(1)} MB`);
   return file;
+}
+
+/** A clip of the present film as it is, not encoded again. Every clip starts with a key frame
+    and refers to nothing outside itself. ffmpeg looks for the key frame at or before a time given
+    in microseconds, so the time is rounded up: rounded down it would find the one before. */
+async function keep(clip) {
+  const file = path.join(WORK, `${clip.id}.mp4`);
+  await ffmpeg('-ss', (Math.ceil(clip.from * 1e6 / FPS) / 1e6).toFixed(6), '-i', OUT,
+    '-map', '0:v', '-c', 'copy', '-frames:v', String(clip.to - clip.from), file);
 }
 
 const probe = (...args) => execFileSync('ffprobe', ['-v', 'error', ...args], { encoding: 'utf8' }).trim();
@@ -577,14 +590,14 @@ function flashes(file) {
   return found;
 }
 
-function check() {
-  const frames = Number(probe('-count_packets', '-select_streams', 'v', '-show_entries', 'stream=nb_read_packets', '-of', 'csv=p=0', OUT));
-  const [before, after] = [audioSum(OLD), audioSum(OUT)];
-  const [a, b] = [OLD, OUT].map(f => probe('-show_entries', 'format=duration', '-of', 'csv=p=0', f));
-  const mb = fs.statSync(OUT).size / 1e6;
+function check(film) {
+  const frames = Number(probe('-count_packets', '-select_streams', 'v', '-show_entries', 'stream=nb_read_packets', '-of', 'csv=p=0', film));
+  const [before, after] = [audioSum(OLD), audioSum(film)];
+  const [a, b] = [OLD, film].map(f => probe('-show_entries', 'format=duration', '-of', 'csv=p=0', f));
+  const mb = fs.statSync(film).size / 1e6;
   console.log(`${frames} frames, ${b} s (v3: ${a} s), ${mb.toFixed(1)} MB, audio ${before === after ? 'identical' : 'DIFFERENT'} (${after})`);
   const flicker = flashes(OLD); // the game's own light, not a fault
-  const flash = flashes(OUT).filter(f => !flicker.includes(f));
+  const flash = flashes(film).filter(f => !flicker.includes(f));
   if (flash.length) throw new Error(`A picture flashes up for a moment at ${flash.map(f => `${(f / FPS).toFixed(2)} s (frame ${f})`).join(', ')}.`);
   if (frames !== FRAMES || before !== after || a !== b || mb > 80) throw new Error('The new edition does not match the old one.');
 }
@@ -604,14 +617,21 @@ async function main() {
   await Promise.all(Array.from({ length: Math.min(WORKERS, queue.length) }, async () => {
     while (queue.length) { const clip = queue.shift(); await render(clip, poses[clip.id]); }
   }));
+  for (const clip of CLIPS) if (!clips.includes(clip)) await keep(clip);
+  const files = CLIPS.map(clip => path.join(WORK, `${clip.id}.mp4`));
+  // one header describes the whole stream, so all clips must come from the same kind of encoder
+  const headers = files.map(file => probe('-select_streams', 'v', '-show_data_hash', 'md5', '-show_entries', 'stream=extradata_hash', '-of', 'csv=p=0', file));
+  if (new Set(headers).size > 1) throw new Error('This x264 writes other headers than the one that made the present film. Render all clips.');
   const list = path.join(WORK, 'clips.txt');
-  if (!CLIPS.every(c => fs.existsSync(path.join(WORK, `${c.id}.mp4`)))) return;
-  fs.writeFileSync(list, CLIPS.map(c => `file '${path.join(WORK, `${c.id}.mp4`)}'`).join('\n'));
+  fs.writeFileSync(list, files.map(file => `file '${file}'`).join('\n'));
+  const film = path.join(WORK, 'film.mp4');
   await ffmpeg('-f', 'concat', '-safe', '0', '-i', list, '-i', OLD, '-map', '0:v', '-map', '1:a', '-c', 'copy',
-    '-map_metadata', '-1', '-metadata', 'title=Igor Szuniewicz, sound design and music, showreel 2026', '-movflags', '+faststart', OUT);
+    '-map_metadata', '-1', '-metadata', 'title=Igor Szuniewicz, sound design and music, showreel 2026', '-movflags', '+faststart', film);
+  check(film);
+  fs.copyFileSync(film, OUT);
   // the poster is the opening card with everything on the table
+  if (!clips.includes(CLIPS[0])) return;
   await ffmpeg('-ss', String(plan.opening.poster), '-i', OUT, '-frames:v', '1', '-vf', 'scale=in_color_matrix=bt709,format=bgra', '-c:v', 'libwebp', '-quality', '86', '-compression_level', '6', POSTER);
-  check();
 }
 
 if (require.main === module) main().catch(error => { console.error(error.message); process.exit(1); });

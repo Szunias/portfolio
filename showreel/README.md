@@ -1,7 +1,7 @@
 # Showreel 2026
 
 The current showreel is `output/igor-szuniewicz-showreel-2026-paper.mp4`: 2:29,
-1920 × 1080, 60 fps, H.264, about 60 MB. It looks like the website: names in cut
+1920 × 1080, 60 fps, H.264, 57 MB. It looks like the website: names in cut
 letters, black-and-white cut-outs and flat colours that move in hard steps.
 `output/paper-poster.webp` is its still picture.
 
@@ -21,8 +21,10 @@ node showreel/render-paper.cjs
 
 Cut-outs, letters and colours are read from `src/` every time, so run the same
 command after one of them changes. `--stills` only makes pictures of the paper
-pieces. `--only=ray,audioq` renders those clips and joins them with the rest from
-the last run.
+pieces. `--only=ray,audioq` renders only those clips. The others are copied from
+the present film without encoding them again, so their pictures stay exactly the
+same and their clean clips are not needed. It stops if FFmpeg's x264 writes other
+headers than the present film has, because both kinds do not fit in one file.
 
 It needs FFmpeg and Playwright. The first run also needs Python with `numpy` and
 `opencv-contrib-python-headless` (`PYTHON=/path/to/python`), about an hour and
@@ -33,7 +35,7 @@ threads.
 
 The script stops with an error if the length or the sound differs from the
 previous edition, if the file is over 80 MB, or if a wrong picture flashes up for
-a frame or two.
+a frame or two. The present film is replaced only when all of that is in order.
 
 ## Words
 
@@ -49,6 +51,9 @@ The edit and the sound are those of the previous edition,
 encoded again. Keep that file and the `editorial-v2` one: the new edition is
 built from them. `timeline.json` in `editions/editorial-v3/` lists every cut, and
 `SOURCE-FILMS.md` says where the clips were taken from.
+
+One Means Wait was called Tailwater until 25 December 2026. The older editions,
+their notes and the names of their source files keep that name.
 
 The older editions were made by `render.cjs`, `editorial-captions.cjs`,
 `render-web.cjs`, `render-hero.cjs` and `render-preview.cjs`, with the
