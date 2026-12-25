@@ -1,7 +1,7 @@
 # Showreel 2026
 
 The current showreel is `output/igor-szuniewicz-showreel-2026-paper.mp4`: 2:29,
-1920 × 1080, 60 fps, H.264, about 60 MB. It looks like the website: names in cut
+1920 × 1080, 60 fps, H.264, 57 MB. It looks like the website: names in cut
 letters, black-and-white cut-outs and flat colours that move in hard steps.
 `output/paper-poster.webp` is its still picture.
 
@@ -51,6 +51,9 @@ The edit and the sound are those of the previous edition,
 encoded again. Keep that file and the `editorial-v2` one: the new edition is
 built from them. `timeline.json` in `editions/editorial-v3/` lists every cut, and
 `SOURCE-FILMS.md` says where the clips were taken from.
+
+One Means Wait was called Tailwater until 25 December 2026. The older editions,
+their notes and the names of their source files keep that name.
 
 The older editions were made by `render.cjs`, `editorial-captions.cjs`,
 `render-web.cjs`, `render-hero.cjs` and `render-preview.cjs`, with the
