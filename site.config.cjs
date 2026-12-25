@@ -232,7 +232,7 @@ module.exports = {
       js: ['paper', 'film', 'tape'],
       schemaType: 'VideoGame',
       title: 'One Means Wait | Horror game by Igor Szuniewicz',
-      description: 'You are an engineer sent down into a flooded pumping station. Watch the first 33 seconds of One Means Wait, a horror game that Igor Szuniewicz is making on his own.',
+      description: 'You are an engineer sent down into a flooded pumping station. See pictures and a short walk from One Means Wait, a horror game that Igor Szuniewicz is making on his own.',
       canonical: `${SITE}/one-means-wait.html`,
       ogImage: `${SITE}/assets/og/one-means-wait.jpg`,
       ogImageAlt: 'One Means Wait in cut paper letters next to a black-and-white cut-out from the project',
