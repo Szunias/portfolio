@@ -91,7 +91,7 @@ Nowa strona powstaje na gałęzi roboczej i nie jest skończona. Tabele opisują
 
 ## Rozstrzygnięte 23 grudnia
 
-- Każdy projekt ma własną wycinankę. AudioQ, AutoTrim, Mówik, Transientica i XR Labs mają rysowane, bo nie ma w nich postaci do wycięcia.
+- Każdy projekt ma własną wycinankę. AudioQ, AutoTrim i XR Labs mają rysowane, bo nie ma w nich postaci do wycięcia. Dłonie w Mówiku i Music oraz usta w Transientice to od 1.01.2027 rendery modeli 3D w rastrze, bo rysowane nie wyglądały jak prawdziwe. Ich stare pliki SVG zostały tylko jako archiwum.
 - Showreel ma 2:29. Mieści się w obu zaleceniach: 2–3 minuty i 90–150 sekund.
 - Waga buildu z pełną treścią to 536 MB przy limicie 700 MB. Najwięcej ważą filmy. Pięć nagrań ekranu zakodowano lżej, bez zmiany dźwięku.
 - Przycisk showreela stoi pod zdaniem o Igorze, a odnośnik „About” jest w menu.
