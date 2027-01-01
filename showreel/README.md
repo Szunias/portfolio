@@ -1,9 +1,21 @@
 # Showreel 2026
 
-The current showreel is `output/igor-szuniewicz-showreel-2026-paper.mp4`: 2:29,
-1920 × 1080, 60 fps, H.264, 57 MB. It looks like the website: names in cut
-letters, black-and-white cut-outs and flat colours that move in hard steps.
-`output/paper-poster.webp` is its still picture.
+The current showreel is `output/igor-szuniewicz-showreel-2026-collage.mp4`: 2:10,
+1920 × 1080, 60 fps, H.264, 78 MB. It opens with a paper montage to Igor's own
+music for Ray, then goes through the projects. `output/collage-poster.webp` is its
+still picture. The scripts are in `editions/collage/`.
+
+`body.py` holds the chapters, their words and times, `film.py` the opening and the
+ending, `sound.py` the sound. `render.sh` makes the whole film on a Mac in an empty
+work folder. It reads the two films before it, `paper` and `editorial-v3`, so keep
+both. The photos and game clips it cuts from stay with Igor in `assets/source/`
+(`collage/`, `omw-*.mp4`, `tailwater-walk.mp4`), because the repository is public.
+The script does not replace the film in `output/`: watch the new one, then copy it.
+
+## The paper edition
+
+`output/igor-szuniewicz-showreel-2026-paper.mp4` was on the site until
+1 January 2027: 2:29, 57 MB. The rest of this section is about that one.
 
 The first frame already shows the name, because players use it as the thumbnail.
 Each clip then gets a panel in its project's colour that says in one sentence
@@ -11,7 +23,7 @@ what Igor did. After about five seconds the panel leaves and a small tab with th
 name stays until the clip ends, with the credit for other people's music or
 sound. The reel ends with his address.
 
-## Change something
+### Change something
 
 Words, times and positions are in `paper.json`. Then run:
 
@@ -44,7 +56,7 @@ a frame or two. The present film is replaced only when all of that is in order.
 - Sentences are 56 px and credits 44 px, so that they can be read on a phone.
 - Keep the panels left of the thing to look at in the film.
 
-## Where it comes from
+### Where it comes from
 
 The edit and the sound are those of the previous edition,
 `output/igor-szuniewicz-showreel-2026-editorial-v3.mp4`. The sound is copied, not

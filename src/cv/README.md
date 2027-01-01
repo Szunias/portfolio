@@ -45,7 +45,7 @@ How `cv.html` is put together:
   headings is about as large as the letters above it. Without either, some text
   readers mix the two columns, and the script reports it.
 - The page is full. If a text grows by a line, shorten another one.
-- "2:29" is the length of the showreel, as on the home page. Change both together.
+- "2:10" is the length of the showreel, as on the home page. Change both together.
 - The page itself is white, not the site's off-white, so that an office printer
   leaves it clean.
 

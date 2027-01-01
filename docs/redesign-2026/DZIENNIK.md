@@ -487,6 +487,16 @@ Safari, Firefoksa i prawdziwego telefonu nikt tym razem nie sprawdził.
 
 **Następny krok.** Publikacja na `main`. Igor już się na nią zgodził.
 
+## 1 stycznia 2027: nowy showreel i master muzyki z „Ray”
+
+**Showreel.** Strona główna odtwarza wersję „collage”: 2:10 zamiast 2:29. Zaczyna się wycinanką z Igorem i mikrofonem, zmontowaną do jego muzyki z „Ray”. Igor odrzucił po drodze korytarz z gry, robota, różową głowę i zbyt długi nieruchomy kadr w 15. sekundzie. Zastąpiły je inne ujęcia z One Means Wait i ruchomy film „Ray”.
+
+**Muzyka.** Próbka na stronie „Ray” i na liście muzyki to nowy master napisów końcowych, zrobiony z pliku WAV. Ten sam master gra w showreelu. Stary plik MP3 zostaje, bo mogą do niego prowadzić linki.
+
+**CV.** Długość showreela w zaprojektowanym CV zmieniono na 2:10.
+
+**Czego nie ma w repozytorium.** Zdjęć ze studia i klipów z gry, z których wycięto elementy filmu. Leżą u Igora w `showreel/assets/source/`.
+
 ## Pytania do Igora, wszystkie w jednym miejscu
 
 Stan na 23.12.2026. Lista zastępuje pytania z etapów 15–18. Żadne nie wstrzymuje publikacji.
